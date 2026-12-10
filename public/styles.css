@@ -107,33 +107,13 @@ h1, h2, .h3 { font-weight: 600; letter-spacing: -0.03em; margin: 0; }
 .tags .warn { color: var(--warn); border-color: color-mix(in oklch, var(--warn) 35%, transparent); }
 .card .row { display: flex; gap: 8px; margin-top: 16px; }
 
-/* Drawn previews */
-.pv { position: relative; height: 150px; background: var(--panel); border-bottom: 1px solid var(--line); overflow: hidden; }
-.pv-side { position: absolute; left: 14px; top: 14px; bottom: 14px; width: 26%; border-right: 1px solid var(--line); }
-.pv i, .pv-side i { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); margin: 9px 12px 0 0; }
-.pv-pop, .pv-card, .pv-panel { position: absolute; right: 18px; bottom: 16px; width: 54%; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--card); padding: 9px 11px 11px; box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65); }
-.pv-tall { top: 14px; }
-.pv-panel { top: 14px; right: 14px; width: 44%; }
-.pv em { display: block; font: normal 600 9px/1 var(--sans); color: var(--ink-dim); margin: 8px 0 0; letter-spacing: 0.01em; }
-.pv em:first-child { margin-top: 0; }
-.pv .w4 { width: 40%; } .pv .w5 { width: 50%; } .pv .w6 { width: 60%; } .pv .w7 { width: 70%; } .pv .w8 { width: 80%; }
-.pv-row { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; padding: 4px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.05); }
-.pv-row i { margin: 0; }
-.pv-dots { display: flex; gap: 3px; }
-.pv-dots b { width: 9px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); }
-.pv-dots b.on { background: var(--accent); }
-.pv-swatches { display: flex; gap: 5px; margin-bottom: 9px; }
-.pv-swatches b { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line-strong); }
-.pv-slider { margin-top: 10px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
-.pv-slider b { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
-.pv-stat { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-.pv-stat:first-child { margin-top: 0; }
-.pv-stat em { margin: 0; font-weight: 400; font-size: 10px; }
-.pv-stat strong { font: 600 10px/1 var(--sans); color: var(--ink); }
-.pv-bar { flex: 1; max-width: 55%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); }
-.pv-bar b { display: block; height: 100%; border-radius: 2px; background: var(--ink-soft); }
+/* Previews: real screenshots, centred at natural size on the panel */
+.pv { position: relative; height: 200px; display: grid; place-items: center; padding: 18px; background: var(--panel); border-bottom: 1px solid var(--line); overflow: hidden; }
+.pv img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; border: 1px solid var(--line-strong); box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65); }
+.pv-none span { font: 12px/1.5 var(--mono); color: var(--ink-dim); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 4px 12px; }
 .pv-lg { margin: 28px 0 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.pv-lg .pv { height: 220px; border-bottom: 0; }
+.pv-lg .pv { height: auto; min-height: 160px; max-height: 560px; padding: 24px; border-bottom: 0; }
+.shot-credit { margin: 8px 0 0; font-size: 12px; color: var(--ink-dim); }
 
 /* Lists, terminal, prompt boxes */
 .checks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 16px; }

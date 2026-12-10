@@ -89,19 +89,13 @@ From T3 Swap (${SITE}), a community shelf of T3 Code custom frontends. Not affil
 `;
 }
 
-// --- Drawn previews: small CSS pictures of what the listing changes.
-function preview(kind) {
-  const side = `<div class="pv-side"><i></i><i></i><i></i><i></i><i></i></div>`;
-  const pics = {
-    picker: `<div class="pv-pop"><i class="w8"></i><div class="pv-row on"><i class="w5"></i><span class="pv-dots"><b></b><b></b><b class="on"></b><b></b></span></div><i class="w6"></i><div class="pv-slider"><b style="width:62%"></b></div></div>`,
-    recent: `<div class="pv-pop"><em>Recent</em><i class="w7"></i><i class="w5"></i><em>Favorites</em><i class="w6"></i><i class="w4"></i></div>`,
-    stats: `<div class="pv-card"><div class="pv-stat"><em>Context</em><span class="pv-bar"><b style="width:30%"></b></span></div><div class="pv-stat"><em>Speed</em><strong>87 tok/s</strong></div><div class="pv-stat"><em>Cache</em><strong>99%</strong></div></div>`,
-    sidebar: `<div class="pv-pop pv-tall"><em>Pinned</em><i class="w7"></i><i class="w5"></i><em>Reviews</em><i class="w6"></i><i class="w6"></i><i class="w4"></i></div>`,
-    panel: `<div class="pv-panel"><em>Merge requests</em><i class="w8"></i><i class="w6"></i><i class="w7"></i><i class="w5"></i></div>`,
-    theme: `<div class="pv-pop"><span class="pv-swatches"><b style="background:#3f6f5e"></b><b style="background:#b08d57"></b><b style="background:#e9e4d8"></b><b style="background:#1d2a26"></b></span><i class="w7"></i><i class="w5"></i></div>`,
-    window: `<div class="pv-pop"><i class="w8"></i><i class="w6"></i><i class="w7"></i><div class="pv-slider"><b style="width:40%"></b></div></div>`,
-  };
-  return `<div class="pv" aria-hidden="true">${side}${pics[kind] ?? pics.window}</div>`;
+// --- Previews: a real screenshot of the listing installed, or an honest empty state.
+function preview(l, large = false) {
+  if (!l.shot) {
+    return `<div class="pv pv-none"><span>No screenshot yet</span></div>`;
+  }
+  const img = `<img src="${esc(l.shot.src)}" alt="${esc(l.shot.alt)}" loading="${large ? "eager" : "lazy"}" decoding="async">`;
+  return `<div class="pv">${img}</div>${large && l.shot.credit ? `<p class="shot-credit">${esc(l.shot.credit)}</p>` : ""}`;
 }
 
 // --- Page chrome.
@@ -155,7 +149,7 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 
 const card = (l) => `<article class="card" data-kind="${l.kind}" data-text="${esc([l.title, l.author, l.summary, ...l.features].join(" ").toLowerCase())}">
   <a class="card-link" href="/f/${l.slug}/" aria-label="${esc(l.title)}"></a>
-  ${preview(l.preview)}
+  ${preview(l)}
   <div class="card-body">
     <h3>${esc(l.title)}</h3>
     <div class="by">by @${esc(l.author)} · ${kindLabel(l.kind)}${l.install.commits ? ` · ${count(l.install.commits, "commit")}` : l.files ? ` · ${count(l.files, "file")}` : ""}</div>
@@ -200,7 +194,7 @@ function home() {
     </div>
     <label class="search"><span class="sr">Search listings</span><input type="search" placeholder="Search listings" data-search></label>
   </div>
-  <div class="grid" data-grid>${listings.map(card).join("")}</div>
+  <div class="grid" data-grid>${listings.toSorted((a, b) => Number(!!b.shot) - Number(!!a.shot)).map(card).join("")}</div>
   <p class="empty" data-empty hidden>Nothing matches yet. <a href="/submit/">Share one</a>.</p>
 </div></section>
 
@@ -268,7 +262,7 @@ function detail(l) {
       <h1 class="h-detail">${esc(l.title)}</h1>
       <p class="by-lg">by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</p>
       <p class="lead left">${esc(l.summary)}</p>
-      <div class="pv-lg">${preview(l.preview)}</div>
+      <div class="pv-lg">${preview(l, true)}</div>
       <h2 class="h3">What changes</h2>
       <ul class="checks">${l.features.map((f) => `<li>${icons.check}<span>${esc(f)}</span></li>`).join("")}</ul>
       ${l.notes?.length ? `<h2 class="h3">Notes</h2><ul class="notes">${l.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}

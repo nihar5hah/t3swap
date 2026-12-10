@@ -4,7 +4,6 @@
     "title": "One-click model and effort picker",
     "author": "Deepusleepy",
     "kind": "frontend",
-    "preview": "picker",
     "summary": "Pick a model and its reasoning effort in one click: hover a model and click an effort level on the row. Effort and permissions become sliders.",
     "features": [
       "Effort levels appear on each model row on hover; one click sets both",
@@ -46,14 +45,18 @@
     ],
     "verified": "Applied on 0.1.16-nightly.20261210.6017 and used daily; lint and typecheck pass. Its browser tests were not run.",
     "source": "found",
-    "featured": true
+    "featured": true,
+    "shot": {
+      "src": "/shots/model-picker.png",
+      "alt": "Model picker with a Recent list, an effort slider from Low to Max, and Fast, Ultracode and permissions controls",
+      "credit": "Screenshot from a T3 Code with this frontend installed"
+    }
   },
   {
     "slug": "recent-models",
     "title": "Recent models in the picker",
     "author": "nihar5hah",
     "kind": "component",
-    "preview": "recent",
     "summary": "The Favorites tab of the model picker leads with your five most-used models from the last 14 days, under Recent and Favorites headings.",
     "features": [
       "Ranks models by how many of your threads used them in the last 14 days",
@@ -81,14 +84,17 @@
     ],
     "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; tests, lint and typecheck pass.",
     "source": "author",
-    "featured": true
+    "featured": true,
+    "shot": {
+      "src": "/shots/recent-models.png",
+      "alt": "Model picker Favorites tab with a Recent heading listing five recently used models"
+    }
   },
   {
     "slug": "speed-and-cache",
     "title": "Speed and cache rate per thread",
     "author": "nihar5hah",
     "kind": "component",
-    "preview": "stats",
     "summary": "Adds Speed (output tokens per second) and Cache (prompt-cache hit rate) rows under Context in the thread details card, for Claude, Codex, OpenCode and Antigravity.",
     "features": [
       "Claude: exact generation speed from stream start and end reports",
@@ -117,14 +123,17 @@
     ],
     "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; 11 tests, lint and typecheck pass.",
     "source": "author",
-    "featured": true
+    "featured": true,
+    "shot": {
+      "src": "/shots/speed-and-cache.png",
+      "alt": "Thread details card rows: Context 859k of 1m, Speed 101 tok/s, Cache 99%"
+    }
   },
   {
     "slug": "workspace-shell",
     "title": "Workspace shell with groups, tabs and Mission Control",
     "author": "thelaggingway",
     "kind": "frontend",
-    "preview": "sidebar",
     "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, a pinned tab bar, a Kanban-style Mission Control board, Zen mode and a token popover. A Stock mode switch brings back the normal sidebar.",
     "features": [
       "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with 1-level subgroups, notes and title patterns that auto-route recurring threads",
@@ -172,7 +181,6 @@
     "title": "Custom frontend starter (prod + frontend/* branches)",
     "author": "Mariolegar",
     "kind": "frontend",
-    "preview": "window",
     "summary": "A fork set up only to manage custom frontends: each UI change lives on its own frontend/* branch, and a prod branch merges the ones listed in frontends.txt on top of the installed version's tag. Today the only visible change is a small purple 'Frontend custom' badge in the bottom-right corner that proves the custom build loaded.",
     "features": [
       "prod branch = installed release tag + docs + the frontend/* branches listed in frontends.txt",
@@ -211,57 +219,10 @@
     "source": "found"
   },
   {
-    "slug": "t3-code-classic",
-    "title": "T3 Code Classic (Codex-style theme)",
-    "author": "Darlingfxx02",
-    "kind": "frontend",
-    "preview": "theme",
-    "summary": "A personal build that keeps the original single left sidebar with a Codex-style theme and interface refinements, shipped as unsigned macOS and Windows apps. Visible changes include a reworked model picker and effort control, right-panel tabs, a usage indicator in the sidebar and resource attachment cards.",
-    "features": [
-      "Codex-style theme on the classic one-sidebar layout",
-      "Reworked model picker, model rows and reasoning-effort control",
-      "Usage indicator in the sidebar",
-      "Resource attachment cards in chat; restyled right-panel tabs and preview mini-player",
-      "Reworked device setup screen"
-    ],
-    "install": {
-      "type": "branch",
-      "repo": "https://github.com/Darlingfxx02/t3code-custom",
-      "branch": "custom/main",
-      "commits": 4
-    },
-    "baseVersion": "upstream main (2026-11-04)",
-    "lastUpdated": "2026-11-10",
-    "files": 136,
-    "webOnly": false,
-    "needsServer": false,
-    "license": "MIT",
-    "links": [
-      {
-        "label": "Branch on GitHub",
-        "url": "https://github.com/Darlingfxx02/t3code-custom/tree/custom/main"
-      },
-      {
-        "label": "Releases (macOS/Windows builds)",
-        "url": "https://github.com/Darlingfxx02/t3code-custom/releases"
-      },
-      {
-        "label": "Sibling build with icon sidebar: T3 Codex",
-        "url": "https://github.com/Darlingfxx02/t3code-codex"
-      }
-    ],
-    "notes": [
-      "Built on early November upstream, before custom frontends shipped; expect conflicts when you apply it to a current tag."
-    ],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 4 commits on top of upstream, changes in apps/web, packages/client-runtime and packages/provider-core; no server or desktop changes. Not built or run by T3 Swap.",
-    "source": "found"
-  },
-  {
     "slug": "right-sidebar-activity-bar",
     "title": "Right-hand sidebar with activity bar",
     "author": "abdurahmon27",
     "kind": "component",
-    "preview": "sidebar",
     "summary": "The thread sidebar moves to the right edge of the window. A VS Code-style activity bar switches the list between All, Working, Pinned, Snoozed and Done, with Search and Settings buttons below.",
     "features": [
       "Thread sidebar on the right edge instead of the left",
@@ -301,7 +262,6 @@
     "title": "Subscription quota cards in the sidebar",
     "author": "Nnnnobel",
     "kind": "component",
-    "preview": "stats",
     "summary": "The sidebar shows subscription usage limits grouped by provider as quota cards. Antigravity can show separate Gemini and Claude quota bars through an optional local bridge.",
     "features": [
       "Quota panel in the sidebar, grouped by provider, using the server's existing quota snapshots",
@@ -341,7 +301,6 @@
     "title": "Visual research workspaces",
     "author": "luisrodolfo10",
     "kind": "component",
-    "preview": "panel",
     "summary": "Wraps the chat area in a research canvas: per project you create named workspaces where threads appear as graph nodes with live status, next to notes and findings pinned from assistant replies. You link nodes with labeled relationships and search the workspace.",
     "features": [
       "Graph canvas (React Flow) of a project's threads with status: Approval required, Input required, Unread response, Failed, Ready",
@@ -377,94 +336,10 @@
     "source": "found"
   },
   {
-    "slug": "background-skin",
-    "title": "Device-local background skin",
-    "author": "wuwei-hyogo",
-    "kind": "component",
-    "preview": "theme",
-    "summary": "Settings > Appearance gets a skin option: pick an image that shows behind the sidebar and chat on this device only, with fit and theme-color tint controls.",
-    "features": [
-      "Background image behind the sidebar and chat (PNG, JPEG, GIF, WebP, AVIF, BMP, up to 32 MB)",
-      "Fit modes: cover, contain, fill, center, tile",
-      "Theme-color tint over the image (0-95%, default 70%) so text stays readable",
-      "Image stays on the device in IndexedDB; strings translated for all 10 UI languages"
-    ],
-    "install": {
-      "type": "branch",
-      "repo": "https://github.com/wuwei-hyogo/t3code",
-      "branch": "feat/custom-skin",
-      "commits": 1
-    },
-    "baseVersion": "upstream main (2026-11-24)",
-    "lastUpdated": "2026-11-25",
-    "files": 33,
-    "webOnly": false,
-    "needsServer": false,
-    "license": "MIT",
-    "links": [
-      {
-        "label": "Branch on GitHub",
-        "url": "https://github.com/wuwei-hyogo/t3code/tree/feat/custom-skin"
-      },
-      {
-        "label": "Fork branch kept on current upstream (custom)",
-        "url": "https://github.com/wuwei-hyogo/t3code/tree/custom"
-      },
-      {
-        "label": "Appearance docs (fork)",
-        "url": "https://github.com/wuwei-hyogo/t3code/blob/feat/custom-skin/docs/user/appearance.md"
-      }
-    ],
-    "notes": [
-      "It adds a client setting; the stock app may drop settings it does not know after a restart (not tested by T3 Swap)."
-    ],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, changes in apps/web, docs and packages/contracts; no server or desktop changes. Not built or run by T3 Swap.",
-    "source": "found"
-  },
-  {
-    "slug": "verdigris-theme",
-    "title": "Verdigris theme with Atkinson Hyperlegible fonts",
-    "author": "Liq-04",
-    "kind": "component",
-    "preview": "theme",
-    "summary": "One commit that adds a soft green-and-brass Verdigris palette with light and dark variants and makes it the default theme. It also puts Atkinson Hyperlegible fonts first and gives chat messages larger text and more spacing.",
-    "features": [
-      "Verdigris palette, light and dark, set as the default theme",
-      "Atkinson Hyperlegible Next and Mono lead the font stacks",
-      "Larger chat text, more line height and more space between paragraphs"
-    ],
-    "install": {
-      "type": "branch",
-      "repo": "https://github.com/Liq-04/v3-code",
-      "branch": "fork/verdigris-typography",
-      "commits": 1
-    },
-    "baseVersion": "upstream main (2026-11-09)",
-    "lastUpdated": "2026-11-09",
-    "files": 15,
-    "webOnly": false,
-    "needsServer": false,
-    "license": "MIT",
-    "links": [
-      {
-        "label": "Branch on GitHub",
-        "url": "https://github.com/Liq-04/v3-code/tree/fork/verdigris-typography"
-      },
-      {
-        "label": "Full v3-code fork",
-        "url": "https://github.com/Liq-04/v3-code"
-      }
-    ],
-    "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, changes in apps/web and packages/shared (fonts); its apps/mobile change does not apply to the desktop app; no server or desktop changes. Not built or run by T3 Swap.",
-    "source": "found"
-  },
-  {
     "slug": "burn-rate-meter",
     "title": "Usage burn-rate meter",
     "author": "jurilw",
     "kind": "component",
-    "preview": "stats",
     "summary": "Adds a button to the composer footer that shows how fast your subscription quota is burning, as a multiple of even pace (1x reaches 100% exactly when the window resets). Its popover lists each quota window with its average, recent rate and projected run-out time.",
     "features": [
       "Composer button shows the hottest quota window's pace as a multiple (1x = even pace)",
@@ -509,7 +384,6 @@
     "title": "Dio Mode + Persian typography",
     "author": "omid3098",
     "kind": "frontend",
-    "preview": "window",
     "summary": "A Custom Frontend overlay that adds Dio Mode, a quiet reading mode that hides intermediate tool steps, collapses read replies and tracks unread replies per thread, plus Vazirmatn font and automatic RTL/LTR direction for mixed Persian and English text.",
     "features": [
       "Dio Mode menu in the thread header: choose what to hide, dim or collapse; approvals stay visible",
@@ -551,14 +425,18 @@
     ],
     "notes": [],
     "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: changes in a runtime overlay on the web client extracted from your installed app; no server or desktop changes. Not built or run by T3 Swap.",
-    "source": "found"
+    "source": "found",
+    "shot": {
+      "src": "/shots/dio-mode.png",
+      "alt": "T3 Code thread with Dio Mode on: tool steps hidden and a Dio Mode menu in the header",
+      "credit": "Screenshot from the t3code-dio README"
+    }
   },
   {
     "slug": "quiet-thread-details",
     "title": "Thread details starts closed",
     "author": "mateusfbsoares",
     "kind": "component",
-    "preview": "panel",
     "summary": "New threads open with the Thread details panel closed; the toggle still opens it and the thread remembers that. Opening it with the shortcut keeps focus in the composer, so you can keep typing.",
     "features": [
       "Thread details panel closed by default on new threads; a per-thread open choice is remembered",

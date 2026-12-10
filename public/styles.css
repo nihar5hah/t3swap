@@ -37,6 +37,8 @@ p a:hover, .note a:hover, .sub a:hover { text-decoration: underline; }
 .nav-in { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; font-size: 16px; letter-spacing: -0.01em; text-decoration: none; }
 .brand b { font-weight: 700; }
+.brand { white-space: nowrap; }
+@media (max-width: 600px) { .nav nav .opt { display: none; } }
 .nav nav { display: flex; gap: clamp(12px, 2.5vw, 28px); }
 .nav nav a { color: var(--ink-soft); text-decoration: none; font-size: 13px; transition: color 0.2s ease; }
 .nav nav a:hover { color: var(--ink); }

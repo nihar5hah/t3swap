@@ -113,7 +113,7 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap nav-in">
   <a class="brand" href="/"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h10l-3-3M15 12H5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>T3</b> Swap</span></a>
-  <nav aria-label="Main"><a href="/#shelf">Browse</a><a href="/#how">How it works</a><a href="/#agents">For agents</a><a href="/submit/">Submit</a></nav>
+  <nav aria-label="Main"><a href="/#shelf">Browse</a><a class="opt" href="/#how">How it works</a><a class="opt" href="/#agents">For agents</a><a href="/submit/">Submit</a></nav>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap foot-in">

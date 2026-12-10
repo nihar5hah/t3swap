@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Source for public/og.png (1200×630). Render at 1200×630 and save as PNG. Not deployed. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root { --sans: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #000; }
+  .og { position: relative; width: 1200px; height: 630px; color: #f5f5f5; font-family: var(--sans);
+    background-image: linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px; }
+  .og::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 50% 48%, transparent 40%, #000 100%); }
+  .brand { position: absolute; left: 64px; top: 52px; z-index: 2; display: flex; align-items: center; gap: 12px; font-size: 30px; letter-spacing: -0.01em; }
+  .brand b { font-weight: 700; }
+  .center { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 18px; }
+  h1 { margin: 0; font-weight: 600; font-size: 84px; line-height: 1.04; letter-spacing: -0.035em; }
+  p { margin: 26px 0 0; font-size: 27px; line-height: 1.4; color: #a3a3a3; letter-spacing: -0.01em; }
+  .url { position: absolute; left: 0; right: 0; bottom: 44px; z-index: 2; text-align: center; font: 20px var(--mono); color: #737373; }
+  .url b { color: oklch(.68 .17 264); font-weight: 400; }
+  .tile { position: absolute; z-index: 1; width: 104px; height: 104px; border-radius: 24px; background: #0d0d0d; border: 1px solid rgba(255,255,255,.14); display: grid; place-items: center; box-shadow: 0 14px 36px -16px rgba(0,0,0,.7); }
+  .tile svg { width: 46px; height: 46px; }
+</style>
+</head>
+<body>
+<div class="og">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h10l-3-3M15 12H5l3 3" fill="none" stroke="#f5f5f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>T3</b> Swap</span></div>
+  <div class="tile" style="left:86px;top:190px;transform:rotate(-7deg)"><svg viewBox="0 0 34 34"><g stroke="#e8794a" stroke-width="2.4" stroke-linecap="round"><path d="M17 4v26M4 17h26M8 8l18 18M26 8 8 26"/></g></svg></div>
+  <div class="tile" style="right:90px;top:150px;transform:rotate(6deg)"><svg viewBox="0 0 34 34"><rect x="7" y="7" width="20" height="20" rx="3" fill="none" stroke="#f5f5f5" stroke-width="2.4"/><rect x="12" y="12" width="10" height="10" fill="#f5f5f5"/></svg></div>
+  <div class="tile" style="left:58px;bottom:58px;transform:rotate(5deg)"><svg viewBox="0 0 34 34"><path d="M17 5 28 11v12L17 29 6 23V11z" fill="none" stroke="#f5f5f5" stroke-width="2.4" stroke-linejoin="round"/></svg></div>
+  <div class="tile" style="right:62px;bottom:64px;transform:rotate(-6deg)"><svg viewBox="0 0 34 34"><path d="M5 22c4-14 9-14 12 0 3-14 8-14 12 0" fill="none" stroke="oklch(.62 .2 255)" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div class="center">
+    <h1>Frontends people<br>actually swapped in.</h1>
+    <p>Custom frontends for T3 Code. Copy a prompt, hand your agent the link.</p>
+  </div>
+  <div class="url"><b>t3swap.vercel.app</b></div>
+</div>
+</body>
+</html>

@@ -18,6 +18,14 @@ const versionTag = (l) => {
   const m = /^0\.1\.16-nightly\.\d{8}\.(\d+)$/.exec(v);
   return m ? `0.1.16 · ${m[1]}` : (/\((\d{4}-\d{2}-\d{2})\)/.exec(v)?.[1] ?? v);
 };
+// Author coin: two letters, a rim colour picked from the name so it stays the same everywhere.
+const RIMS = ["gold", "red", "blue", "silver", "green", "violet"];
+const coin = (author, size) => {
+  let h = 0;
+  for (const c of author.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const style = size ? ` style="--size:${size}px"` : "";
+  return `<span class="coin ${RIMS[h % RIMS.length]}"${style} aria-hidden="true">${esc(author.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase())}</span>`;
+};
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const agentLink = (l) => `${SITE}/f/${l.slug}.md`;
 
@@ -128,7 +136,7 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="T3 Swap for agents">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -151,7 +159,7 @@ const card = (l) => `<article class="card" data-kind="${l.kind}" data-text="${es
   <a class="card-link" href="/f/${l.slug}/" aria-label="${esc(l.title)}"></a>
   ${preview(l)}
   <div class="card-body">
-    <h3>${esc(l.title)}</h3>
+    <div class="card-title">${coin(l.author, 34)}<h3>${esc(l.title)}</h3></div>
     <div class="by">by @${esc(l.author)} · ${kindLabel(l.kind)}${l.install.commits ? ` · ${count(l.install.commits, "commit")}` : l.files ? ` · ${count(l.files, "file")}` : ""}</div>
     <p>${esc(l.summary)}</p>
     <div class="tags">${scopeTag(l)}<span>${esc(versionTag(l))}</span></div>
@@ -170,10 +178,8 @@ function home() {
   const authors = new Set(listings.map((l) => l.author)).size;
   const body = `
 <section class="hero">
-  <div class="tile t1" aria-hidden="true"><svg viewBox="0 0 34 34"><g stroke="#e8794a" stroke-width="2.4" stroke-linecap="round"><path d="M17 4v26M4 17h26M8 8l18 18M26 8 8 26"/></g></svg></div>
-  <div class="tile t2" aria-hidden="true"><svg viewBox="0 0 34 34"><rect x="7" y="7" width="20" height="20" rx="3" fill="none" stroke="#f5f5f5" stroke-width="2.4"/><rect x="12" y="12" width="10" height="10" fill="#f5f5f5"/></svg></div>
-  <div class="tile t3" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M17 5 28 11v12L17 29 6 23V11z" fill="none" stroke="#f5f5f5" stroke-width="2.4" stroke-linejoin="round"/></svg></div>
-  <div class="tile t4" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M5 22c4-14 9-14 12 0 3-14 8-14 12 0" fill="none" stroke="oklch(.62 .2 255)" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <canvas class="nebula" aria-hidden="true"></canvas>
+  ${[...new Set(listings.map((l) => l.author))].slice(0, 6).map((a, n) => coin(a).replace('class="coin ', `class="float f${n + 1} coin `)).join("\n  ")}
   <div class="wrap hero-in rise">
     <h1>Frontends people<br>actually swapped in.</h1>
     <p class="lead">A community shelf of T3 Code custom frontends and UI components. Copy a prompt, or hand your agent the link, and load the result with View → Use Custom Frontend.</p>
@@ -260,7 +266,7 @@ function detail(l) {
     <div class="detail-main">
       <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(l.license)}</span></div>
       <h1 class="h-detail">${esc(l.title)}</h1>
-      <p class="by-lg">by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</p>
+      <p class="by-lg">${coin(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
       <p class="lead left">${esc(l.summary)}</p>
       <div class="pv-lg">${preview(l, true)}</div>
       <h2 class="h3">What changes</h2>

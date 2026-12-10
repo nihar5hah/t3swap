@@ -1,0 +1,272 @@
+diff --git a/apps/web/src/components/chat/ModelPickerContent.tsx b/apps/web/src/components/chat/ModelPickerContent.tsx
+index eb1ec0e0..3532d448 100644
+--- a/apps/web/src/components/chat/ModelPickerContent.tsx
++++ b/apps/web/src/components/chat/ModelPickerContent.tsx
+@@ -73,7 +73,9 @@ import {
+   shouldShowInstanceBadge,
+   type ProviderInstanceEntry,
+ } from "../../providerInstances";
+-import { providerModelKey, sortProviderModelItems } from "../../modelOrdering";
++import { providerModelKey, recentModelRanks, sortProviderModelItems } from "../../modelOrdering";
++import { useQuietThreadShells } from "../../state/entities";
++import { useNowMinute } from "../../hooks/useNowMinute";
+ import { hasRuntimeModelCatalog } from "../../providerModels";
+ 
+ type ModelPickerItem = {
+@@ -470,6 +472,17 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+     instanceId: selectedInstanceId === "favorites" ? undefined : selectedInstanceId,
+   });
+   const favoritesSet = new Set(favorites.map((fav) => providerModelKey(fav.provider, fav.model)));
++  // Your most-used models lead the Favorites tab, starred or not.
++  const threadShells = useQuietThreadShells();
++  const nowMinute = useNowMinute();
++  const recentRanks = recentModelRanks(
++    threadShells.filter((thread) => thread.environmentId === props.environmentId),
++    Date.parse(`${nowMinute}:00Z`),
++  );
++  const isInFavoritesTab = (model: { instanceId: ProviderInstanceId; slug: string }) => {
++    const key = providerModelKey(model.instanceId, model.slug);
++    return favoritesSet.has(key) || recentRanks.has(key);
++  };
+   const [expandedLegacyInstances, setExpandedLegacyInstances] = useState(
+     () =>
+       new Set<ProviderInstanceId>(
+@@ -656,7 +669,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+     for (const model of flatModels) {
+       if (!matchesLockedProvider(model)) continue;
+       const isFavorite = favoritesSet.has(providerModelKey(model.instanceId, model.slug));
+-      if (isFavorite) addRow("favorites");
++      if (isInFavoritesTab(model)) addRow("favorites");
+       if (model.isLegacy && !isFavorite) {
+         tabsWithLegacyRow.add(model.instanceId);
+       } else {
+@@ -720,12 +733,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+     if (lockedProvider !== null) {
+       result = result.filter((m) => matchesLockedProvider(m));
+       if (selectedInstanceId === "favorites") {
+-        result = result.filter((m) => favoritesSet.has(providerModelKey(m.instanceId, m.slug)));
++        result = result.filter(isInFavoritesTab);
+       } else {
+         result = result.filter((m) => m.instanceId === selectedInstanceId);
+       }
+     } else if (selectedInstanceId === "favorites") {
+-      result = result.filter((m) => favoritesSet.has(providerModelKey(m.instanceId, m.slug)));
++      result = result.filter(isInFavoritesTab);
+     } else {
+       result = result.filter((m) => m.instanceId === selectedInstanceId);
+     }
+@@ -734,6 +747,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+       favoriteModelKeys: favoritesSet,
+       groupFavorites: selectedInstanceId !== "favorites",
+       instanceOrder: selectedInstanceId === "favorites" ? instanceOrder : [],
++      ...(selectedInstanceId === "favorites" ? { recentRanks } : {}),
+     });
+   })();
+ 
+@@ -882,6 +896,24 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+       ),
+     ))();
+ 
++  // Headings split the Favorites tab into most-used rows and the remaining favorites.
++  const headingByKey = new Map<string, string>();
++  if (selectedInstanceId === "favorites" && !isSearching && recentRanks.size > 0) {
++    const isRecent = (model: ModelPickerItem) =>
++      recentRanks.has(providerModelKey(model.instanceId, model.slug));
++    const firstRecent = visibleModels.find(isRecent);
++    const firstFavorite = visibleModels.find((model) => !isRecent(model));
++    if (firstRecent) {
++      headingByKey.set(modelPickerModelKey(firstRecent.instanceId, firstRecent.slug), gt`Recent`);
++    }
++    if (firstFavorite) {
++      headingByKey.set(
++        modelPickerModelKey(firstFavorite.instanceId, firstFavorite.slug),
++        gt`Favorites`,
++      );
++    }
++  }
++
+   const modelJumpLabelByKey = modelJumpLabelsByKey(
+     modelJumpModelKeys,
+     keybindings,
+@@ -895,6 +927,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+   const modelListExtraData = {
+     badgedInstanceIds,
+     favoritesSet,
++    headingByKey,
+     modelJumpLabelByKey,
+     activeModelKey,
+     selectedModelKeySet,
+@@ -1214,33 +1247,41 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+                 }
+                 const disabledReason =
+                   getModelDisabledReason?.(model.instanceId, model.slug) ?? null;
++                const heading = headingByKey.get(modelKey);
+                 return (
+-                  <ModelListRow
+-                    key={modelKey}
+-                    index={index}
+-                    slug={model.slug}
+-                    name={model.name}
+-                    subProvider={model.subProvider}
+-                    instanceId={model.instanceId}
+-                    driverKind={model.driverKind}
+-                    providerDisplayName={model.instanceDisplayName}
+-                    providerAccentColor={model.instanceAccentColor}
+-                    acpRegistryAgentId={model.acpRegistryAgentId}
+-                    acpRegistryIconUrl={model.acpRegistryIconUrl}
+-                    isFavorite={favoritesSet.has(providerModelKey(model.instanceId, model.slug))}
+-                    isSelected={
+-                      selectedModelKeys !== undefined
+-                        ? selectedModelKeySet.has(modelKey)
+-                        : modelKey === activeModelKey
+-                    }
+-                    favoriteStarOnHover={selectedInstanceId === "favorites" && !isSearching}
+-                    showInstanceBadge={badgedInstanceIds.has(model.instanceId)}
+-                    showNewBadge={model.badge === "new"}
+-                    unavailable={model.isUnavailable === true}
+-                    jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
+-                    disabledReason={disabledReason}
+-                    onToggleFavorite={toggleFavorite}
+-                  />
++                  <>
++                    {heading ? (
++                      <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
++                        {heading}
++                      </div>
++                    ) : null}
++                    <ModelListRow
++                      key={modelKey}
++                      index={index}
++                      slug={model.slug}
++                      name={model.name}
++                      subProvider={model.subProvider}
++                      instanceId={model.instanceId}
++                      driverKind={model.driverKind}
++                      providerDisplayName={model.instanceDisplayName}
++                      providerAccentColor={model.instanceAccentColor}
++                      acpRegistryAgentId={model.acpRegistryAgentId}
++                      acpRegistryIconUrl={model.acpRegistryIconUrl}
++                      isFavorite={favoritesSet.has(providerModelKey(model.instanceId, model.slug))}
++                      isSelected={
++                        selectedModelKeys !== undefined
++                          ? selectedModelKeySet.has(modelKey)
++                          : modelKey === activeModelKey
++                      }
++                      favoriteStarOnHover={selectedInstanceId === "favorites" && !isSearching}
++                      showInstanceBadge={badgedInstanceIds.has(model.instanceId)}
++                      showNewBadge={model.badge === "new"}
++                      unavailable={model.isUnavailable === true}
++                      jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
++                      disabledReason={disabledReason}
++                      onToggleFavorite={toggleFavorite}
++                    />
++                  </>
+                 );
+               }}
+             />
+diff --git a/apps/web/src/modelOrdering.test.ts b/apps/web/src/modelOrdering.test.ts
+new file mode 100644
+index 00000000..dc2fee24
+--- /dev/null
++++ b/apps/web/src/modelOrdering.test.ts
+@@ -0,0 +1,40 @@
++import type { ProviderInstanceId } from "@t3tools/contracts";
++import { describe, expect, it } from "vite-plus/test";
++
++import { recentModelRanks, sortProviderModelItems } from "./modelOrdering";
++
++const codex = "codex" as ProviderInstanceId;
++const claude = "claude" as ProviderInstanceId;
++const now = Date.parse("2026-12-10T12:00:00Z");
++const thread = (instanceId: ProviderInstanceId, model: string, daysAgo: number | null) => ({
++  modelSelection: { instanceId, model },
++  latestUserMessageAt: daysAgo === null ? null : new Date(now - daysAgo * 86_400_000).toISOString(),
++});
++
++describe("recentModelRanks", () => {
++  it("ranks by thread count, then recency, and skips old or empty threads", () => {
++    const ranks = recentModelRanks(
++      [
++        thread(claude, "opus", 1),
++        thread(codex, "gpt", 5),
++        thread(codex, "gpt", 6),
++        thread(claude, "sonnet", 0),
++        thread(claude, "haiku", 30),
++        thread(claude, "fable", null),
++      ],
++      now,
++    );
++    expect([...ranks.keys()]).toEqual(["codex:gpt", "claude:sonnet", "claude:opus"]);
++  });
++
++  it("puts ranked models first when sorting", () => {
++    const items = [
++      { instanceId: claude, slug: "opus" },
++      { instanceId: codex, slug: "gpt" },
++    ];
++    const sorted = sortProviderModelItems(items, {
++      recentRanks: new Map([["codex:gpt", 0]]),
++    });
++    expect(sorted.map((item) => item.slug)).toEqual(["gpt", "opus"]);
++  });
++});
+diff --git a/apps/web/src/modelOrdering.ts b/apps/web/src/modelOrdering.ts
+index c8b5d9ce..0b6c1c16 100644
+--- a/apps/web/src/modelOrdering.ts
++++ b/apps/web/src/modelOrdering.ts
+@@ -61,9 +61,12 @@ export function sortProviderModelItems<T extends ProviderModelItem>(
+     readonly favoriteModelKeys?: ReadonlySet<string> | ReadonlyArray<string>;
+     readonly groupFavorites?: boolean;
+     readonly instanceOrder?: ReadonlyArray<ProviderInstanceId>;
++    /** Model keys to show first, by rank, as `recentModelRanks` returns. */
++    readonly recentRanks?: ReadonlyMap<string, number>;
+   },
+ ): T[] {
+   const favoriteModelKeys = toSet(options?.favoriteModelKeys);
++  const recentRanks = options?.recentRanks;
+   const instanceOrder = new Map(
+     Arr.map(options?.instanceOrder ?? [], (instanceId, index) => [instanceId, index] as const),
+   );
+@@ -71,6 +74,9 @@ export function sortProviderModelItems<T extends ProviderModelItem>(
+     Arr.map(items, (item) => providerModelKey(item.instanceId, item.slug)),
+   );
+   const orders: Array<Order.Order<T>> = [
++    ...(recentRanks
++      ? [byOptionalRank<T>((item) => recentRanks.get(providerModelKey(item.instanceId, item.slug)))]
++      : []),
+     ...(options?.groupFavorites === true
+       ? [
+           byTrueFirst<T>((item) =>
+@@ -84,3 +90,32 @@ export function sortProviderModelItems<T extends ProviderModelItem>(
+ 
+   return Arr.sort(items, Order.combineAll(orders));
+ }
++
++/**
++ * Ranks the models of threads with a message in the last `days` days, most threads first, then
++ * the most recent message. Keeps the top `limit`.
++ * ponytail: counts each thread once for its current model, so a thread that switched models
++ * credits only the last one; record each pick if that ever skews the ranking.
++ */
++export function recentModelRanks(
++  threads: ReadonlyArray<{
++    readonly modelSelection: { readonly instanceId: ProviderInstanceId; readonly model: string };
++    readonly latestUserMessageAt: string | null;
++  }>,
++  now: number,
++  options?: { readonly days?: number; readonly limit?: number },
++): ReadonlyMap<string, number> {
++  const since = now - (options?.days ?? 14) * 86_400_000;
++  const usage = new Map<string, { count: number; last: number }>();
++  for (const thread of threads) {
++    const at = thread.latestUserMessageAt ? Date.parse(thread.latestUserMessageAt) : Number.NaN;
++    if (!(at >= since)) continue;
++    const key = providerModelKey(thread.modelSelection.instanceId, thread.modelSelection.model);
++    const seen = usage.get(key);
++    usage.set(key, { count: (seen?.count ?? 0) + 1, last: Math.max(seen?.last ?? 0, at) });
++  }
++  const ranked = [...usage]
++    .sort(([, a], [, b]) => b.count - a.count || b.last - a.last)
++    .slice(0, options?.limit ?? 5);
++  return new Map(ranked.map(([key], index) => [key, index] as const));
++}

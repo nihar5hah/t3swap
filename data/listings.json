@@ -1,0 +1,103 @@
+[
+  {
+    "slug": "one-click-model-effort-picker",
+    "title": "One-click model and effort picker",
+    "author": "Deepusleepy",
+    "kind": "frontend",
+    "preview": "picker",
+    "summary": "Pick a model and its reasoning effort in one click: hover a model and click an effort level on the row. Effort and permissions become sliders.",
+    "features": [
+      "Effort levels appear on each model row on hover; one click sets both",
+      "Reasoning effort is a step slider with a draggable knob",
+      "Permissions become a slider with a colour tone per mode",
+      "Footer keeps permissions visible and can stay open after a pick"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/Deepusleepy/t3code",
+      "branch": "feat/model-picker-redesign",
+      "commits": 9,
+      "range": "574283ed^..5b6a4f53"
+    },
+    "baseVersion": "upstream main d910f027 (2026-12-10)",
+    "testedOn": "0.1.16-nightly.20261210.6017",
+    "lastUpdated": "2026-12-10",
+    "files": 30,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT (inherited from pingdotgg/t3code)",
+    "links": [
+      { "label": "Branch on GitHub", "url": "https://github.com/Deepusleepy/t3code/tree/feat/model-picker-redesign" },
+      { "label": "Diff against upstream", "url": "https://github.com/pingdotgg/t3code/compare/main...Deepusleepy:t3code:feat/model-picker-redesign" },
+      { "label": "Announcement with video", "url": "https://x.com/Deepusleepy/status/2131106481122807861" }
+    ],
+    "notes": [
+      "Cherry-pick the 9 commits oldest first; picking them newest first produces false conflicts.",
+      "Conflicts with Recent models in ModelPickerContent.tsx: keep the Recent heading wrapper and add this listing's effortLevels and onPickEffort props."
+    ],
+    "verified": "Applied on 0.1.16-nightly.20261210.6017 and used daily; lint and typecheck pass. Its browser tests were not run.",
+    "source": "found",
+    "featured": true
+  },
+  {
+    "slug": "recent-models",
+    "title": "Recent models in the picker",
+    "author": "nihar5hah",
+    "kind": "component",
+    "preview": "recent",
+    "summary": "The Favorites tab of the model picker leads with your five most-used models from the last 14 days, under Recent and Favorites headings.",
+    "features": [
+      "Ranks models by how many of your threads used them in the last 14 days",
+      "Recent models show even when they are not starred",
+      "Recent and Favorites headings; keyboard shortcuts skip them",
+      "Reads existing thread history, so it is filled in from day one"
+    ],
+    "install": { "type": "patch", "patch": "recent-models.patch" },
+    "baseVersion": "0.1.16-nightly.20261210.6017",
+    "testedOn": "0.1.16-nightly.20261210.6017",
+    "lastUpdated": "2026-12-11",
+    "files": 3,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "tests": ["apps/web/src/modelOrdering.test.ts"],
+    "links": [],
+    "notes": [
+      "A thread that switched models counts only for its last model."
+    ],
+    "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; tests, lint and typecheck pass.",
+    "source": "author",
+    "featured": true
+  },
+  {
+    "slug": "speed-and-cache",
+    "title": "Speed and cache rate per thread",
+    "author": "nihar5hah",
+    "kind": "component",
+    "preview": "stats",
+    "summary": "Adds Speed (output tokens per second) and Cache (prompt-cache hit rate) rows under Context in the thread details card, for Claude, Codex, OpenCode and Antigravity.",
+    "features": [
+      "Claude: exact generation speed from stream start and end reports",
+      "Codex and OpenCode: times each turn's final model call",
+      "Antigravity: cache rate from turn totals (no honest speed exists)",
+      "Speed is total tokens over total time for the last 5 calls, so tiny replies barely move it"
+    ],
+    "install": { "type": "patch", "patch": "speed-and-cache.patch" },
+    "baseVersion": "0.1.16-nightly.20261210.6017",
+    "testedOn": "0.1.16-nightly.20261210.6017",
+    "lastUpdated": "2026-12-11",
+    "files": 5,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "tests": ["apps/web/src/components/chat/tokenStats.test.ts"],
+    "links": [],
+    "notes": [
+      "Codex and OpenCode speed includes the wait for the first token, so it reads a little lower than Claude's.",
+      "Checked against each provider's own logs: Claude exact, OpenCode within 2%, Codex within 0.5%."
+    ],
+    "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; 11 tests, lint and typecheck pass.",
+    "source": "author",
+    "featured": true
+  }
+]

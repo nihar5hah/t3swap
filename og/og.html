@@ -3,31 +3,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800;900&display=swap">
 <link rel="stylesheet" href="../public/styles.css">
 <style>
+  @font-face { font-family: "Rubik"; src: url("../public/fonts/rubik-latin.woff2") format("woff2"); font-weight: 800 900; }
+  @font-face { font-family: "Geist"; src: url("../public/fonts/geist-latin.woff2") format("woff2"); font-weight: 400 600; }
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #090714; }
   .og { position: relative; width: 1200px; height: 630px; }
   .nebula { position: absolute; inset: 0; width: 100%; height: 100%; }
   .og::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, rgba(9, 7, 20, 0.6), transparent 75%); }
-  .brand { position: absolute; left: 60px; top: 48px; z-index: 2; font: 600 30px/1 var(--display); color: #f1f1f2; display: flex; gap: 12px; align-items: center; }
-  .brand b { font-weight: 900; }
+  .brand { position: absolute; left: 60px; top: 48px; z-index: 2; font: 800 30px/1 var(--display); color: #f1f1f2; display: flex; gap: 12px; align-items: center; }
+  .brand b { font-weight: 900; color: #a99fff; }
+  .brand svg { color: #a99fff; }
   .center { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 10px; }
-  h1 { margin: 0; font: 900 92px/0.98 var(--display); letter-spacing: -0.02em; background: linear-gradient(180deg, #fff 55%, #c9c6e8); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 26px rgba(123, 108, 255, 0.45)); }
-  p { margin: 24px 0 0; font: 600 26px/1.4 -apple-system, system-ui, sans-serif; color: #c4c0e0; }
-  .coins { position: absolute; left: 0; right: 0; bottom: 50px; z-index: 2; display: flex; gap: 12px; justify-content: center; }
+  h1 { margin: 0; font: 900 92px/1 var(--display); letter-spacing: -0.03em; color: #f1f1f2; }
+  p { margin: 24px 0 0; font: 500 26px/1.4 "Geist", system-ui, sans-serif; color: #c4c0e0; }
+  .coins { position: absolute; left: 0; right: 0; bottom: 50px; z-index: 2; display: flex; gap: 14px; justify-content: center; }
+  .coins .agent { position: static; opacity: 1; animation: none; --size: 60px; }
 </style>
 </head>
 <body>
 <div class="og">
   <canvas class="nebula"></canvas>
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h10l-3-3M15 12H5l3 3" fill="none" stroke="#f1f1f2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>T3</b> Swap</span></div>
+  <div class="brand"><svg width="32" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg><span><b>T3</b> Swap</span></div>
   <div class="center">
     <h1>Frontends people<br>actually swapped in.</h1>
-    <p>Custom frontends for T3 Code · t3swap.vercel.app</p>
+    <p>Custom frontends for T3 Code. t3swap.vercel.app</p>
   </div>
   <div class="coins">
-    <span class="coin red" style="--size:58px">DE</span><span class="coin green" style="--size:58px">NI</span><span class="coin violet" style="--size:58px">TH</span><span class="coin silver" style="--size:58px">OM</span><span class="coin red" style="--size:58px">MA</span><span class="coin gold" style="--size:58px">AB</span>
+    <span class="agent"><img src="../public/agents/claude.svg" alt="Claude"></span><span class="agent"><img src="../public/agents/codex.svg" alt="Codex"></span><span class="agent"><img src="../public/agents/opencode.svg" alt="OpenCode"></span><span class="agent"><img src="../public/agents/antigravity.png" alt="Antigravity"></span><span class="agent"><img src="../public/agents/pi.svg" alt="Pi"></span><span class="agent"><img src="../public/agents/cursor.svg" alt="Cursor"></span><span class="agent"><img src="../public/agents/muse.svg" alt="Muse"></span>
   </div>
 </div>
 <script src="../public/app.js"></script>

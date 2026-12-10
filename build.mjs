@@ -18,14 +18,6 @@ const versionTag = (l) => {
   const m = /^0\.1\.16-nightly\.\d{8}\.(\d+)$/.exec(v);
   return m ? `0.1.16 · ${m[1]}` : (/\((\d{4}-\d{2}-\d{2})\)/.exec(v)?.[1] ?? v);
 };
-// Author coin: two letters, a rim colour picked from the name so it stays the same everywhere.
-const RIMS = ["gold", "red", "blue", "silver", "green", "violet"];
-const coin = (author, size) => {
-  let h = 0;
-  for (const c of author.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const style = size ? ` style="--size:${size}px"` : "";
-  return `<span class="coin ${RIMS[h % RIMS.length]}"${style} aria-hidden="true">${esc(author.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase())}</span>`;
-};
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const agentLink = (l) => `${SITE}/f/${l.slug}.md`;
 
@@ -106,12 +98,19 @@ function preview(l, large = false) {
   return `<div class="pv">${img}</div>${large && l.shot.credit ? `<p class="shot-credit">${esc(l.shot.credit)}</p>` : ""}`;
 }
 
-// --- Page chrome.
-const icons = {
-  copy: `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9.5 4.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v5A1.5 1.5 0 0 0 3 9.5h1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`,
-  check: `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-  arrow: `<span aria-hidden="true">↗</span>`,
-};
+// --- Page chrome. Icons are Phosphor (regular), copied as files into data/icons.
+const icon = (name, size = 16) =>
+  readFileSync(join(root, "data/icons", `${name}.svg`), "utf8")
+    .trim()
+    .replace("<svg ", `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
+const icons = { copy: icon("copy", 15), check: icon("check", 16), arrow: icon("arrow-up-right", 13), brand: icon("arrows-left-right", 20) };
+// The agents T3 Code runs, with the logos T3 Code itself ships (copied into public/agents).
+const AGENTS = [
+  ["claude.svg", "Claude"], ["codex.svg", "Codex"], ["opencode.svg", "OpenCode"],
+  ["antigravity.png", "Antigravity"], ["pi.svg", "Pi"], ["cursor.svg", "Cursor"], ["muse.svg", "Muse"],
+];
+const avatar = (author, size) =>
+  `<img class="avatar" src="https://github.com/${esc(author)}.png?size=${size * 2}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;
 const page = ({ title, description, path, body }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -133,21 +132,22 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${SITE}/og.png">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0a17">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="T3 Swap for agents">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@600;700;800;900&display=swap">
+<link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap nav-in">
-  <a class="brand" href="/"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h10l-3-3M15 12H5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>T3</b> Swap</span></a>
-  <nav aria-label="Main"><a href="/#shelf">Browse</a><a class="opt" href="/#how">How it works</a><a class="opt" href="/#agents">For agents</a><a href="/submit/">Submit</a></nav>
+  <a class="brand" href="/">${icons.brand}<span><b>T3</b> Swap</span></a>
+  <nav aria-label="Main"><a href="/#shelf">Browse</a><a class="opt" href="/#how">How it works</a><a class="opt" href="/#agents">For agents</a><a href="/submit/">Share a frontend</a></nav>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap foot-in">
-  <div><b>T3 Swap</b> · a community shelf of T3 Code custom frontends. Not affiliated with T3 Tools.</div>
+  <p><b>T3 Swap</b> is a community shelf of T3 Code custom frontends. Not affiliated with T3 Tools.</p>
   <div class="foot-links"><a href="${DOCS}">Custom frontend docs ${icons.arrow}</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/${SUBMIT_REPO}">Source ${icons.arrow}</a></div>
 </div></footer>
 <script src="/app.js" defer></script>
@@ -159,10 +159,10 @@ const card = (l) => `<article class="card" data-kind="${l.kind}" data-text="${es
   <a class="card-link" href="/f/${l.slug}/" aria-label="${esc(l.title)}"></a>
   ${preview(l)}
   <div class="card-body">
-    <div class="card-title">${coin(l.author, 34)}<h3>${esc(l.title)}</h3></div>
-    <div class="by">by @${esc(l.author)} · ${kindLabel(l.kind)}${l.install.commits ? ` · ${count(l.install.commits, "commit")}` : l.files ? ` · ${count(l.files, "file")}` : ""}</div>
+    <h3>${esc(l.title)}</h3>
+    <div class="by">${avatar(l.author, 20)}<span>@${esc(l.author)}</span></div>
     <p>${esc(l.summary)}</p>
-    <div class="tags">${scopeTag(l)}<span>${esc(versionTag(l))}</span></div>
+    <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(versionTag(l))}</span></div>
     <div class="row">
       <button class="btn btn-p btn-sm" type="button" data-copy="prompt-${l.slug}">${icons.copy}Copy prompt</button>
       <button class="btn btn-o btn-sm" type="button" data-copy-text="${esc(agentLink(l))}">Agent link</button>
@@ -173,60 +173,52 @@ const card = (l) => `<article class="card" data-kind="${l.kind}" data-text="${es
 
 // --- Pages.
 function home() {
-  const frontends = listings.filter((l) => l.kind === "frontend").length;
-  const components = listings.length - frontends;
   const authors = new Set(listings.map((l) => l.author)).size;
   const body = `
 <section class="hero">
   <canvas class="nebula" aria-hidden="true"></canvas>
-  ${[...new Set(listings.map((l) => l.author))].slice(0, 6).map((a, n) => coin(a).replace('class="coin ', `class="float f${n + 1} coin `)).join("\n  ")}
+  ${AGENTS.map(([file, name], n) => `<span class="agent a${n + 1}"><img src="/agents/${file}" alt="${name}" width="30" height="30"></span>`).join("\n  ")}
   <div class="wrap hero-in rise">
     <h1>Frontends people<br>actually swapped in.</h1>
-    <p class="lead">A community shelf of T3 Code custom frontends and UI components. Copy a prompt, or hand your agent the link, and load the result with View → Use Custom Frontend.</p>
-    <div class="cta"><a class="btn btn-p" href="#shelf">Browse the shelf</a><a class="btn btn-o" href="/submit/">Share yours</a></div>
-    <p class="meta">${count(listings.length, "listing")} · ${count(frontends, "whole UI")} · ${count(components, "component")} · ${count(authors, "author")}</p>
+    <p class="lead">Custom frontends and components for T3 Code. Copy a prompt or hand your agent the link.</p>
+    <div class="cta"><a class="btn btn-p" href="#shelf">Browse the shelf</a><a class="btn btn-o" href="/submit/">Share a frontend</a></div>
   </div>
 </section>
 
 <section class="band" id="shelf"><div class="wrap">
-  <div class="head-row">
-    <div><h2>The shelf</h2><p class="sub">Every listing runs with the stock T3 Code server, says what it was built on, and was checked against its source before it went up.</p></div>
-  </div>
+  <h2>The shelf</h2>
+  <p class="sub">${count(listings.length, "listing")} from ${count(authors, "author")}. Each one runs with the stock T3 Code server and names the build it was made on.</p>
   <div class="filters" role="toolbar" aria-label="Filter listings">
     <div class="chips">
       <button type="button" class="chip on" data-filter="all" aria-pressed="true">All</button>
       <button type="button" class="chip" data-filter="frontend" aria-pressed="false">Whole UI</button>
       <button type="button" class="chip" data-filter="component" aria-pressed="false">Components</button>
     </div>
-    <label class="search"><span class="sr">Search listings</span><input type="search" placeholder="Search listings" data-search></label>
+    <label class="search"><span class="sr">Search listings</span><input type="search" placeholder="Search by name, author or feature" data-search></label>
   </div>
   <div class="grid" data-grid>${listings.toSorted((a, b) => Number(!!b.shot) - Number(!!a.shot)).map(card).join("")}</div>
-  <p class="empty" data-empty hidden>Nothing matches yet. <a href="/submit/">Share one</a>.</p>
+  <p class="empty" data-empty hidden>Nothing matches that search. Try a shorter word, or <a href="/submit/">share a frontend</a>.</p>
 </div></section>
 
 <section class="band" id="how"><div class="wrap split">
   <div>
-    <h2>Three steps, no terminal dance.</h2>
-    <p class="sub">T3 Code's desktop app can load your own build of its web UI. T3 Swap listings are changes to that UI, packaged so an agent can apply them.</p>
-    <ul class="checks">
+    <h2>Install one in three steps.</h2>
+    <p class="sub">T3 Code's desktop app can load your own build of its web UI. Each listing is a change to that UI, packaged so an agent can apply it.</p>
+    <ol class="checks">
       <li>${icons.check}<span><b>Copy the prompt.</b> Paste it into any agent thread that has your t3code checkout open.</span></li>
       <li>${icons.check}<span><b>Let the agent apply it.</b> It patches a branch on your version, checks the types and builds.</span></li>
-      <li>${icons.check}<span><b>Swap it in.</b> View → Use Custom Frontend… and pick apps/web/dist. Restore Bundled Frontend undoes it.</span></li>
-    </ul>
+      <li>${icons.check}<span><b>Swap it in.</b> In T3 Code, choose View, then Use Custom Frontend, and pick apps/web/dist.</span></li>
+    </ol>
     <p class="note">A custom frontend runs with your T3 Code permissions. Read the diff before you build it. <a href="${DOCS}">Official guide ${icons.arrow}</a></p>
   </div>
-  <div class="term" aria-label="Example terminal session"><div class="term-bar"><i></i><i></i><i></i><span>~/t3code</span></div>
-<pre><span class="d">$</span> git switch -c t3swap v0.1.16-nightly.20261210.6017
+  <pre class="code" aria-label="The commands an agent runs"><span class="d">$</span> git switch -c t3swap v0.1.16-nightly.20261210.6017
 <span class="d">$</span> curl -fsSL ${SITE.replace(/^https?:\/\//, "")}/patches/recent-models.patch | git apply --3way
-<span class="d">$</span> cd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build
-<span class="g">✓ built in 15.3s →</span> <span class="a">apps/web/dist</span></pre></div>
+<span class="d">$</span> cd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build</pre>
 </div></section>
 
-<section class="band" id="agents"><div class="wrap split">
-  <div>
-    <h2>Made for agents to read.</h2>
-    <p class="sub">Every listing has a plain Markdown page with the full instructions, and <a href="/llms.txt">llms.txt</a> lists them all. Hand your agent one link instead of a wall of steps.</p>
-  </div>
+<section class="band" id="agents"><div class="wrap narrow">
+  <h2>Made for agents to read.</h2>
+  <p class="sub">Each listing has a plain Markdown page with the full steps, and <a href="/llms.txt">llms.txt</a> lists them all. Hand your agent one link.</p>
   <div class="prompt-box">
     <div class="prompt-head"><span>Paste into your agent</span><button class="btn btn-o btn-sm" type="button" data-copy="agent-example">${icons.copy}Copy</button></div>
     <pre id="agent-example">Read ${SITE}/llms.txt, pick the listing that adds recent models to the picker, and apply it to my T3 Code checkout following its instructions.</pre>
@@ -236,10 +228,10 @@ function home() {
 <section class="band end"><div class="wrap center">
   <h2>Made something for your T3 Code?</h2>
   <p class="sub">A branch, a patch or a single component. Share it and the next person's agent can pick it up.</p>
-  <div class="cta"><a class="btn btn-p" href="/submit/">Share a frontend</a><a class="btn btn-o" href="/llms.txt">Browse as an agent</a></div>
+  <div class="cta"><a class="btn btn-p" href="/submit/">Share a frontend</a></div>
 </div></section>`;
   return page({
-    title: "T3 Swap · custom frontends for T3 Code",
+    title: "T3 Swap: custom frontends for T3 Code",
     description: "A community shelf of T3 Code custom frontends and UI components. Copy a prompt or hand your agent the link.",
     path: "/",
     body,
@@ -266,7 +258,7 @@ function detail(l) {
     <div class="detail-main">
       <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(l.license)}</span></div>
       <h1 class="h-detail">${esc(l.title)}</h1>
-      <p class="by-lg">${coin(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
+      <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
       <p class="lead left">${esc(l.summary)}</p>
       <div class="pv-lg">${preview(l, true)}</div>
       <h2 class="h3">What changes</h2>

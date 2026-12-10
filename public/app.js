@@ -1,48 +1,88 @@
 // Copy buttons, shelf filters, the submit form and the hero nebula. No dependencies.
 
-// Hero: a pixel-mosaic nebula like the launch video. Seeded, so every visit looks the same.
+// Hero: a pixel-mosaic nebula like the launch video. Clouds drift slowly and cells twinkle.
+// Still under prefers-reduced-motion; paused when the hero is offscreen or the tab is hidden.
 const nebula = document.querySelector(".nebula");
 if (nebula) {
-  const draw = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const w = (nebula.width = Math.round(nebula.clientWidth * dpr));
-    const h = (nebula.height = Math.round(nebula.clientHeight * dpr));
-    const ctx = nebula.getContext("2d");
-    let seed = 20261211;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    // Value noise on a coarse lattice, smoothed: soft clouds with dark gaps.
-    const G = 9, lattice = Array.from({ length: (G + 2) * (G + 2) }, rnd);
-    const at = (gx, gy) => lattice[gy * (G + 2) + gx];
-    const noise = (x, y) => {
-      const fx = x * G, fy = y * G, ix = Math.floor(fx), iy = Math.floor(fy);
-      const sx = fx - ix, sy = fy - iy, ux = sx * sx * (3 - 2 * sx), uy = sy * sy * (3 - 2 * sy);
-      const top = at(ix, iy) + (at(ix + 1, iy) - at(ix, iy)) * ux;
-      const bottom = at(ix, iy + 1) + (at(ix + 1, iy + 1) - at(ix, iy + 1)) * ux;
-      return top + (bottom - top) * uy;
-    };
-    const cell = 7 * dpr;
-    for (let y = 0; y < h; y += cell) {
-      for (let x = 0; x < w; x += cell) {
-        const nx = x / w, ny = y / h;
-        // A diagonal band of clouds across the top, fading toward the bottom.
-        const band = Math.exp(-(((ny - 0.32 + (nx - 0.5) * 0.35) / 0.32) ** 2));
-        const v = (noise(nx, ny) * 0.7 + noise(nx * 2.3 % 1, ny * 2.3 % 1) * 0.3) * band * (0.82 + rnd() * 0.36);
+  const ctx = nebula.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Hashed value noise on an infinite lattice, so the clouds can drift forever without seams.
+  const hash = (x, y) => {
+    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  const noise = (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y), sx = x - ix, sy = y - iy;
+    const ux = sx * sx * (3 - 2 * sx), uy = sy * sy * (3 - 2 * sy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a + (d - c - b + a) * ux) * uy;
+  };
+  const LEVELS = 12;
+  const colors = Array.from({ length: LEVELS }, (_, i) => {
+    const k = (i + 0.5) / LEVELS;
+    return `rgba(${Math.round(70 + k * 70)}, ${Math.round(60 + k * 50)}, ${Math.round(170 + k * 80)}, ${(0.35 + k * 0.5).toFixed(2)})`;
+  });
+  let w = 0, h = 0, dpr = 1, cell = 7, cols = 0, rows = 0, phase = [], band = [], stars = [];
+  const layout = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = nebula.width = Math.round(nebula.clientWidth * dpr);
+    h = nebula.height = Math.round(nebula.clientHeight * dpr);
+    cell = 7 * dpr;
+    cols = Math.ceil(w / cell);
+    rows = Math.ceil(h / cell);
+    phase = Float32Array.from({ length: cols * rows }, (_, i) => hash(i, 7) * Math.PI * 2);
+    // A diagonal band of clouds across the top, fading toward the bottom.
+    band = Float32Array.from({ length: cols * rows }, (_, i) => {
+      const nx = (i % cols) / cols, ny = Math.floor(i / cols) / rows;
+      return Math.exp(-(((ny - 0.32 + (nx - 0.5) * 0.35) / 0.32) ** 2));
+    });
+    stars = Array.from({ length: Math.round((w * h) / 9000) }, (_, i) => [hash(i, 1) * w, hash(i, 2) * h, hash(i, 3), hash(i, 4) * 6.28]);
+  };
+  const draw = (t) => {
+    ctx.clearRect(0, 0, w, h);
+    const buckets = Array.from({ length: LEVELS }, () => []);
+    const G = 9, dx = t * 0.045, dy = t * 0.012;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        if (band[i] < 0.12) continue;
+        const nx = c / cols, ny = r / rows;
+        const n = noise(nx * G + dx, ny * G + dy) * 0.7 + noise(nx * G * 2.3 - dx * 1.6, ny * G * 2.3 + dy) * 0.3;
+        const v = n * band[i] * (0.86 + 0.14 * Math.sin(t * 1.4 + phase[i]));
         if (v < 0.16) continue;
-        const k = Math.min(1, (v - 0.16) / 0.6);
-        ctx.fillStyle = `rgba(${Math.round(70 + k * 70)}, ${Math.round(60 + k * 50)}, ${Math.round(170 + k * 80)}, ${0.35 + k * 0.5})`;
-        ctx.fillRect(x + dpr, y + dpr, cell - 2 * dpr, cell - 2 * dpr);
+        buckets[Math.min(LEVELS - 1, Math.floor(((v - 0.16) / 0.6) * LEVELS))].push(c * cell, r * cell);
       }
     }
-    for (let i = 0; i < Math.round((w * h) / 9000); i++) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + rnd() * 0.6})`;
-      ctx.fillRect(rnd() * w, rnd() * h, 2 * dpr, 2 * dpr);
+    const inset = dpr, size = cell - 2 * dpr;
+    buckets.forEach((cells, level) => {
+      if (!cells.length) return;
+      ctx.fillStyle = colors[level];
+      ctx.beginPath();
+      for (let j = 0; j < cells.length; j += 2) ctx.rect(cells[j] + inset, cells[j + 1] + inset, size, size);
+      ctx.fill();
+    });
+    for (const [x, y, a, p] of stars) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${(0.2 + a * 0.6 * (0.6 + 0.4 * Math.sin(t * 0.9 + p))).toFixed(2)})`;
+      ctx.fillRect(x, y, 2 * dpr, 2 * dpr);
     }
   };
-  let frame = 0;
-  new ResizeObserver(() => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(draw);
-  }).observe(nebula);
+  // ~30fps is plenty for a slow drift and halves the work.
+  let raf = 0, last = 0, visible = true;
+  const tick = (ms) => {
+    raf = requestAnimationFrame(tick);
+    if (ms - last < 33) return;
+    last = ms;
+    draw(ms / 1000);
+  };
+  const run = () => {
+    cancelAnimationFrame(raf);
+    if (still) return draw(0);
+    if (visible && !document.hidden) raf = requestAnimationFrame(tick);
+  };
+  new ResizeObserver(() => { layout(); draw(performance.now() / 1000 * !still); run(); }).observe(nebula);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(nebula);
+  document.addEventListener("visibilitychange", run);
 }
 const flash = (btn, text = "Copied") => {
   const label = btn.innerHTML;

@@ -27,9 +27,18 @@
     "needsServer": false,
     "license": "MIT (inherited from pingdotgg/t3code)",
     "links": [
-      { "label": "Branch on GitHub", "url": "https://github.com/Deepusleepy/t3code/tree/feat/model-picker-redesign" },
-      { "label": "Diff against upstream", "url": "https://github.com/pingdotgg/t3code/compare/main...Deepusleepy:t3code:feat/model-picker-redesign" },
-      { "label": "Announcement with video", "url": "https://x.com/Deepusleepy/status/2131106481122807861" }
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/Deepusleepy/t3code/tree/feat/model-picker-redesign"
+      },
+      {
+        "label": "Diff against upstream",
+        "url": "https://github.com/pingdotgg/t3code/compare/main...Deepusleepy:t3code:feat/model-picker-redesign"
+      },
+      {
+        "label": "Announcement with video",
+        "url": "https://x.com/Deepusleepy/status/2131106481122807861"
+      }
     ],
     "notes": [
       "Cherry-pick the 9 commits oldest first; picking them newest first produces false conflicts.",
@@ -52,7 +61,10 @@
       "Recent and Favorites headings; keyboard shortcuts skip them",
       "Reads existing thread history, so it is filled in from day one"
     ],
-    "install": { "type": "patch", "patch": "recent-models.patch" },
+    "install": {
+      "type": "patch",
+      "patch": "recent-models.patch"
+    },
     "baseVersion": "0.1.16-nightly.20261210.6017",
     "testedOn": "0.1.16-nightly.20261210.6017",
     "lastUpdated": "2026-12-11",
@@ -60,7 +72,9 @@
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
-    "tests": ["apps/web/src/modelOrdering.test.ts"],
+    "tests": [
+      "apps/web/src/modelOrdering.test.ts"
+    ],
     "links": [],
     "notes": [
       "A thread that switched models counts only for its last model."
@@ -82,7 +96,10 @@
       "Antigravity: cache rate from turn totals (no honest speed exists)",
       "Speed is total tokens over total time for the last 5 calls, so tiny replies barely move it"
     ],
-    "install": { "type": "patch", "patch": "speed-and-cache.patch" },
+    "install": {
+      "type": "patch",
+      "patch": "speed-and-cache.patch"
+    },
     "baseVersion": "0.1.16-nightly.20261210.6017",
     "testedOn": "0.1.16-nightly.20261210.6017",
     "lastUpdated": "2026-12-11",
@@ -90,7 +107,9 @@
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
-    "tests": ["apps/web/src/components/chat/tokenStats.test.ts"],
+    "tests": [
+      "apps/web/src/components/chat/tokenStats.test.ts"
+    ],
     "links": [],
     "notes": [
       "Codex and OpenCode speed includes the wait for the first token, so it reads a little lower than Claude's.",
@@ -99,5 +118,487 @@
     "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; 11 tests, lint and typecheck pass.",
     "source": "author",
     "featured": true
+  },
+  {
+    "slug": "workspace-shell",
+    "title": "Workspace shell with groups, tabs and Mission Control",
+    "author": "thelaggingway",
+    "kind": "frontend",
+    "preview": "sidebar",
+    "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, a pinned tab bar, a Kanban-style Mission Control board, Zen mode and a token popover. A Stock mode switch brings back the normal sidebar.",
+    "features": [
+      "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with 1-level subgroups, notes and title patterns that auto-route recurring threads",
+      "Multi-select filters (environment, project, group, label, status, Last/Older-than time) saved as one-click lens chips",
+      "Select mode and filter sweeps to bulk move, label, pin, settle or archive threads; pinned, working and needs-approval threads are protected",
+      "Deliberate tab bar, Mission Control board (Alt+B) with Needs Approval / Working / Idle / Settled columns, and Zen mode (Alt+Z)",
+      "Per-thread token telemetry popover in a bottom status bar"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/thelaggingway/t3code",
+      "branch": "custom-frontend",
+      "commits": 13
+    },
+    "baseVersion": "upstream main (2026-12-10)",
+    "lastUpdated": "2026-12-10",
+    "files": 17,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/thelaggingway/t3code/tree/custom-frontend"
+      },
+      {
+        "label": "Prebuilt frontend (release custom-frontend-latest)",
+        "url": "https://github.com/thelaggingway/t3code/releases/tag/custom-frontend-latest"
+      },
+      {
+        "label": "CUSTOM_FRONTEND.md (features, shortcuts, install)",
+        "url": "https://github.com/thelaggingway/t3code/blob/custom-frontend/CUSTOM_FRONTEND.md"
+      },
+      {
+        "label": "Changelog",
+        "url": "https://github.com/thelaggingway/t3code/blob/custom-frontend/CUSTOM_FRONTEND_CHANGELOG.md"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 13 commits on top of upstream, changes in apps/web and docs; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "custom-frontend-starter",
+    "title": "Custom frontend starter (prod + frontend/* branches)",
+    "author": "Mariolegar",
+    "kind": "frontend",
+    "preview": "window",
+    "summary": "A fork set up only to manage custom frontends: each UI change lives on its own frontend/* branch, and a prod branch merges the ones listed in frontends.txt on top of the installed version's tag. Today the only visible change is a small purple 'Frontend custom' badge in the bottom-right corner that proves the custom build loaded.",
+    "features": [
+      "prod branch = installed release tag + docs + the frontend/* branches listed in frontends.txt",
+      "Step-by-step update recipe (Spanish) to rebase every frontend/* branch onto a new T3 Code tag",
+      "frontend/prueba: fixed 'Frontend custom' badge to confirm the custom build is active",
+      "Rules list for staying compatible: hash routing, no VITE_HTTP_URL/VITE_WS_URL, check bridge methods"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/Mariolegar/t3code-custom-frontends",
+      "branch": "prod",
+      "commits": 3
+    },
+    "baseVersion": "upstream main (2026-12-09)",
+    "lastUpdated": "2026-12-09",
+    "files": 5,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/Mariolegar/t3code-custom-frontends/tree/prod"
+      },
+      {
+        "label": "CUSTOM_FRONTENDS.md (workflow, Spanish)",
+        "url": "https://github.com/Mariolegar/t3code-custom-frontends/blob/prod/CUSTOM_FRONTENDS.md"
+      },
+      {
+        "label": "frontends.txt",
+        "url": "https://github.com/Mariolegar/t3code-custom-frontends/blob/prod/frontends.txt"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 3 commits on top of upstream, changes in apps/web and docs; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "t3-code-classic",
+    "title": "T3 Code Classic (Codex-style theme)",
+    "author": "Darlingfxx02",
+    "kind": "frontend",
+    "preview": "theme",
+    "summary": "A personal build that keeps the original single left sidebar with a Codex-style theme and interface refinements, shipped as unsigned macOS and Windows apps. Visible changes include a reworked model picker and effort control, right-panel tabs, a usage indicator in the sidebar and resource attachment cards.",
+    "features": [
+      "Codex-style theme on the classic one-sidebar layout",
+      "Reworked model picker, model rows and reasoning-effort control",
+      "Usage indicator in the sidebar",
+      "Resource attachment cards in chat; restyled right-panel tabs and preview mini-player",
+      "Reworked device setup screen"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/Darlingfxx02/t3code-custom",
+      "branch": "custom/main",
+      "commits": 4
+    },
+    "baseVersion": "upstream main (2026-11-04)",
+    "lastUpdated": "2026-11-10",
+    "files": 136,
+    "webOnly": false,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/Darlingfxx02/t3code-custom/tree/custom/main"
+      },
+      {
+        "label": "Releases (macOS/Windows builds)",
+        "url": "https://github.com/Darlingfxx02/t3code-custom/releases"
+      },
+      {
+        "label": "Sibling build with icon sidebar: T3 Codex",
+        "url": "https://github.com/Darlingfxx02/t3code-codex"
+      }
+    ],
+    "notes": [
+      "Built on early November upstream, before custom frontends shipped; expect conflicts when you apply it to a current tag."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 4 commits on top of upstream, changes in apps/web, packages/client-runtime and packages/provider-core; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "right-sidebar-activity-bar",
+    "title": "Right-hand sidebar with activity bar",
+    "author": "abdurahmon27",
+    "kind": "component",
+    "preview": "sidebar",
+    "summary": "The thread sidebar moves to the right edge of the window. A VS Code-style activity bar switches the list between All, Working, Pinned, Snoozed and Done, with Search and Settings buttons below.",
+    "features": [
+      "Thread sidebar on the right edge instead of the left",
+      "Activity bar tabs: All, Working, Pinned, Snoozed, Done, with per-tab counts",
+      "Search and Settings buttons in the activity bar; clicking the open tab hides the sidebar",
+      "Filtered tabs list from the top with an empty state; drag-to-reorder is off while a filtered tab is open",
+      "Selected tab is kept in browser localStorage"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/abdurahmon27/t3code",
+      "branch": "haywan",
+      "commits": 2
+    },
+    "baseVersion": "upstream main (2026-11-20)",
+    "lastUpdated": "2026-12-09",
+    "files": 8,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/abdurahmon27/t3code/tree/haywan"
+      },
+      {
+        "label": "Prebuilt web client (release haywan-ui-2)",
+        "url": "https://github.com/abdurahmon27/t3code/releases/tag/haywan-ui-2"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 2 commits on top of upstream, changes in apps/web and a build script; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "quota-sidebar",
+    "title": "Subscription quota cards in the sidebar",
+    "author": "Nnnnobel",
+    "kind": "component",
+    "preview": "stats",
+    "summary": "The sidebar shows subscription usage limits grouped by provider as quota cards. Antigravity can show separate Gemini and Claude quota bars through an optional local bridge.",
+    "features": [
+      "Quota panel in the sidebar, grouped by provider, using the server's existing quota snapshots",
+      "Quota window labels (5-hour, Weekly) on the Limits page and sidebar",
+      "Optional Antigravity Gemini and Claude bars through a loopback bridge that calls 'agy usage --json'"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/Nnnnobel/t3code",
+      "branch": "quota-sidebar",
+      "commits": 1
+    },
+    "baseVersion": "upstream main (2026-11-26)",
+    "lastUpdated": "2026-12-08",
+    "files": 10,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/Nnnnobel/t3code/tree/quota-sidebar"
+      },
+      {
+        "label": "Antigravity quota bridge setup",
+        "url": "https://github.com/Nnnnobel/t3code/blob/quota-sidebar/contrib/antigravity-quota/README.md"
+      }
+    ],
+    "notes": [
+      "The Antigravity Gemini and Claude bars need the optional bridge in contrib/, which runs on your machine. Read it before you start it."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, changes in apps/web, plus an optional local bridge script in contrib/; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "research-workspace",
+    "title": "Visual research workspaces",
+    "author": "luisrodolfo10",
+    "kind": "component",
+    "preview": "panel",
+    "summary": "Wraps the chat area in a research canvas: per project you create named workspaces where threads appear as graph nodes with live status, next to notes and findings pinned from assistant replies. You link nodes with labeled relationships and search the workspace.",
+    "features": [
+      "Graph canvas (React Flow) of a project's threads with status: Approval required, Input required, Unread response, Failed, Ready",
+      "Pin button on assistant messages turns a reply into a 'Pinned finding' node",
+      "Notes, labeled relationships between nodes, and a node/edge details panel",
+      "Several named workspaces per project, searchable, with a resizable conversation pane",
+      "Saved in browser localStorage; no server changes"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/luisrodolfo10/t3code",
+      "branch": "main",
+      "commits": 7
+    },
+    "baseVersion": "upstream main (2026-12-07)",
+    "lastUpdated": "2026-12-07",
+    "files": 35,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/luisrodolfo10/t3code/tree/main"
+      },
+      {
+        "label": "PR #1 (feature branch merge)",
+        "url": "https://github.com/luisrodolfo10/t3code/pull/1"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 7 commits on top of upstream, changes in apps/web, adding a web dependency (React Flow); no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "background-skin",
+    "title": "Device-local background skin",
+    "author": "wuwei-hyogo",
+    "kind": "component",
+    "preview": "theme",
+    "summary": "Settings > Appearance gets a skin option: pick an image that shows behind the sidebar and chat on this device only, with fit and theme-color tint controls.",
+    "features": [
+      "Background image behind the sidebar and chat (PNG, JPEG, GIF, WebP, AVIF, BMP, up to 32 MB)",
+      "Fit modes: cover, contain, fill, center, tile",
+      "Theme-color tint over the image (0-95%, default 70%) so text stays readable",
+      "Image stays on the device in IndexedDB; strings translated for all 10 UI languages"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/wuwei-hyogo/t3code",
+      "branch": "feat/custom-skin",
+      "commits": 1
+    },
+    "baseVersion": "upstream main (2026-11-24)",
+    "lastUpdated": "2026-11-25",
+    "files": 33,
+    "webOnly": false,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/wuwei-hyogo/t3code/tree/feat/custom-skin"
+      },
+      {
+        "label": "Fork branch kept on current upstream (custom)",
+        "url": "https://github.com/wuwei-hyogo/t3code/tree/custom"
+      },
+      {
+        "label": "Appearance docs (fork)",
+        "url": "https://github.com/wuwei-hyogo/t3code/blob/feat/custom-skin/docs/user/appearance.md"
+      }
+    ],
+    "notes": [
+      "It adds a client setting; the stock app may drop settings it does not know after a restart (not tested by T3 Swap)."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, changes in apps/web, docs and packages/contracts; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "verdigris-theme",
+    "title": "Verdigris theme with Atkinson Hyperlegible fonts",
+    "author": "Liq-04",
+    "kind": "component",
+    "preview": "theme",
+    "summary": "One commit that adds a soft green-and-brass Verdigris palette with light and dark variants and makes it the default theme. It also puts Atkinson Hyperlegible fonts first and gives chat messages larger text and more spacing.",
+    "features": [
+      "Verdigris palette, light and dark, set as the default theme",
+      "Atkinson Hyperlegible Next and Mono lead the font stacks",
+      "Larger chat text, more line height and more space between paragraphs"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/Liq-04/v3-code",
+      "branch": "fork/verdigris-typography",
+      "commits": 1
+    },
+    "baseVersion": "upstream main (2026-11-09)",
+    "lastUpdated": "2026-11-09",
+    "files": 15,
+    "webOnly": false,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/Liq-04/v3-code/tree/fork/verdigris-typography"
+      },
+      {
+        "label": "Full v3-code fork",
+        "url": "https://github.com/Liq-04/v3-code"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, changes in apps/web and packages/shared (fonts); its apps/mobile change does not apply to the desktop app; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "burn-rate-meter",
+    "title": "Usage burn-rate meter",
+    "author": "jurilw",
+    "kind": "component",
+    "preview": "stats",
+    "summary": "Adds a button to the composer footer that shows how fast your subscription quota is burning, as a multiple of even pace (1x reaches 100% exactly when the window resets). Its popover lists each quota window with its average, recent rate and projected run-out time.",
+    "features": [
+      "Composer button shows the hottest quota window's pace as a multiple (1x = even pace)",
+      "Popover per window: average since it opened, last 30 minutes against what is left, projected run-out time",
+      "Hidden for accounts without quota windows (API keys, metered plans)",
+      "Pace math in a separate logic module with unit tests"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/jurilw/t3code",
+      "branch": "side-quests/burn-rate",
+      "commits": 1
+    },
+    "baseVersion": "upstream main (2026-10-15)",
+    "lastUpdated": "2026-10-20",
+    "files": 4,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/jurilw/t3code/tree/side-quests/burn-rate"
+      },
+      {
+        "label": "Patch refreshed for v0.1.15",
+        "url": "https://github.com/jurilw/t3code/blob/patched-releases/patches/0001-burn-rate-meter.patch"
+      },
+      {
+        "label": "Patched-releases README",
+        "url": "https://github.com/jurilw/t3code/tree/patched-releases"
+      }
+    ],
+    "notes": [
+      "Last updated in October, before custom frontends shipped; small, but expect minor conflicts on a current tag."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, changes in apps/web; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "dio-mode",
+    "title": "Dio Mode + Persian typography",
+    "author": "omid3098",
+    "kind": "frontend",
+    "preview": "window",
+    "summary": "A Custom Frontend overlay that adds Dio Mode, a quiet reading mode that hides intermediate tool steps, collapses read replies and tracks unread replies per thread, plus Vazirmatn font and automatic RTL/LTR direction for mixed Persian and English text.",
+    "features": [
+      "Dio Mode menu in the thread header: choose what to hide, dim or collapse; approvals stay visible",
+      "Per-thread unread tracking with Unread jump and Mark all read; Alt+W toggles work rows",
+      "Vazirmatn for Persian letters only, keeps your Latin UI font; code and terminal stay LTR",
+      "Builder extracts the web client from your installed T3 Code and adds the overlay; Windows installer with auto-rebuild watcher",
+      "Optional Chrome/Edge extension for the local web client"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/omid3098/t3code-dio",
+      "steps": [
+        "Clone https://github.com/omid3098/t3code-dio and read its README. It is not a fork: its builder extracts the web client from my installed T3 Code and adds an overlay (runtime/).",
+        "Read tools/build-frontend.mjs and runtime/ before running anything.",
+        "With Node 22 or newer, run: node tools/build-frontend.mjs build --asar \"<path to my T3 Code app>/Contents/Resources/server.asar\" --state-dir <a new folder>  (check the README for the exact flags on my OS).",
+        "Do not run its Windows installer or anything that changes scheduled tasks without asking me.",
+        "Tell me to open View → Use Custom Frontend… and pick the frontend folder inside the state folder."
+      ]
+    },
+    "baseVersion": "upstream main (2026-12-09)",
+    "lastUpdated": "2026-12-09",
+    "files": null,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/omid3098/t3code-dio"
+      },
+      {
+        "label": "README (install on macOS/Linux/Windows)",
+        "url": "https://github.com/omid3098/t3code-dio#readme"
+      },
+      {
+        "label": "Deprecated predecessor: t3code-persian-typography",
+        "url": "https://github.com/omid3098/t3code-persian-typography"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: changes in a runtime overlay on the web client extracted from your installed app; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
+  },
+  {
+    "slug": "quiet-thread-details",
+    "title": "Thread details starts closed",
+    "author": "mateusfbsoares",
+    "kind": "component",
+    "preview": "panel",
+    "summary": "New threads open with the Thread details panel closed; the toggle still opens it and the thread remembers that. Opening it with the shortcut keeps focus in the composer, so you can keep typing.",
+    "features": [
+      "Thread details panel closed by default on new threads; a per-thread open choice is remembered",
+      "Opening Thread details with the shortcut keeps composer focus (Ctrl+Shift+B on Linux)",
+      "Applied as two small patch files to the official source at your installed version tag, then built as apps/web/dist",
+      "Linux: systemd user units rebuild the patched frontend after every T3 Code update; macOS/Windows are manual"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/mateusfbsoares/quiet-details",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, apply the two patches in order:",
+        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/main/patches/0001-thread-details-closed-by-default.patch | git apply --3way",
+        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/main/patches/0002-thread-details-open-keeps-focus.patch | git apply --3way",
+        "Skip the repo's install.sh unless I ask: it adds systemd user services that rebuild in the background.",
+        "Build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ]
+    },
+    "baseVersion": "upstream main (2026-12-08)",
+    "lastUpdated": "2026-12-08",
+    "files": 2,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/mateusfbsoares/quiet-details"
+      },
+      {
+        "label": "Patches",
+        "url": "https://github.com/mateusfbsoares/quiet-details/tree/main/patches"
+      },
+      {
+        "label": "Upstream discussion #15119",
+        "url": "https://github.com/pingdotgg/t3code/discussions/15119"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: changes in two patches to apps/web; no server or desktop changes. Not built or run by T3 Swap.",
+    "source": "found"
   }
 ]

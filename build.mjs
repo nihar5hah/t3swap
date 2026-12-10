@@ -12,12 +12,29 @@ const listings = JSON.parse(readFileSync(join(root, "data/listings.json"), "utf8
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const kindLabel = (k) => (k === "frontend" ? "Whole UI" : "Component");
+const scopeTag = (l) => (l.needsServer ? '<span class="warn">needs server</span>' : l.webOnly ? "<span>web only</span>" : "<span>web + client code</span>");
+const versionTag = (l) => {
+  const v = l.testedOn ?? l.baseVersion;
+  const m = /^0\.1\.16-nightly\.\d{8}\.(\d+)$/.exec(v);
+  return m ? `0.1.16 · ${m[1]}` : (/\((\d{4}-\d{2}-\d{2})\)/.exec(v)?.[1] ?? v);
+};
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const agentLink = (l) => `${SITE}/f/${l.slug}.md`;
 
 // --- What an agent is told to do. The same text goes in the copy box and the .md page.
 function applySteps(l) {
   const i = l.install;
+  // Listings that are not a branch or a patch carry their own steps.
+  if (i.type === "repo") {
+    const lines = [
+      ...i.steps,
+      ...(l.notes?.length ? [`Listing notes: ${l.notes.join(" ")}`] : []),
+      `A custom frontend runs with my T3 Code permissions: tell me if anything reaches outside the web UI.`,
+    ];
+    let n = 0;
+    // Indented lines are commands under the step before them.
+    return lines.map((s) => (s.startsWith("   ") ? s : `${++n}. ${s}`)).join("\n");
+  }
   const get =
     i.type === "patch"
       ? [
@@ -48,12 +65,12 @@ const agentPrompt = (l) =>
 
 function markdown(l) {
   const links = [
-    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : [`- Branch: ${l.install.repo}/tree/${l.install.branch}`]),
+    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : l.install.type === "branch" ? [`- Branch: ${l.install.repo}/tree/${l.install.branch}`] : []),
     ...(l.links ?? []).map((x) => `- ${x.label}: ${x.url}`),
   ];
   return `# ${l.title}
 
-By @${l.author} · ${kindLabel(l.kind)} · ${l.webOnly ? "web UI only" : "touches more than the web UI"}${l.needsServer ? " · needs server changes a custom frontend cannot make" : ""}
+By @${l.author} · ${kindLabel(l.kind)} · ${l.webOnly ? "web UI only" : "web UI and shared client code"}${l.needsServer ? " · needs server changes a custom frontend cannot make" : " · runs with the stock T3 Code server"}
 Built on: ${l.baseVersion}${l.testedOn ? ` · tested on ${l.testedOn}` : ""} · updated ${l.lastUpdated} · ${l.license}
 
 ${l.summary}
@@ -81,6 +98,7 @@ function preview(kind) {
     stats: `<div class="pv-card"><div class="pv-stat"><em>Context</em><span class="pv-bar"><b style="width:30%"></b></span></div><div class="pv-stat"><em>Speed</em><strong>87 tok/s</strong></div><div class="pv-stat"><em>Cache</em><strong>99%</strong></div></div>`,
     sidebar: `<div class="pv-pop pv-tall"><em>Pinned</em><i class="w7"></i><i class="w5"></i><em>Reviews</em><i class="w6"></i><i class="w6"></i><i class="w4"></i></div>`,
     panel: `<div class="pv-panel"><em>Merge requests</em><i class="w8"></i><i class="w6"></i><i class="w7"></i><i class="w5"></i></div>`,
+    theme: `<div class="pv-pop"><span class="pv-swatches"><b style="background:#3f6f5e"></b><b style="background:#b08d57"></b><b style="background:#e9e4d8"></b><b style="background:#1d2a26"></b></span><i class="w7"></i><i class="w5"></i></div>`,
     window: `<div class="pv-pop"><i class="w8"></i><i class="w6"></i><i class="w7"></i><div class="pv-slider"><b style="width:40%"></b></div></div>`,
   };
   return `<div class="pv" aria-hidden="true">${side}${pics[kind] ?? pics.window}</div>`;
@@ -140,9 +158,9 @@ const card = (l) => `<article class="card" data-kind="${l.kind}" data-text="${es
   ${preview(l.preview)}
   <div class="card-body">
     <h3>${esc(l.title)}</h3>
-    <div class="by">by @${esc(l.author)} · ${kindLabel(l.kind)}${l.install.commits ? ` · ${l.install.commits} commits` : ` · ${l.files} files`}</div>
+    <div class="by">by @${esc(l.author)} · ${kindLabel(l.kind)}${l.install.commits ? ` · ${count(l.install.commits, "commit")}` : l.files ? ` · ${count(l.files, "file")}` : ""}</div>
     <p>${esc(l.summary)}</p>
-    <div class="tags">${l.webOnly ? "<span>web only</span>" : ""}${l.needsServer ? '<span class="warn">needs server</span>' : ""}<span>${esc((l.testedOn ?? l.baseVersion).replace(/^0\.1\.16-nightly\.(\d{4})(\d{2})(\d{2})\.(\d+)$/, "0.1.16 · $4"))}</span></div>
+    <div class="tags">${scopeTag(l)}<span>${esc(versionTag(l))}</span></div>
     <div class="row">
       <button class="btn btn-p btn-sm" type="button" data-copy="prompt-${l.slug}">${icons.copy}Copy prompt</button>
       <button class="btn btn-o btn-sm" type="button" data-copy-text="${esc(agentLink(l))}">Agent link</button>
@@ -172,7 +190,7 @@ function home() {
 
 <section class="band" id="shelf"><div class="wrap">
   <div class="head-row">
-    <div><h2>The shelf</h2><p class="sub">Every listing changes the web UI only, says which T3 Code build it was made on, and was checked before it went up.</p></div>
+    <div><h2>The shelf</h2><p class="sub">Every listing runs with the stock T3 Code server, says what it was built on, and was checked against its source before it went up.</p></div>
   </div>
   <div class="filters" role="toolbar" aria-label="Filter listings">
     <div class="chips">
@@ -231,7 +249,9 @@ function home() {
 function detail(l) {
   const i = l.install;
   const diy =
-    i.type === "patch"
+    i.type === "repo"
+      ? `# Follow the steps in the agent prompt, starting from\n${esc(i.repo)}`
+      : i.type === "patch"
       ? `git switch -c ${l.slug} v&lt;your version&gt;\ncurl -fsSL ${SITE}/patches/${i.patch} | git apply --3way\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`
       : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${i.repo}.git ${esc(i.branch)}\ngit cherry-pick ${i.range ? esc(i.range) : "$(git merge-base FETCH_HEAD HEAD)..FETCH_HEAD"}\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`;
   const sources = [
@@ -244,7 +264,7 @@ function detail(l) {
   <a class="back" href="/#shelf">← The shelf</a>
   <div class="detail">
     <div class="detail-main">
-      <div class="tags"><span>${kindLabel(l.kind)}</span>${l.webOnly ? "<span>web only</span>" : ""}${l.needsServer ? '<span class="warn">needs server changes</span>' : ""}<span>${esc(l.license)}</span></div>
+      <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(l.license)}</span></div>
       <h1 class="h-detail">${esc(l.title)}</h1>
       <p class="by-lg">by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</p>
       <p class="lead left">${esc(l.summary)}</p>
@@ -270,7 +290,7 @@ function detail(l) {
       <dl class="facts">
         <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>
         ${l.testedOn ? `<div><dt>Tested on</dt><dd>${esc(l.testedOn)}</dd></div>` : ""}
-        <div><dt>Size</dt><dd>${l.install.commits ? `${l.install.commits} commits · ` : ""}${l.files} files</dd></div>
+        ${l.install.commits || l.files ? `<div><dt>Size</dt><dd>${[l.install.commits && count(l.install.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · ")}</dd></div>` : ""}
         ${l.tests?.length ? `<div><dt>Tests</dt><dd>${l.tests.map(esc).join("<br>")}</dd></div>` : ""}
         ${l.verified ? `<div><dt>Checked</dt><dd>${esc(l.verified)}</dd></div>` : ""}
       </dl>

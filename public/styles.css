@@ -122,6 +122,8 @@ h1, h2, .h3 { font-weight: 600; letter-spacing: -0.03em; margin: 0; }
 .pv-dots { display: flex; gap: 3px; }
 .pv-dots b { width: 9px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); }
 .pv-dots b.on { background: var(--accent); }
+.pv-swatches { display: flex; gap: 5px; margin-bottom: 9px; }
+.pv-swatches b { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line-strong); }
 .pv-slider { margin-top: 10px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
 .pv-slider b { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
 .pv-stat { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }

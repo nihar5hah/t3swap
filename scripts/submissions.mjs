@@ -1,29 +1,28 @@
-// The submission checker. Runs in GitHub Actions (.github/workflows/submissions.yml), never on the site.
+// The submission checker. Turns a GitHub link into a listing, or into the reasons it can't be one.
+// The site's /api/submit function (api/submit.mjs) runs it; nobody reviews accepted listings by hand.
 //
-// "check": a new issue titled "Listing: …" (from the site's Share a frontend form) is checked against GitHub.
-//   If it passes, the issue gets the computed listing as a comment from the bot, the "listed" label, and is closed;
-//   then "publish" runs. If not, the bot says why and closes it.
-// "publish": every issue labelled "listed" (and not "removed") is gathered into submissions.json and uploaded,
-//   with each listing's README image, to this repo's "submissions" release. Then the site is rebuilt.
-//   The build (build.mjs) downloads that release. Nothing here is committed to the repo.
-//
-// To take a listing down: add the "removed" label to its issue (or remove "listed"). That re-runs publish.
-import { readFileSync } from "node:fs";
+// Accepted listings are saved to the "submissions" release of nihar5hah/t3swap-submissions: <slug>.json plus a
+// cover image. The site build downloads them. Nothing is committed to the site repo.
+// Take one down:  T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs remove <slug>   (then redeploy)
 import { dirname, posix } from "node:path";
-import { checkListing, checkSubmittedText } from "../listing-rules.mjs";
+import { checkListing, checkSubmittedText, FEATURE, isPlainProse, SUMMARY, TITLE } from "../listing-rules.mjs";
 
+export const DATA_REPO = "nihar5hah/t3swap-submissions";
+const TAG = "submissions";
 const UPSTREAM = "pingdotgg/t3code";
 // Custom frontends shipped in 0.1.16-nightly.20261208.5927. Older work was made for patched builds, not this.
 const CUSTOM_FRONTEND_SHIPPED = "2026-12-08";
-const MARK = "<!-- t3swap-listing -->";
-const TAG = "submissions";
+const MAX_PER_OWNER = 5;
 const MAX_IMAGE = 8e6;
+// Where a demo link may point: places people post demos. Anything else could be a phishing page.
+const DEMO_HOSTS = ["x.com", "twitter.com", "youtube.com", "www.youtube.com", "youtu.be", "loom.com", "www.loom.com", "reddit.com", "www.reddit.com", "github.com"];
 
-const gh = async (path, { method = "GET", body, raw } = {}) => {
+const token = () => process.env.T3SWAP_GITHUB_TOKEN ?? process.env.GITHUB_TOKEN;
+async function gh(path, { method = "GET", body, raw } = {}) {
   const res = await fetch(path.startsWith("https://") ? path : `https://api.github.com/${path}`, {
     method,
     headers: {
-      authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      ...(token() ? { authorization: `Bearer ${token()}` } : {}),
       accept: "application/vnd.github+json",
       "x-github-api-version": "2022-11-28",
       ...(raw ? { "content-type": raw } : body ? { "content-type": "application/json" } : {}),
@@ -31,30 +30,69 @@ const gh = async (path, { method = "GET", body, raw } = {}) => {
     body: raw ? body : body && JSON.stringify(body),
   });
   if (res.status === 404 && method === "GET") return null;
-  if (!res.ok) throw new Error(`GitHub ${method} ${path}: ${res.status} ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`GitHub ${method} ${path.split("?")[0]}: ${res.status}`);
   return res.status === 204 ? null : res.json();
-};
+}
 
 // --- Pure parts (check.mjs tests these).
 
-// The form puts the listing in the issue body as a ```json block. Only known fields are read.
-export function parseSubmission(body) {
-  const m = /```json\s*([\s\S]*?)```/.exec(body ?? "");
-  if (!m) throw new Error("The issue has no listing JSON. Please use the form at https://t3swap.vercel.app/submit/.");
-  let raw;
-  try { raw = JSON.parse(m[1]); } catch { throw new Error("The listing JSON in the issue could not be read."); }
-  const text = (v) => (typeof v === "string" ? v.trim() : "");
-  const repo = text(raw.install?.repo ?? raw.repo).replace(/\.git$|\/$/g, "");
-  const parts = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)$/.exec(repo);
-  if (!parts) throw new Error("The repository must be a GitHub URL like https://github.com/you/t3code.");
-  const branch = text(raw.install?.branch ?? raw.branch);
-  if (!/^[\w.\/-]{1,100}$/.test(branch)) throw new Error("The branch name has characters a branch cannot have.");
-  const kind = text(raw.kind);
-  if (!/^(frontend|component)$/.test(kind)) throw new Error('The kind must be "frontend" or "component".');
-  return { title: text(raw.title), summary: text(raw.summary), kind, repo, owner: parts[1], name: parts[2], branch };
+// A repo link (its default branch) or a branch link. Nothing else: the link builds API paths.
+export function parseLinks({ github, demo }) {
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/([\w.-]{1,100})(?:\/tree\/([\w.\/-]{1,200}))?\/?$/.exec(String(github ?? "").trim().replace(/\.git$/, ""));
+  if (!m) throw new Error("Paste a GitHub link to your fork, like https://github.com/you/t3code or https://github.com/you/t3code/tree/your-branch.");
+  let demoUrl = null;
+  if (demo && String(demo).trim()) {
+    try { demoUrl = new URL(String(demo).trim()); } catch {}
+    if (!demoUrl || demoUrl.protocol !== "https:" || !DEMO_HOSTS.includes(demoUrl.hostname)) {
+      throw new Error("The demo link must be an https link to X, YouTube, Loom, Reddit or GitHub.");
+    }
+  }
+  return { owner: m[1], name: m[2], branch: m[3]?.replace(/\/$/, "") ?? null, demo: demoUrl?.href ?? null };
 }
 
 export const slugify = (title) => title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48).replace(/-$/, "") || "listing";
+
+// "feat/model-picker-redesign" → "Model picker redesign". Generic branch names say nothing.
+export function humanize(branch) {
+  const words = branch.split("/").pop().replace(/[-_]+/g, " ").trim();
+  if (/^(main|master|dev|develop|trunk|prod|production|release|staging|custom|frontend|custom frontend|ui|web|changes|patch|wip|test)$/i.test(words)) return null;
+  return words.length < 4 ? null : words[0].toUpperCase() + words.slice(1);
+}
+
+// "feat(web): redesign the model picker" → "Redesign the model picker." Commits about CI, builds, docs, tests,
+// releases or dependencies say nothing to a visitor, so they are left out (null).
+export function commitText(message) {
+  const subject = message.split("\n")[0].trim();
+  const m = /^(\w+)(?:\(([^)]*)\))?!?:\s*(.+)$/.exec(subject);
+  if (/^merge\b|^revert\b/i.test(subject)) return null;
+  if (m && (!/^(feat|fix|perf|refactor|style|ui)$/i.test(m[1]) || /^(ci|build|release|deps?|docs?|test|tests|chore)$/i.test(m[2] ?? ""))) return null;
+  const text = (m ? m[3] : subject).trim();
+  return text.length < 4 ? null : `${text[0].toUpperCase()}${text.slice(1)}`.replace(/\.?$/, ".");
+}
+
+// Markdown to plain text, for titles and summaries taken from a README.
+const plain = (md) =>
+  md.replace(/<!--[\s\S]*?-->/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, "").replace(/[*_~`#>]+/g, "").replace(/\s+/g, " ").trim();
+
+// The README's first heading and first real paragraph.
+export function readmeText(md) {
+  const blocks = md.replace(/```[\s\S]*?```/g, "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const heading = blocks.map((b) => /^#\s+(.+)$/m.exec(b)?.[1] ?? /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(b)?.[1]).find(Boolean);
+  const paragraph = blocks.find((b) => !/^(#|!\[|<|\||[-*+] |\d+\. |\[!\[)/.test(b) && plain(b).length >= 20);
+  return { heading: heading && plain(heading), paragraph: paragraph && plain(paragraph) };
+}
+
+// Shorten to `max` at a sentence end when there is one.
+export const fit = (text, max) => {
+  if (!text || text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return end > max / 3 ? cut.slice(0, end + 1) : `${cut.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+};
+// The first candidate that is plain prose of the right length. Summaries may be shortened; titles must fit as they are.
+export const firstPlain = (candidates, [min, max], shorten = true) =>
+  candidates.map((c) => (shorten ? fit(c?.trim(), max) : c?.trim())).find((c) => isPlainProse(c, min, max)) ?? null;
 
 // Image candidates from a README, in order, without badges or SVGs (an SVG can carry script).
 export function readmeImages(markdown) {
@@ -83,6 +121,7 @@ export function imageUrl(src, { owner, name, sha, readmePath }) {
   return null;
 }
 
+// Magic bytes, so a file named .png is really one.
 export const imageType = (b) =>
   b.length > 12 && b.length <= MAX_IMAGE &&
   (b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) ? "png"
@@ -92,185 +131,184 @@ export const imageType = (b) =>
     : null);
 
 async function download(url) {
-  const res = await fetch(url, { redirect: "follow" });
-  if (!res.ok || Number(res.headers.get("content-length") ?? 0) > MAX_IMAGE) return null;
+  const res = await fetch(url, { redirect: "follow" }).catch(() => null);
+  if (!res?.ok || Number(res.headers.get("content-length") ?? 0) > MAX_IMAGE) return null;
   const bytes = Buffer.from(await res.arrayBuffer());
   const type = imageType(bytes);
   return type ? { bytes, type } : null;
 }
 
-// --- Check one submission.
+// --- Check a submission. Returns { listing, image, updated } or { reasons }.
 
-export async function check(repo, issue) {
-  const s = parseSubmission(issue.body);
-  const submitter = issue.user.login;
-  if (s.owner.toLowerCase() !== submitter.toLowerCase()) {
-    throw new Error(`Only the owner of ${s.owner}/${s.name} can submit it automatically. If you found someone else's work, ask them to submit it, or mention @${repo.split("/")[0]}.`);
+// `own` is data/listings.json: the listings added by hand.
+export async function check(input, own = []) {
+  let link;
+  try { link = parseLinks(input); } catch (e) { return { reasons: [e.message] }; }
+  const { owner, name, demo } = link;
+  const repo = await gh(`repos/${owner}/${name}`);
+  if (!repo) return { reasons: [`${owner}/${name} was not found on GitHub, or it is private.`] };
+  if ((repo.source ?? repo.parent)?.full_name !== UPSTREAM) {
+    return { reasons: [`${owner}/${name} is not a fork of ${UPSTREAM}. Only branches on a fork can be added automatically, because the install prompt is built from your commits.`] };
   }
-  const user = await gh(`users/${submitter}`);
-  if (Date.now() - Date.parse(user.created_at) < 7 * 864e5) throw new Error("Your GitHub account must be at least 7 days old.");
-
-  const branch = await gh(`repos/${s.owner}/${s.name}/branches/${encodeURIComponent(s.branch)}`);
-  if (!branch) throw new Error(`The branch ${s.branch} was not found in ${s.owner}/${s.name}, or the repository is private.`);
+  const branchName = link.branch ?? repo.default_branch;
+  const branch = await gh(`repos/${owner}/${name}/branches/${encodeURIComponent(branchName)}`);
+  if (!branch) return { reasons: [`The branch ${branchName} was not found in ${owner}/${name}.`] };
   const sha = branch.commit.sha;
-  // The comparison only works inside T3 Code's fork network, which is what a custom frontend branch is.
-  const cmp = await gh(`repos/${UPSTREAM}/compare/main...${s.owner}:${s.name}:${sha}`);
-  if (!cmp) throw new Error(`${s.owner}/${s.name} must be a fork of ${UPSTREAM}, with your change on that branch.`);
-  if (cmp.ahead_by < 1) throw new Error("That branch has no commits on top of T3 Code.");
-  if (cmp.ahead_by > 250 || cmp.files.length >= 300) throw new Error("That branch changes too much to check automatically (over 250 commits or 300 files).");
+  const cmp = await gh(`repos/${UPSTREAM}/compare/main...${owner}:${name}:${sha}`);
+  if (!cmp || cmp.ahead_by < 1) return { reasons: [`The branch ${branchName} has no commits of its own on top of T3 Code.`] };
+
+  // Everything else is checked at once, so the submitter sees every reason together.
+  const reasons = [];
+  const user = await gh(`users/${owner}`);
+  if (!user || Date.now() - Date.parse(user.created_at) < 7 * 864e5) reasons.push(`The GitHub account ${owner} must be at least 7 days old.`);
+  if (cmp.ahead_by > 250 || cmp.files.length >= 300) reasons.push("The branch changes too much to check automatically (over 250 commits or 300 files).");
   const files = cmp.files.map((f) => f.filename);
   const server = files.filter((f) => /^apps\/(server|desktop)\//.test(f));
-  if (server.length) throw new Error(`A custom frontend cannot change T3 Code's server or desktop app, and this branch does: ${server.slice(0, 5).join(", ")}.`);
+  if (server.length) reasons.push(`A custom frontend cannot change T3 Code's server or desktop app, and this branch does: ${server.slice(0, 4).join(", ")}${server.length > 4 ? ` and ${server.length - 4} more` : ""}.`);
   const headDate = branch.commit.commit.committer.date.slice(0, 10);
-  if (headDate < CUSTOM_FRONTEND_SHIPPED) throw new Error(`The branch was last changed on ${headDate}, before T3 Code added Use Custom Frontend (${CUSTOM_FRONTEND_SHIPPED}).`);
+  if (headDate < CUSTOM_FRONTEND_SHIPPED) reasons.push(`The branch was last changed on ${headDate}, before T3 Code added Use Custom Frontend (${CUSTOM_FRONTEND_SHIPPED}).`);
+
+  const accepted = await loadAccepted();
+  const isThis = (l) => l.install.repo?.toLowerCase() === `https://github.com/${owner}/${name}`.toLowerCase() && l.install.branch === branchName;
+  const listedByHand = own.find(isThis);
+  if (listedByHand) return { reasons: [`This branch is already on the shelf: https://t3swap.vercel.app/f/${listedByHand.slug}/`] };
+  const same = accepted.find(isThis);
+  if (!same && accepted.filter((l) => l.author.toLowerCase() === owner.toLowerCase()).length >= MAX_PER_OWNER) {
+    reasons.push(`${owner} already has ${MAX_PER_OWNER} listings, the most one account can add automatically.`);
+  }
+  if (reasons.length) return { reasons };
+
+  // Title, summary and the list of changes come from the repo. A fork inherits T3 Code's own README and
+  // description, so those only count when the author changed them.
+  const upstream = await gh(`repos/${UPSTREAM}`);
+  const readme = await gh(`repos/${owner}/${name}/readme?ref=${sha}`);
+  const readmeMd = readme && files.includes(readme.path) ? Buffer.from(readme.content, "base64").toString("utf8") : "";
+  const { heading, paragraph } = readmeText(readmeMd);
+  const ownDescription = repo.description && repo.description !== upstream?.description ? repo.description : null;
+  const webOnly = files.every((f) => f.startsWith("apps/web/"));
+  const webFiles = files.filter((f) => f.startsWith("apps/web/")).length;
+  const changes = [...new Set(cmp.commits.map((c) => commitText(c.commit.message)).filter(Boolean))];
+  // A long first change still makes a title when cut at a comma: "Add a workspace shell, tabs, mission control".
+  const firstChange = changes[0]?.replace(/\.$/, "");
+  const shortChange = firstChange && firstChange.length > TITLE[1] ? firstChange.slice(0, TITLE[1]).replace(/,[^,]*$/, "") : firstChange;
+  const title = firstPlain([heading && !/^t3\s*code\b/i.test(heading) ? heading : null, humanize(branchName), shortChange, /^t3-?code$/i.test(name) ? null : humanize(name), `${owner}'s T3 Code frontend`], TITLE, false);
+  const summary = firstPlain([ownDescription, paragraph, changes.slice(0, 2).join(" "), changes[0], `${cmp.ahead_by} commit${cmp.ahead_by === 1 ? "" : "s"} by @${owner} on top of T3 Code, changing ${files.length} file${files.length === 1 ? "" : "s"}${webOnly ? " in the web app" : ""}.`], SUMMARY);
+  const features = changes.filter((c) => isPlainProse(c, ...FEATURE)).slice(0, 6);
+
+  const taken = new Set([...own, ...accepted].map((l) => l.slug));
+  let slug = same?.slug ?? slugify(title);
+  if (!same) for (let n = 2, base = slug; taken.has(slug); n++) slug = `${base}-${n}`;
 
   const base = cmp.merge_base_commit;
   const outside = files.filter((f) => !f.startsWith("apps/web/"));
-  const license = (await gh(`repos/${s.owner}/${s.name}`))?.license?.spdx_id;
-  const slug = await freeSlug(repo, slugify(s.title));
   const listing = {
     slug,
-    title: s.title,
-    author: s.owner,
-    kind: s.kind,
-    summary: s.summary,
-    features: [],
-    install: { type: "branch", repo: `https://github.com/${s.owner}/${s.name}`, branch: s.branch, commits: cmp.ahead_by, commit: sha, range: `${base.sha}..${sha}` },
+    title,
+    author: owner,
+    // ponytail: a size rule. A small change to the web app is probably one component, a big one a whole UI.
+    kind: webFiles <= 25 ? "component" : "frontend",
+    summary,
+    features,
+    install: { type: "branch", repo: `https://github.com/${owner}/${name}`, branch: branchName, commits: cmp.ahead_by, commit: sha, range: `${base.sha}..${sha}` },
     baseVersion: `upstream main (${base.commit.committer.date.slice(0, 10)})`,
     lastUpdated: headDate,
-    license: license && license !== "NOASSERTION" ? license : "Not stated",
+    license: repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION" ? repo.license.spdx_id : "Not stated",
     files: files.length,
-    webOnly: outside.length === 0,
+    webOnly,
     needsServer: false,
-    links: [
-      { label: "Branch on GitHub", url: `https://github.com/${s.owner}/${s.name}/tree/${s.branch}` },
-      { label: "Submission", url: issue.html_url },
-    ],
-    verified: `Added automatically on ${new Date().toISOString().slice(0, 10)} from @${submitter}'s submission, not reviewed by a person. Checked against GitHub: ${cmp.ahead_by} commit${cmp.ahead_by === 1 ? "" : "s"} on top of upstream, pinned to commit ${sha.slice(0, 10)}. ${outside.length ? `Outside apps/web it also changes ${outside.slice(0, 8).join(", ")}${outside.length > 8 ? ` and ${outside.length - 8} more` : ""}.` : "All changes are in apps/web."} No server or desktop changes.`,
+    links: [{ label: "Branch on GitHub", url: `https://github.com/${owner}/${name}/tree/${branchName}` }, ...(demo ? [{ label: "Demo", url: demo }] : [])],
+    verified: `Added automatically on ${new Date().toISOString().slice(0, 10)}, not reviewed by a person. Checked against GitHub: ${cmp.ahead_by} commit${cmp.ahead_by === 1 ? "" : "s"} on top of upstream, pinned to commit ${sha.slice(0, 10)}. ${outside.length ? `Outside apps/web it also changes ${outside.slice(0, 8).join(", ")}${outside.length > 8 ? ` and ${outside.length - 8} more` : ""}.` : "All changes are in apps/web."} No server or desktop changes.`,
   };
-  checkSubmittedText(listing);
-  checkListing(listing, process.cwd());
+  try {
+    checkSubmittedText(listing);
+    checkListing(listing, process.cwd());
+  } catch (e) {
+    return { reasons: [e.message] };
+  }
 
-  // The main image, read at the reviewed commit. A fork inherits T3 Code's own README, so its images only count
-  // when the author changed the README. Otherwise use an image file the author added (a screenshot in docs/, say).
+  // The cover: the repo's own social preview if the author set one, then images the author added to the README,
+  // then image files the author added (outside apps/). Otherwise the site shows its dot loader.
   const candidates = [];
-  const readme = await gh(`repos/${s.owner}/${s.name}/readme?ref=${sha}`);
-  if (readme && files.includes(readme.path)) {
-    for (const { src, alt } of readmeImages(Buffer.from(readme.content, "base64").toString("utf8"))) {
-      const url = imageUrl(src, { owner: s.owner, name: s.name, sha, readmePath: readme.path });
-      // An image file in the repo counts only if the author added or changed it (not T3 Code's own logo).
-      const inRepo = url?.startsWith(`https://raw.githubusercontent.com/${s.owner}/${s.name}/${sha}/`) && url.slice(url.indexOf(sha) + 41);
-      if (url && (!inRepo || files.includes(decodeURIComponent(inRepo)))) candidates.push({ url, alt, credit: `From the README of ${s.owner}/${s.name}` });
-    }
+  const og = await gh("graphql", { method: "POST", body: { query: `{ repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { usesCustomOpenGraphImage openGraphImageUrl } }` } }).catch(() => null);
+  const r = og?.data?.repository;
+  if (r?.usesCustomOpenGraphImage && new URL(r.openGraphImageUrl).hostname === "repository-images.githubusercontent.com") {
+    candidates.push({ url: r.openGraphImageUrl, alt: `${title}, cover image`, credit: `Cover image of ${owner}/${name}` });
+  }
+  for (const { src, alt } of readmeMd ? readmeImages(readmeMd) : []) {
+    const url = imageUrl(src, { owner, name, sha, readmePath: readme.path });
+    // An image file in the repo counts only if the author added or changed it (not T3 Code's own logo).
+    const inRepo = url?.startsWith(`https://raw.githubusercontent.com/${owner}/${name}/${sha}/`) && decodeURIComponent(url.slice(url.indexOf(sha) + 41));
+    if (url && (!inRepo || files.includes(inRepo))) candidates.push({ url, alt, credit: `From the README of ${owner}/${name}` });
   }
   for (const f of cmp.files) {
     if (f.status === "added" && /\.(png|jpe?g|gif|webp)$/i.test(f.filename) && !f.filename.startsWith("apps/")) {
-      candidates.push({ url: `https://raw.githubusercontent.com/${s.owner}/${s.name}/${sha}/${f.filename}`, alt: "", credit: `From ${s.owner}/${s.name}` });
+      candidates.push({ url: `https://raw.githubusercontent.com/${owner}/${name}/${sha}/${f.filename}`, alt: "", credit: `From ${owner}/${name}` });
     }
   }
-  for (const c of candidates.filter((c) => c.url).slice(0, 6)) {
-    const image = await download(c.url).catch(() => null);
+  let image = null;
+  for (const c of candidates.slice(0, 6)) {
+    image = await download(c.url);
     if (!image) continue;
-    listing.shot = { src: `/shots/${slug}.${image.type}`, alt: (c.alt || `${s.title}, screenshot`).slice(0, 200), credit: c.credit, from: c.url };
+    const alt = firstPlain([c.alt], [1, 200]) ?? `${title}, screenshot`;
+    listing.shot = { src: `/shots/${slug}.${image.type}`, alt, credit: c.credit };
     break;
   }
   checkListing(listing, process.cwd());
-  return listing;
+  return { listing, image, updated: !!same };
 }
 
-// A slug no hand-added or already submitted listing uses.
-async function freeSlug(repo, wanted) {
-  const used = new Set(JSON.parse(readFileSync("data/listings.json", "utf8")).map((l) => l.slug));
-  for (const l of await listed(repo)) used.add(l.slug);
-  let slug = wanted;
-  for (let n = 2; used.has(slug); n++) slug = `${wanted}-${n}`;
-  return slug;
-}
+// --- Storage: the "submissions" release of the data repo. One <slug>.json per listing, so two submissions at
+// the same time never overwrite each other.
 
-// --- Publish: issues labelled "listed" → submissions.json and images in the "submissions" release.
+const release = () => gh(`repos/${DATA_REPO}/releases/tags/${TAG}`);
 
-async function listed(repo) {
+// Every accepted listing, with its cover's bytes when `withImages`.
+export async function loadAccepted({ withImages = false } = {}) {
+  const rel = await release();
+  if (!rel) return [];
+  const byName = new Map(rel.assets.map((a) => [a.name, a]));
   const out = [];
-  for (let page = 1; ; page++) {
-    const issues = await gh(`repos/${repo}/issues?labels=listed&state=all&per_page=100&page=${page}`);
-    for (const issue of issues) {
-      if (issue.pull_request || issue.labels.some((l) => l.name === "removed")) continue;
-      const comments = await gh(`repos/${repo}/issues/${issue.number}/comments?per_page=100`);
-      // Only the bot's own comment counts: anyone can comment on an issue, nobody else can write as the bot.
-      const mine = comments.filter((c) => c.user.login === "github-actions[bot]" && c.body.startsWith(MARK)).at(-1);
-      const json = mine && /```json\s*([\s\S]*?)```/.exec(mine.body)?.[1];
-      if (json) out.push(JSON.parse(json));
+  for (const a of rel.assets.filter((a) => a.name.endsWith(".json"))) {
+    const listing = await (await fetch(a.browser_download_url)).json();
+    if (withImages && listing.shot) {
+      const asset = byName.get(listing.shot.src.slice("/shots/".length));
+      const bytes = asset && Buffer.from(await (await fetch(asset.browser_download_url)).arrayBuffer());
+      if (bytes && imageType(bytes)) listing.image = bytes;
+      else delete listing.shot;
     }
-    if (issues.length < 100) return out;
+    out.push(listing);
   }
+  return out;
 }
 
-async function publish(repo) {
-  const own = new Set(JSON.parse(readFileSync("data/listings.json", "utf8")).map((l) => l.slug));
-  const listings = [];
-  for (const l of await listed(repo)) {
-    try {
-      if (own.has(l.slug) || listings.some((x) => x.slug === l.slug)) throw new Error("slug already used");
-      checkListing(l, process.cwd());
-      listings.push(l);
-    } catch (e) {
-      console.warn(`left out ${l.slug}: ${e.message}`);
-    }
-  }
-  let release = await gh(`repos/${repo}/releases/tags/${TAG}`);
-  release ??= await gh(`repos/${repo}/releases`, {
+export async function save(listing, image) {
+  const rel = (await release()) ?? (await gh(`repos/${DATA_REPO}/releases`, {
     method: "POST",
-    body: { tag_name: TAG, name: "Submissions (data for the site, not a release)", body: "Listings that passed the automatic checker, and their images. The site build downloads these. Do not edit by hand: label the submission issue instead.", make_latest: "false" },
-  });
-  const assets = new Map(release.assets.map((a) => [a.name, a]));
-  const upload = async (name, bytes, type) => {
-    if (assets.has(name)) await gh(`repos/${repo}/releases/assets/${assets.get(name).id}`, { method: "DELETE" });
-    await gh(`https://uploads.github.com/repos/${repo}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`, { method: "POST", raw: type, body: bytes });
-  };
-  const keep = new Set(["submissions.json"]);
-  for (const l of listings) {
-    if (!l.shot) continue;
-    const name = l.shot.src.slice("/shots/".length);
-    keep.add(name);
-    if (assets.has(name)) continue;
-    const image = await download(l.shot.from).catch(() => null);
-    if (image) await upload(name, image.bytes, `image/${image.type === "jpg" ? "jpeg" : image.type}`);
-    else delete l.shot;
-  }
-  await upload("submissions.json", Buffer.from(JSON.stringify(listings, null, 2)), "application/json");
-  for (const [name, a] of assets) if (!keep.has(name)) await gh(`repos/${repo}/releases/assets/${a.id}`, { method: "DELETE" });
-  console.log(`published ${listings.length} submitted listing(s)`);
-  // Rebuild the site. The hook URL is a secret: never print it.
-  if (process.env.VERCEL_DEPLOY_HOOK) {
-    const res = await fetch(process.env.VERCEL_DEPLOY_HOOK, { method: "POST" });
-    console.log(`site rebuild requested: ${res.status}`);
-  } else console.warn("VERCEL_DEPLOY_HOOK is not set: the site will update on its next deploy");
+    body: { tag_name: TAG, name: "Submissions", body: "Listings that passed the T3 Swap checker, one JSON file each, with their cover images. The site build downloads these.", make_latest: "false" },
+  }));
+  // Replace this listing's files: an update may change the image type.
+  for (const a of rel.assets) if (a.name === `${listing.slug}.json` || a.name.startsWith(`${listing.slug}.`)) await gh(`repos/${DATA_REPO}/releases/assets/${a.id}`, { method: "DELETE" });
+  const upload = (assetName, bytes, type) => gh(`https://uploads.github.com/repos/${DATA_REPO}/releases/${rel.id}/assets?name=${encodeURIComponent(assetName)}`, { method: "POST", raw: type, body: bytes });
+  if (image && listing.shot) await upload(listing.shot.src.slice("/shots/".length), image.bytes, `image/${image.type === "jpg" ? "jpeg" : image.type}`);
+  await upload(`${listing.slug}.json`, Buffer.from(JSON.stringify(listing, null, 2)), "application/json");
 }
 
-// --- Entry point. The issue comes from the event file, never from the command line or the shell.
-
-async function main() {
-  const repo = process.env.GITHUB_REPOSITORY;
-  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-  if (process.env.GITHUB_EVENT_NAME === "issues" && event.action === "opened") {
-    const issue = event.issue;
-    const say = (body) => gh(`repos/${repo}/issues/${issue.number}/comments`, { method: "POST", body: { body } });
-    const label = (name) => gh(`repos/${repo}/issues/${issue.number}/labels`, { method: "POST", body: { labels: [name] } });
-    const close = (reason) => gh(`repos/${repo}/issues/${issue.number}`, { method: "PATCH", body: { state: "closed", state_reason: reason } });
-    let listing;
-    try {
-      listing = await check(repo, issue);
-    } catch (e) {
-      await say(`Thanks for sharing! This one could not be added automatically:\n\n> ${e.message}\n\nFix it and open a new submission from https://t3swap.vercel.app/submit/.`);
-      await label("rejected");
-      await close("not_planned");
-      return;
-    }
-    await say(`${MARK}\nIt passed the automatic checks and will be live in a few minutes at https://t3swap.vercel.app/f/${listing.slug}/.\n\nPinned to commit \`${listing.install.commit}\`. If you push changes later, open a new submission.\n\n<details><summary>Listing data</summary>\n\n\`\`\`json\n${JSON.stringify(listing, null, 2)}\n\`\`\`\n</details>`);
-    await label("listed");
-    await close("completed");
-  }
-  await publish(repo);
+// Rebuild the site. The hook URL is a secret: never print it.
+export async function rebuild() {
+  if (!process.env.VERCEL_DEPLOY_HOOK) return false;
+  return (await fetch(process.env.VERCEL_DEPLOY_HOOK, { method: "POST" })).ok;
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) await main();
+async function remove(slug) {
+  const rel = await release();
+  const mine = rel?.assets.filter((a) => a.name === `${slug}.json` || a.name.startsWith(`${slug}.`)) ?? [];
+  if (!mine.length) throw new Error(`No submitted listing called ${slug}.`);
+  for (const a of mine) await gh(`repos/${DATA_REPO}/releases/assets/${a.id}`, { method: "DELETE" });
+  console.log(`Removed ${slug}. ${(await rebuild()) ? "The site is rebuilding." : "Redeploy the site to take it down."}`);
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const [command, slug] = process.argv.slice(2);
+  if (command === "remove" && slug) await remove(slug);
+  else console.log("Usage: T3SWAP_GITHUB_TOKEN=… node scripts/submissions.mjs remove <slug>");
+}

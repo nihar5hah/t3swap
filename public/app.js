@@ -322,36 +322,51 @@ if (grid) {
   stick();
 }
 
-// Submit: build a listing from the form and open it as a prefilled GitHub issue.
+// Share a frontend: send the links to the checker and show what it says.
 const form = document.querySelector("[data-submit-form]");
 if (form) {
   const status = form.querySelector("[data-form-status]");
-  const listing = () => {
-    const f = new FormData(form);
-    const get = (k) => String(f.get(k) ?? "").trim();
-    // What the checker reads (scripts/submissions.mjs). It works out the author, versions and commits itself.
-    return {
-      title: get("title"),
-      kind: get("kind"),
-      summary: get("summary"),
-      install: { type: "branch", repo: get("repo").replace(/\/$/, ""), branch: get("branch") },
-    };
+  const button = form.querySelector("button[type=submit]");
+  const say = (title, lines = [], link) => {
+    status.replaceChildren();
+    const head = document.createElement("p");
+    head.className = "result-title";
+    head.textContent = title;
+    status.append(head);
+    if (lines.length) {
+      const list = document.createElement("ul");
+      for (const line of lines) list.append(Object.assign(document.createElement("li"), { textContent: line }));
+      status.append(list);
+    }
+    if (link) status.append(Object.assign(document.createElement("a"), { href: link.href, textContent: link.text, className: "btn btn-o btn-sm" }));
   };
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const l = listing();
-    if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(l.install.repo)) {
-      status.textContent = "Use a GitHub repository URL, like https://github.com/you/t3code.";
-      return;
+    const data = new FormData(form);
+    button.disabled = true;
+    status.dataset.state = "busy";
+    say("Checking your repo on GitHub…");
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ github: data.get("github"), demo: data.get("demo") }),
+      });
+      const r = await res.json();
+      if (r.ok) {
+        status.dataset.state = "ok";
+        say(`${r.updated ? "Updated" : "Accepted"}: ${r.title}`, [r.rebuilding ? "It will be live in about a minute." : "It will be live on the next deploy."], { href: r.url, text: "Open its page" });
+        form.reset();
+      } else {
+        status.dataset.state = "no";
+        say("Not added. Here is why:", r.reasons ?? [r.error ?? "Something went wrong."]);
+      }
+    } catch {
+      status.dataset.state = "no";
+      say("Could not reach the checker. Please try again.");
+    } finally {
+      button.disabled = false;
     }
-    const body = `A new listing for T3 Swap. Submit this issue as it is: a checker reads the JSON below and replies here.\n\n\`\`\`json\n${JSON.stringify(l, null, 2)}\n\`\`\``;
-    const url = `https://github.com/${form.dataset.repo}/issues/new?title=${encodeURIComponent(`Listing: ${l.title}`)}&body=${encodeURIComponent(body)}`;
-    window.open(url, "_blank", "noopener");
-    status.textContent = "Opened GitHub in a new tab. Submit the issue there; the checker replies within a few minutes.";
-  });
-  form.querySelector("[data-copy-form]").addEventListener("click", (event) => {
-    if (!form.reportValidity()) return;
-    copy(JSON.stringify(listing(), null, 2), event.currentTarget);
   });
 }

@@ -71,8 +71,8 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 There are two ways onto the shelf, and each listing page says which one it took:
 
 - **Added by hand.** The listings in `data/listings.json` were reviewed on GitHub by a person.
-- **Added automatically.** A submission through the form is checked by a program (below) and goes live if it
-  passes. **No person reads it first.** Its page says "Added automatically … not reviewed by a person".
+- **Added automatically.** Someone pastes a GitHub link into the form, a program checks it (below), and it goes
+  live if it passes. **No person reads it first.** Its page says "Added automatically … not reviewed by a person".
 
 What every listing gets, either way:
 
@@ -90,33 +90,40 @@ What every listing gets, either way:
 - **Honest about what was run.** Each listing page says what was checked. No listing was built or run by T3 Swap
   unless its page says so.
 
-What the automatic checker adds for submissions ([`scripts/submissions.mjs`](scripts/submissions.mjs)):
+What the automatic checker does ([`scripts/submissions.mjs`](scripts/submissions.mjs), run by
+[`api/submit.mjs`](api/submit.mjs) when the form is sent):
 
-- The repo must be the submitter's own fork of `pingdotgg/t3code`, from a GitHub account at least 7 days old.
+- The link must be a branch on a fork of `pingdotgg/t3code`, owned by a GitHub account at least 7 days old.
+  Standalone repos (with their own installers) are added by hand.
 - The branch must change nothing in `apps/server` or `apps/desktop`, and must be newer than Use Custom Frontend.
-- The title and summary must be short plain prose: no links, code, commands or instructions to an agent. This is
-  a word list, so it stops the obvious attempts, not every possible one.
-- The main image is copied from the README (only if the author changed it) or from an image the author added,
-  then stored with the listing, so it cannot be swapped later. Badges, SVGs and images from other sites are skipped.
-- Submissions are not committed to this repo. They live in the repo's
-  [`submissions` release](https://github.com/nihar5hah/t3swap/releases/tag/submissions), which the site build
-  downloads. To take one down, add the `removed` label to its issue.
+- It pins the exact commits, like every other listing. Resubmitting the same branch updates its listing.
+- The title, summary and list of changes come from the repo: its README (only if the author changed it), its
+  description, its branch name and its commit messages. They must be short plain prose: no links, code, commands
+  or instructions to an agent. This is a word list, so it stops the obvious attempts, not every possible one.
+- The cover is the repo's own social preview image, an image the author added to the README, or an image file
+  the author added, in that order. Badges, SVGs and images from other sites are skipped. With none, the card
+  shows the T3 dot loader. The image is copied, so it can't be swapped later.
+- If it fails, the form says why, and nothing is saved. At most 5 listings per GitHub account.
+- Accepted listings are not committed to this repo. They live in the release of
+  [nihar5hah/t3swap-submissions](https://github.com/nihar5hah/t3swap-submissions), which the site build downloads.
+  The checker's token can write only there. To take one down:
+  `T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs remove <slug>`.
 
 Please still read the diff before you build one: building a listing runs its author's code as you, and loading it
 gives it your T3 Code permissions. The prompt tells your agent to read it first, too.
 
 ## Share yours
 
-Built something for your T3 Code? Fill in [the form](https://t3swap.vercel.app/submit/) and submit the GitHub issue
-it opens. The checker replies on the issue within a few minutes: either a link to your new listing, or what to
-fix. Put a screenshot in your README so your card has a picture.
+Built something for your T3 Code? Paste the link to your branch into [the form](https://t3swap.vercel.app/submit/),
+with an optional demo link. The checker answers in a few seconds: either your listing goes live about a minute
+later, or the form lists what to fix. For a good card, give your repo a description and a social preview image.
 
 ## Run it locally
 
 No dependencies. You need Node 22 or newer.
 
 ```bash
-node build.mjs                          # builds dist/ from data/listings.json and the submissions release
+node build.mjs                          # builds dist/ from data/listings.json and accepted submissions
 node check.mjs                          # the real listings build, hostile ones are refused, checker rules hold
 python3 -m http.server -d dist 4319     # then open http://localhost:4319
 ```
@@ -127,7 +134,7 @@ python3 -m http.server -d dist 4319     # then open http://localhost:4319
 | `data/patches/` | Patch files for listings hosted here |
 | `build.mjs` | Turns the listings into pages, agent Markdown and `llms.txt` |
 | `listing-rules.mjs` | The rules every listing must pass, shared by the build and the checker |
-| `scripts/submissions.mjs`, `.github/workflows/submissions.yml` | The automatic checker for submissions |
+| `api/submit.mjs`, `scripts/submissions.mjs` | The form's endpoint and the automatic checker it runs |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |
 | `og/og.html` | Source of the share image |
 | `vercel.json` | Build settings and security headers |

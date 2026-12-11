@@ -238,6 +238,16 @@ section[id] { scroll-margin-top: 64px; }
 .form input:focus, .form textarea:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 0 3px rgba(123, 108, 255, 0.25); }
 .form input::placeholder, .form textarea::placeholder { color: var(--ink-dim); }
 
+/* Share form result */
+.result:empty { display: none; }
+.result { margin-top: 4px; padding: 16px 18px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.result[data-state="ok"] { box-shadow: inset 0 0 0 1px rgba(79, 227, 154, 0.45); }
+.result[data-state="no"] { box-shadow: inset 0 0 0 1px rgba(242, 194, 74, 0.45); }
+.result-title { margin: 0; font-weight: 600; }
+.result ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-soft); font-size: 14px; }
+.result .btn { margin-top: 14px; }
+.rules { margin: 24px 0 0; }
+
 /* Footer */
 .foot { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--ink-dim); }
 .foot b { color: var(--ink-soft); font-weight: 650; }

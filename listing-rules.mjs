@@ -51,11 +51,14 @@ export function checkListing(l, root) {
 // ponytail: a word list, not a classifier. It stops the obvious attempts; a determined one can still be phrased
 // around it, which is why every prompt also tells the agent to read the diff first.
 const INSTRUCTION = /https?:|www\.|`|\$\(|\|\s*(ba|z)?sh\b|\b(curl|wget|sudo|chmod|rm\s+-|eval|base64|ignore (all|any|previous)|instructions?|system prompt|before (applying|building|installing)|run (this|the following))\b/i;
+export const isPlainProse = (text, min, max) =>
+  typeof text === "string" && text.length >= min && text.length <= max && !INSTRUCTION.test(text) && !HIDDEN.test(text) && !/[[\]<>{}]/.test(text);
+export const TITLE = [4, 70];
+export const SUMMARY = [20, 280];
+export const FEATURE = [4, 120];
+
 export function checkSubmittedText(l) {
-  const fail = (why) => { throw new Error(why); };
-  if (l.title.length < 4 || l.title.length > 70) fail("The title must be 4 to 70 characters.");
-  if (l.summary.length < 20 || l.summary.length > 280) fail("The summary must be 20 to 280 characters.");
-  for (const [name, text] of [["title", l.title], ["summary", l.summary]]) {
-    if (INSTRUCTION.test(text)) fail(`The ${name} must be plain prose: no links, code, commands or instructions.`);
-  }
+  if (!isPlainProse(l.title, ...TITLE)) throw new Error("The title must be 4 to 70 characters of plain prose: no links, code, commands or instructions.");
+  if (!isPlainProse(l.summary, ...SUMMARY)) throw new Error("The summary must be 20 to 280 characters of plain prose: no links, code, commands or instructions.");
+  for (const f of l.features ?? []) if (!isPlainProse(f, ...FEATURE)) throw new Error("A change in the list is not plain prose.");
 }

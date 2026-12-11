@@ -2,40 +2,37 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkListing } from "./listing-rules.mjs";
+import { loadAccepted } from "./scripts/submissions.mjs";
 
 const SITE = (process.env.SITE_URL ?? "https://t3swap.vercel.app").replace(/\/$/, "");
-const SUBMIT_REPO = process.env.SUBMIT_REPO ?? "nihar5hah/t3swap";
+const SOURCE_REPO = "nihar5hah/t3swap";
 const DOCS = "https://t3.codes/docs/custom-frontends";
 const root = import.meta.dirname;
 const out = join(root, "dist");
 // Listings come from two places: data/listings.json (added by hand, in this repo) and submissions that passed the
-// automatic checker (scripts/submissions.mjs). Those live in this repo's "submissions" release, not in its code.
+// automatic checker (scripts/submissions.mjs). Those live in the nihar5hah/t3swap-submissions release, not here.
 // LISTINGS lets check.mjs feed the build a file of its own; it also turns off the download.
 const own = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
-const submitted = process.env.LISTINGS || process.env.T3SWAP_OFFLINE ? { listings: [], images: [] } : await loadSubmissions(SUBMIT_REPO, own);
+const submitted = process.env.LISTINGS || process.env.T3SWAP_OFFLINE ? { listings: [], images: [] } : await loadSubmissions(own);
 const listings = [...own, ...submitted.listings];
 
-// Downloads the submissions release. A listing that fails a rule, or an image that is not a real PNG, JPEG, GIF
-// or WebP, is left out with a warning; a missing release (no submissions yet) is fine.
-async function loadSubmissions(repo, own) {
-  const base = `https://github.com/${repo}/releases/download/submissions/`;
-  const res = await fetch(`${base}submissions.json`).catch(() => null);
-  if (!res?.ok) {
-    if (res?.status !== 404) console.warn(`warning: could not load submissions (${res?.status ?? "network error"}); building without them`);
+// Downloads the listings that passed the submission checker (scripts/submissions.mjs). A listing that fails a rule
+// is left out with a warning; if GitHub can't be reached, the site builds without them.
+async function loadSubmissions(own) {
+  let accepted;
+  try {
+    accepted = await loadAccepted({ withImages: true });
+  } catch (e) {
+    console.warn(`warning: could not load submissions (${e.message}); building without them`);
     return { listings: [], images: [] };
   }
   const taken = new Set(own.map((l) => l.slug));
   const result = { listings: [], images: [] };
-  for (const l of await res.json()) {
+  for (const { image, ...l } of accepted) {
     try {
       if (taken.has(l.slug)) throw new Error("slug already used");
       checkListing(l, root);
-      if (l.shot) {
-        const name = l.shot.src.slice("/shots/".length);
-        const bytes = Buffer.from(await (await fetch(base + name)).arrayBuffer());
-        if (!imageType(bytes)) throw new Error("its image is not a PNG, JPEG, GIF or WebP");
-        result.images.push({ name, bytes });
-      }
+      if (l.shot) result.images.push({ name: l.shot.src.slice("/shots/".length), bytes: image });
       taken.add(l.slug);
       result.listings.push(l);
     } catch (e) {
@@ -44,14 +41,6 @@ async function loadSubmissions(repo, own) {
   }
   return result;
 }
-// Magic bytes, so a file named .png is really one.
-const imageType = (b) =>
-  b.length > 12 && b.length <= 8e6 &&
-  (b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) ? "png"
-    : b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? "jpg"
-    : b.subarray(0, 4).toString() === "GIF8" ? "gif"
-    : b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP" ? "webp"
-    : null);
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -192,12 +181,12 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <header class="bar"><div class="wrap bar-in">
   <a class="brand" href="/">T3 Swap</a>
   <nav class="island" aria-label="Main"><span class="island-pill" aria-hidden="true"></span><a href="/#shelf">Browse<span class="count">${listings.length}</span></a><a href="/#how">How it works</a><a href="/#agents">For agents</a></nav>
-  <div class="bar-end"><a class="icon-btn" href="https://github.com/${SUBMIT_REPO}" aria-label="T3 Swap on GitHub">${icons.github}</a><a class="btn btn-w btn-sm" href="/submit/">Share a frontend${go}</a></div>
+  <div class="bar-end"><a class="icon-btn" href="https://github.com/${SOURCE_REPO}" aria-label="T3 Swap on GitHub">${icons.github}</a><a class="btn btn-w btn-sm" href="/submit/">Share a frontend${go}</a></div>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap foot-in">
   <p><b>T3 Swap</b> is a community shelf of T3 Code custom frontends. Not affiliated with T3 Tools.</p>
-  <div class="foot-links"><a href="${DOCS}">Custom frontend docs ${icons.arrow}</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/${SUBMIT_REPO}">Source ${icons.arrow}</a></div>
+  <div class="foot-links"><a href="${DOCS}">Custom frontend docs ${icons.arrow}</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/${SOURCE_REPO}">Source ${icons.arrow}</a></div>
 </div></footer>
 <span class="sr" role="status" data-copy-status></span>
 <script src="/app.js" defer></script>
@@ -356,25 +345,18 @@ function submit() {
   const body = `
 <section class="band first"><div class="wrap narrow">
   <h1 class="h-detail">Share a frontend.</h1>
-  <p class="lead left">Fill this in and submit it as a GitHub issue. A checker reads your branch on GitHub, and if it passes, your frontend is live here in a few minutes.</p>
+  <p class="lead left">Paste a link to your fork. A checker reads it on GitHub, and if it passes, your frontend is on the shelf in about a minute, with its title, summary and cover taken from the repo.</p>
   <ul class="checks rules">
-    <li>${icons.check}<span>Your branch is on your own fork of pingdotgg/t3code, and you submit it from that GitHub account.</span></li>
+    <li>${icons.check}<span>It is a branch on a fork of pingdotgg/t3code.</span></li>
     <li>${icons.check}<span>It changes only the web UI: nothing in apps/server or apps/desktop.</span></li>
     <li>${icons.check}<span>It was last changed after T3 Code added Use Custom Frontend (8 December 2026).</span></li>
-    <li>${icons.check}<span>The title and summary are plain prose: no links, code or commands.</span></li>
-    <li>${icons.check}<span>For the main image, put a screenshot in your README (or add one under docs/). Otherwise the card shows the T3 dot loader.</span></li>
+    <li>${icons.check}<span>For a good card, give the repo a description and a social preview image, or put a screenshot in your README. Otherwise the card shows the T3 dot loader.</span></li>
   </ul>
-  <form class="form" data-submit-form data-repo="${esc(SUBMIT_REPO)}">
-    <label>Title<input name="title" required minlength="4" maxlength="70" placeholder="One-click model and effort picker"></label>
-    <fieldset><legend>Kind</legend>
-      <label class="radio"><input type="radio" name="kind" value="frontend" checked> Whole UI (a branch with many changes)</label>
-      <label class="radio"><input type="radio" name="kind" value="component"> Component (one focused change)</label>
-    </fieldset>
-    <label>What a user sees change<textarea name="summary" required minlength="20" maxlength="280" rows="3" placeholder="Hover a model and click an effort level to pick both at once."></textarea></label>
-    <label>Your fork of T3 Code<input name="repo" type="url" required placeholder="https://github.com/you/t3code"></label>
-    <label>Branch<input name="branch" required placeholder="feat/my-change"></label>
-    <div class="cta left"><button class="btn btn-p" type="submit">Submit on GitHub</button>${copyBtn("btn-o", "data-copy-form", "Copy as JSON", false)}</div>
-    <p class="note" data-form-status role="status"></p>
+  <form class="form" data-submit-form>
+    <label>GitHub link<input name="github" type="url" required maxlength="300" placeholder="https://github.com/you/t3code/tree/your-branch"></label>
+    <label>Demo link (optional: a post or video on X, YouTube, Loom or Reddit)<input name="demo" type="url" maxlength="300" placeholder="https://x.com/you/status/…"></label>
+    <div class="cta left"><button class="btn btn-p" type="submit">Submit</button></div>
+    <div class="result" data-form-status role="status" aria-live="polite"></div>
   </form>
 </div></section>`;
   return page({ title: "Share a frontend · T3 Swap", description: "Submit a T3 Code custom frontend or component to T3 Swap.", path: "/submit/", body });

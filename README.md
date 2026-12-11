@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-11 listings from 10 authors, as of 2026-12-11.
+17 listings from 16 authors, as of 2026-12-11.
 
 | Listing | Kind | By |
 | --- | --- | --- |
@@ -57,11 +57,16 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 | [Usage burn-rate meter](https://t3swap.vercel.app/f/burn-rate-meter/) | Component | [@jurilw](https://github.com/jurilw) |
 | [Dio Mode + Persian typography](https://t3swap.vercel.app/f/dio-mode/) | Whole UI | [@omid3098](https://github.com/omid3098) |
 | [Thread details starts closed](https://t3swap.vercel.app/f/quiet-thread-details/) | Component | [@mateusfbsoares](https://github.com/mateusfbsoares) |
+| [Usage rings in the sidebar](https://t3swap.vercel.app/f/usage-rings/) | Component | [@juliobsz](https://github.com/juliobsz) |
+| [Gliding selection, reasoning slider and graphite glass](https://t3swap.vercel.app/f/glide-and-graphite/) | Whole UI | [@AllenReder](https://github.com/AllenReder) |
+| [owo: a raised, rounder reskin](https://t3swap.vercel.app/f/owo-ui/) | Whole UI | [@rowoldtw](https://github.com/rowoldtw) |
+| [Export chosen messages as one long screenshot](https://t3swap.vercel.app/f/bubble-screenshot/) | Component | [@tomatofqy](https://github.com/tomatofqy) |
+| [GraphView: a board of your sessions](https://t3swap.vercel.app/f/graphview/) | Component | [@HonorCodes](https://github.com/HonorCodes) |
+| [TAKT Web UI inside T3 Code](https://t3swap.vercel.app/f/takt-web-ui/) | Component | [@eiei114](https://github.com/eiei114) |
 
-<p align="center">
-  <img src="docs/shelf.png" alt="The shelf: a grid of listing cards with filters and search" width="49%">
-  <img src="docs/listing.png" alt="A listing page with its agent prompt, the reviewed commit and manual steps" width="49%">
-</p>
+## Spotted
+
+24 builds people showed off on X, with no code to install yet. They are on the home page with the author's screenshot, credit and a link to the post (`data/spotted.json`, images in `public/spotted/`). They are not listings: no prompt, no agent page. Want yours taken down or moved to the shelf? Open an issue.
 
 ## How listings are checked
 
@@ -103,6 +108,7 @@ python3 -m http.server -d dist 4319     # then open http://localhost:4319
 | Path | What it is |
 | --- | --- |
 | `data/listings.json` | Every listing: what it changes, where it lives, the reviewed commit |
+| `data/spotted.json` | Builds spotted on X: post link, screenshot, caption |
 | `data/patches/` | Patch files for listings hosted here |
 | `build.mjs` | Turns the listings into pages, agent Markdown and `llms.txt` |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |

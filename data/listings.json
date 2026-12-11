@@ -471,5 +471,298 @@
     ],
     "notes": [],
     "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: two patches, pinned to commit fb1bd1916e, that change only apps/web. The repo's install.sh adds background services; the prompt skips it. Not built or run by T3 Swap."
+  },
+  {
+    "slug": "usage-rings",
+    "title": "Usage rings in the sidebar",
+    "author": "juliobsz",
+    "kind": "component",
+    "summary": "One ring per provider next to Settings in the sidebar footer. The top half is your 5-hour session, the bottom half your week. Hover for the numbers, click for the Usage page.",
+    "features": [
+      "One ring per provider that reports limits; accounts on the same provider share a ring",
+      "Top half is the 5-hour session window, bottom half the weekly window",
+      "Hover shows what is left and when it resets; a click opens the Usage page",
+      "Providers without reported limits get no ring, and the usual Usage button stays if none report any"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/juliobsz/minimal-usage-display",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap reviewed and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/juliobsz/minimal-usage-display/56055d8fd32b900d90fdb9969ac901632716f43c/patches/minimal-usage-display.patch -o usage-rings.patch",
+        "   shasum -a 256 usage-rings.patch   (expect 3c240b0ae0ba5b15b68b501aa4d0fc264c4e5a969fad80e682cd8af784dc5ca2)",
+        "   git apply --3way usage-rings.patch",
+        "Skip the repo's install.sh and install.ps1 unless I ask: they install Vite+ and build into a folder of their own.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ],
+      "commit": "56055d8fd32b900d90fdb9969ac901632716f43c"
+    },
+    "baseVersion": "upstream nightly (2026-12-10)",
+    "lastUpdated": "2026-12-10",
+    "files": 3,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/juliobsz/minimal-usage-display"
+      },
+      {
+        "label": "README with install scripts (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/juliobsz/minimal-usage-display#install"
+      },
+      {
+        "label": "Post on r/t3code",
+        "url": "https://www.reddit.com/r/t3code/comments/1yhrshn/made_a_simple_usage_display/"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/juliobsz/status/2131100318419001638"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit 56055d8fd3: one patch that changes 3 files in apps/web/src/components/sidebar, and it applies cleanly on 0.1.16-nightly.20261210.6017. No network calls. No server or desktop changes. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/usage-rings.png",
+      "alt": "T3 Code sidebar footer with three usage rings and a hover card showing session and weekly limits",
+      "credit": "Frame from the demo in the minimal-usage-display README"
+    }
+  },
+  {
+    "slug": "glide-and-graphite",
+    "title": "Gliding selection, reasoning slider and graphite glass",
+    "author": "AllenReder",
+    "kind": "frontend",
+    "summary": "A raised thumb glides to the active thread, provider and model. Reasoning effort becomes a segmented slider with colored signal bars, usage limits move into a hover card, and the dark palette turns to graphite glass.",
+    "features": [
+      "A raised thumb glides to the active thread, provider and model",
+      "Reasoning effort is a segmented slider with colored signal bars; the model picker opens on it",
+      "The composer's effort mark takes the level's color",
+      "The sidebar header drops the wordmark and shows usage limits in a hover card",
+      "The chat lane slides with the thread details card; graphite glass dark palette built in"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/AllenReder/t3code-custom-frontend",
+      "branch": "main",
+      "commits": 18,
+      "commit": "9806906ab4a7ab4b5b1c7077b626314ec983e350",
+      "range": "82d0ef70f0d573d09a022922cf5755ead0723acb..9806906ab4a7ab4b5b1c7077b626314ec983e350"
+    },
+    "baseVersion": "0.1.16-nightly.20261211.6042",
+    "lastUpdated": "2026-12-11",
+    "files": 41,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/AllenReder/t3code-custom-frontend"
+      },
+      {
+        "label": "Prebuilt releases, one per T3 Code version (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/AllenReder/t3code-custom-frontend/releases"
+      },
+      {
+        "label": "Diff against upstream 6042",
+        "url": "https://github.com/AllenReder/t3code-custom-frontend/compare/82d0ef70f0d573d09a022922cf5755ead0723acb...9806906ab4a7ab4b5b1c7077b626314ec983e350"
+      }
+    ],
+    "notes": [
+      "Built on 0.1.16-nightly.20261211.6042. Use the stock T3 Code theme with it. On an older version, expect conflicts."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 18 commits by the author on top of the v0.1.16-nightly.20261211.6042 tag, pinned to commit 9806906ab4. 39 files in apps/web; outside it, README.md and scripts/custom-frontend.sh (a build and release helper). No server or desktop changes. Not built or run by T3 Swap."
+  },
+  {
+    "slug": "owo-ui",
+    "title": "owo: a raised, rounder reskin",
+    "author": "rowoldtw",
+    "kind": "frontend",
+    "summary": "A reskin of T3 Code Nightly: a framed chat, a raised compact input box, rounder threads, a message minimap rail and gentler motion, with a switch in Settings for every change.",
+    "features": [
+      "Framed chat with a compact top bar, rounded threads and fading titles",
+      "Raised, compact input box: message, attach, model, mic and send in one row",
+      "A side rail beside the chat that holds a message minimap",
+      "Gentler panel motion, image zoom and quiet scrollbars; messages stop above the input",
+      "Settings → Appearance → OwO has a switch for each change"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/rowoldtw/owo-ui",
+      "branch": "owo-ui",
+      "commits": 42,
+      "commit": "c3ab8ba6cbb21e0a612b52995183c17082eecfb8",
+      "range": "c3f945a901735bfe5ac7060e6675bab1b9cc4126..c3ab8ba6cbb21e0a612b52995183c17082eecfb8"
+    },
+    "baseVersion": "0.1.16-nightly.20261209.5980",
+    "lastUpdated": "2026-12-09",
+    "files": 44,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/rowoldtw/owo-ui"
+      },
+      {
+        "label": "OWO.md: every change and its setting (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/rowoldtw/owo-ui/blob/owo-ui/OWO.md"
+      }
+    ],
+    "notes": [
+      "This installs the frontend-only mode. The window glass and other native touches need the author's patched app, which this listing does not install.",
+      "Do not run scripts/owo-patch.sh: it builds a re-signed copy of T3 Code in /Applications."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 42 commits by the author on top of the v0.1.16-nightly.20261209.5980 tag, pinned to commit c3ab8ba6cb. 35 files in apps/web; outside it, owo-shell/ (a native shell for the patched app, not used by a custom frontend), scripts/owo-ui.sh, scripts/owo-patch.sh, OWO.md and .github/README.md. Its only network calls are in owo-shell and owo-patch.sh. No server or desktop changes. Not built or run by T3 Swap."
+  },
+  {
+    "slug": "bubble-screenshot",
+    "title": "Export chosen messages as one long screenshot",
+    "author": "tomatofqy",
+    "kind": "component",
+    "summary": "Pick the messages you want from a thread and export them as one sharp 2x PNG. Preview it, choose a width and theme, then copy or save it.",
+    "features": [
+      "A camera button in the thread header, or ⌘K → Export long screenshot",
+      "Click to pick messages, Shift-click for a range; tool-call logs dim while you pick",
+      "Width presets, current, light or dark theme, and optional header, timestamps and footer",
+      "Copy the PNG to the clipboard or save it; images are inlined so the export is complete"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/tomatofqy/t3code-bubble-screenshot",
+      "steps": [
+        "Clone https://github.com/tomatofqy/t3code-bubble-screenshot and check out commit 62b3075fe4e14b6b67e42f1cfe5adb2c89f57b2e (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read scripts/apply.mjs, scripts/patchHooks.mjs and src/ first. The installer copies its files into apps/web and adds marked hooks to 4 files there.",
+        "On a branch from the release tag that matches my installed T3 Code, run with Node 22 or newer:",
+        "   node scripts/apply.mjs <path to my t3code checkout>",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ],
+      "commit": "62b3075fe4e14b6b67e42f1cfe5adb2c89f57b2e"
+    },
+    "baseVersion": "0.1.16-nightly.20261209.5967",
+    "lastUpdated": "2026-12-11",
+    "files": null,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/tomatofqy/t3code-bubble-screenshot"
+      },
+      {
+        "label": "README (English and Chinese) (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/tomatofqy/t3code-bubble-screenshot#readme"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit 62b3075fe4: the installer touches only apps/web (CommandPalette, ChatHeader, MessagesTimeline, timelineRowContext) and copies its own files there. Its only fetches read the page's own stylesheets and images to inline them in the export. No server or desktop changes. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/bubble-screenshot.png",
+      "alt": "Export preview of selected chat messages as a long screenshot, with width and theme options",
+      "credit": "Screenshot from the t3code-bubble-screenshot README"
+    }
+  },
+  {
+    "slug": "graphview",
+    "title": "GraphView: a board of your sessions",
+    "author": "HonorCodes",
+    "kind": "component",
+    "summary": "A board view of your agent sessions: topic stacks that fan out, hubs with their linked sessions in orbit, links that light up as messages cross them, and session windows that slide out of their cards.",
+    "features": [
+      "Sessions grouped into colored topic stacks that fan out on hover",
+      "A session linked to several topics becomes a hub, with its links in orbit",
+      "Lines for delegation, forks and messages that brighten as a message crosses",
+      "Click a card to open its session in a floating window you can move, resize or fill the board with",
+      "Attention cues for sessions that need you; Ctrl+G opens the board"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/HonorCodes/graphview",
+      "steps": [
+        "Clone https://github.com/HonorCodes/graphview and check out commit f0b7a89aa2b69c12a8bbd27d5334a7a293899a14 (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read build.sh, overlay/ and patches/ first. build.sh downloads the official T3 Code at tag v0.1.16-nightly.20261208.5927, checks its commit, copies overlay/ in and applies one patch.",
+        "Tell me my installed version (About T3 Code) and the version build.sh targets before building. If they differ, stop unless I say go: a frontend should match the app.",
+        "Run ./build.sh with Vite+ installed, then tell me to open View → Use Custom Frontend… and pick the folder it prints."
+      ],
+      "commit": "f0b7a89aa2b69c12a8bbd27d5334a7a293899a14"
+    },
+    "baseVersion": "0.1.16-nightly.20261208.5927",
+    "lastUpdated": "2026-12-10",
+    "files": null,
+    "webOnly": false,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/HonorCodes/graphview"
+      },
+      {
+        "label": "README with animations (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/HonorCodes/graphview#readme"
+      }
+    ],
+    "notes": [
+      "Built only against 0.1.16-nightly.20261208.5927. For a newer T3 Code, the patch needs rebasing."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit f0b7a89aa2: the overlay adds files under apps/web only; the patch changes apps/web plus packages/contracts (keybindings), knip.jsonc, pnpm-lock.yaml and third-party-licenses.config.json. build.sh fetches only the official T3 Code tag and refuses a mismatched commit. No server or desktop changes. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/graphview.png",
+      "alt": "GraphView board: a hub session in the centre with linked sessions around it, each card with a colored topic tab",
+      "credit": "Screenshot from the graphview README"
+    }
+  },
+  {
+    "slug": "takt-web-ui",
+    "title": "TAKT Web UI inside T3 Code",
+    "author": "eiei114",
+    "kind": "component",
+    "summary": "Embeds the official TAKT Web UI in T3 Code. Browse each project's TAKT runs, step maps, live events and reports from a sidebar icon, and start a TAKT thread from a task, with no takt ui server running.",
+    "features": [
+      "A TAKT Web UI icon at the bottom of the sidebar opens it full screen",
+      "Reads .takt/runs, tasks.yaml and workflows from the project, so no takt ui server is needed",
+      "Run maps, step transitions, parallel groups, loops, live events and Markdown reports",
+      "Create a task and start it as a new T3 Code thread with the TAKT provider",
+      "Needs TAKT installed locally, a version that ships web-ui/public"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/eiei114/t3code-takt-web-ui",
+      "steps": [
+        "Clone https://github.com/eiei114/t3code-takt-web-ui and check out commit 0542f104f1879a2dc641fd5de0baa82074eef855 (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read scripts/apply.mjs, bridge/ and t3code-overlay/ first. It needs TAKT installed locally (takt 0.79 or newer, with web-ui/public); if it is missing, stop and tell me.",
+        "On a branch from the release tag that matches my installed T3 Code, run with Node 20 or newer:",
+        "   node ./scripts/apply.mjs --t3code <path to my t3code checkout> --dry-run",
+        "   node ./scripts/apply.mjs --t3code <path to my t3code checkout>",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ],
+      "commit": "0542f104f1879a2dc641fd5de0baa82074eef855"
+    },
+    "baseVersion": "upstream nightly (2026-12-09)",
+    "lastUpdated": "2026-12-09",
+    "files": null,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/eiei114/t3code-takt-web-ui"
+      },
+      {
+        "label": "INSTRUCTIONS.md for agents (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/eiei114/t3code-takt-web-ui/blob/main/INSTRUCTIONS.md"
+      },
+      {
+        "label": "TAKT",
+        "url": "https://github.com/nrslib/takt"
+      }
+    ],
+    "notes": [],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit 0542f104f1: it adds a route and components under apps/web and copies TAKT's own Web UI from your local takt install. The bridge reads project files through T3 Code's existing file APIs and makes no network calls. No server or desktop changes. Not built or run by T3 Swap."
   }
 ]

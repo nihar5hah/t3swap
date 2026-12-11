@@ -264,3 +264,16 @@ html.vt-filter::view-transition-old(*):only-child { animation: 150ms var(--out) 
   .agent { opacity: 1; }
   html { scroll-behavior: auto; }
 }
+
+/* Spotted: builds people showed off, with no code to install. Smaller cards; the first 12 show until "Show all". */
+.grid-spot { margin-top: 36px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.spot .pv { height: 196px; padding: 0; }
+.spot .pv img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: 0; box-shadow: none; }
+.spot .by .dot { color: var(--ink-dim); }
+.spot .by time { color: var(--ink-dim); }
+.js .grid-spot.clamped .spot-more { display: none; }
+.spot-all { display: flex; justify-content: center; margin-top: 28px; }
+#spotted .note { margin-top: 28px; }
+/* Phones: four links in the docked island, so the links tighten; the narrowest screens drop "How it works". */
+@media (max-width: 760px) { .island a { padding: 0 9px; gap: 5px; font-size: 14px; } }
+@media (max-width: 374px) { .island a[href="/#how"] { display: none; } }

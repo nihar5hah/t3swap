@@ -1,40 +1,129 @@
-# T3 Swap
+<h1 align="center">T3 Swap</h1>
 
-A community shelf of [T3 Code](https://t3.codes) custom frontends and UI components. Each listing changes only T3 Code's web UI and can be loaded with **View → Use Custom Frontend…** in the desktop app.
+<p align="center"><b>Frontends people actually swapped in.</b><br>
+A community shelf of custom frontends and components for <a href="https://t3.codes">T3 Code</a>.<br>
+Copy a prompt, or hand your agent the link.</p>
 
-Live: https://t3swap.vercel.app · For agents: https://t3swap.vercel.app/llms.txt
+<p align="center">
+  <a href="https://t3swap.vercel.app"><b>t3swap.vercel.app</b></a> ·
+  <a href="https://t3swap.vercel.app/launch.mp4">Watch the launch video</a> ·
+  <a href="https://t3swap.vercel.app/submit/">Share a frontend</a>
+</p>
 
-Not affiliated with T3 Tools.
+<p align="center">
+  <a href="https://t3swap.vercel.app/launch.mp4"><img src="docs/launch.gif" alt="The T3 Swap launch video: listing cards fly past, then land on one shelf" width="720"></a><br>
+  <sub>Click for the full 41-second video with sound.</sub>
+</p>
 
-## Use a listing
+<p align="center"><a href="https://t3swap.vercel.app"><img src="docs/hero.png" alt="The T3 Swap home page" width="900"></a></p>
 
-Every listing has a copyable agent prompt and a Markdown page (`/f/<slug>.md`) with apply instructions written for coding agents. Paste the prompt, or the link, into an agent thread that has your `pingdotgg/t3code` checkout open. Then build `apps/web` and pick `apps/web/dist` in **View → Use Custom Frontend…**.
+## What it is
 
-A custom frontend runs with your T3 Code permissions. Read each diff before you build it.
+T3 Code's desktop app can load your own build of its web UI (**View → Use Custom Frontend…**). People have started
+building their own: a faster model picker, a workspace sidebar, a quiet reading mode.
+
+T3 Swap puts them on one shelf. Each listing is a change to T3 Code's web UI, packaged so a coding agent can apply
+it to your checkout.
+
+## How it works
+
+1. **Copy the prompt.** Every listing has one. Paste it into any agent thread that has your `t3code` checkout open.
+2. **Let the agent apply it.** It makes a branch on your version, applies the change, checks the types and builds.
+3. **Swap it in.** In T3 Code, choose **View → Use Custom Frontend…** and pick `apps/web/dist`.
+
+You can also skip the prompt and give your agent one link:
+
+```text
+Read https://t3swap.vercel.app/llms.txt, pick the listing that adds recent models to the picker,
+and apply it to my T3 Code checkout following its instructions.
+```
+
+Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [`/llms.txt`](https://t3swap.vercel.app/llms.txt) lists them all.
+
+## On the shelf
+
+11 listings from 10 authors, as of 2026-12-11.
+
+| Listing | Kind | By |
+| --- | --- | --- |
+| [One-click model and effort picker](https://t3swap.vercel.app/f/one-click-model-effort-picker/) | Whole UI | [@Deepusleepy](https://github.com/Deepusleepy) |
+| [Recent models in the picker](https://t3swap.vercel.app/f/recent-models/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
+| [Speed and cache rate per thread](https://t3swap.vercel.app/f/speed-and-cache/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
+| [Workspace shell with groups, tabs and Mission Control](https://t3swap.vercel.app/f/workspace-shell/) | Whole UI | [@thelaggingway](https://github.com/thelaggingway) |
+| [Custom frontend starter (prod + frontend/* branches)](https://t3swap.vercel.app/f/custom-frontend-starter/) | Whole UI | [@Mariolegar](https://github.com/Mariolegar) |
+| [Right-hand sidebar with activity bar](https://t3swap.vercel.app/f/right-sidebar-activity-bar/) | Component | [@abdurahmon27](https://github.com/abdurahmon27) |
+| [Subscription quota cards in the sidebar](https://t3swap.vercel.app/f/quota-sidebar/) | Component | [@Nnnnobel](https://github.com/Nnnnobel) |
+| [Visual research workspaces](https://t3swap.vercel.app/f/research-workspace/) | Component | [@luisrodolfo10](https://github.com/luisrodolfo10) |
+| [Usage burn-rate meter](https://t3swap.vercel.app/f/burn-rate-meter/) | Component | [@jurilw](https://github.com/jurilw) |
+| [Dio Mode + Persian typography](https://t3swap.vercel.app/f/dio-mode/) | Whole UI | [@omid3098](https://github.com/omid3098) |
+| [Thread details starts closed](https://t3swap.vercel.app/f/quiet-thread-details/) | Component | [@mateusfbsoares](https://github.com/mateusfbsoares) |
+
+<p align="center">
+  <img src="docs/shelf.png" alt="The shelf: a grid of listing cards with filters and search" width="49%">
+  <img src="docs/listing.png" alt="A listing page with its agent prompt, the reviewed commit and manual steps" width="49%">
+</p>
+
+## How listings are checked
+
+A custom frontend runs with your T3 Code permissions, so the shelf is checked by hand.
+
+- **Web UI only.** A listing must run with the stock T3 Code server. For every branch listing, the changed files
+  were compared against upstream on GitHub: none touches `apps/server` or `apps/desktop`.
+- **Pinned to the reviewed commits.** For a listing that lives in its author's repo, the prompt fetches the exact
+  commit that was reviewed and cherry-picks an exact range of commits, not the author's branch. If the author pushes
+  later, the listing does not change until it is reviewed again. The two patches hosted here change only through
+  this repo's own commits.
+- **Strict listing data.** The build refuses a listing whose repo, branch, commit range or links do not match a
+  strict shape, or whose text holds a line break or a hidden character, so a field cannot add its own step to a
+  prompt. Free text (summaries, notes, steps) is still reviewed by hand. `node check.mjs` tests the hostile cases.
+- **Non-web files are named.** Some listings also change docs, a CI workflow or `AGENTS.md`. Each listing page
+  says which, and the prompt tells your agent not to keep changes to `AGENTS.md`, `CLAUDE.md` or `.github/`.
+- **Honest about what was run.** Each listing page says what was checked. Most community listings were reviewed
+  on GitHub but **not built or run** by T3 Swap.
+
+Please still read the diff before you build one: building a listing runs its author's code as you, and loading it
+gives it your T3 Code permissions. The prompt tells your agent to read it first, too.
 
 ## Share yours
 
-Use the form at https://t3swap.vercel.app/submit/ (it opens a prefilled issue here), or send a pull request that adds an entry to `data/listings.json`. A listing must:
+Built something for your T3 Code? Fill in [the form](https://t3swap.vercel.app/submit/). It opens a GitHub issue
+with your listing as JSON. Listings go up after a manual check: the change must be web UI only, and it must
+apply on the T3 Code version it names.
 
-- change only the web UI (`apps/web` and the client packages it uses), or say clearly what needs server changes;
-- name the T3 Code version it was built on;
-- point at a public branch or include a patch in `data/patches/`.
+## Run it locally
 
-Listings are checked by hand before they go up.
+No dependencies. You need Node 22 or newer.
 
-## Develop
+```bash
+node build.mjs                          # builds dist/ from data/listings.json
+node check.mjs                          # the real listings build, and hostile ones are refused
+python3 -m http.server -d dist 4319     # then open http://localhost:4319
+```
 
-No dependencies. `node build.mjs` writes the static site to `dist/`. `SITE_URL` sets the absolute URL used in agent links.
+| Path | What it is |
+| --- | --- |
+| `data/listings.json` | Every listing: what it changes, where it lives, the reviewed commit |
+| `data/patches/` | Patch files for listings hosted here |
+| `build.mjs` | Turns the listings into pages, agent Markdown and `llms.txt` |
+| `public/` | Styles, the one script, fonts, screenshots and the launch video |
+| `og/og.html` | Source of the share image |
+| `vercel.json` | Build settings and security headers |
 
-## License
+## Credits
 
-MIT for the site. Patches in `data/patches/` modify [pingdotgg/t3code](https://github.com/pingdotgg/t3code) and are MIT licensed like it. Each listing names its own source and license.
+- **The builders.** Every listing links to its author's repo. The work is theirs.
+- **Design references.** The header and the motion were designed after studying aisdkagents.com, transitions.dev,
+  dotmatrix.zzzzshawn.cloud and componentry.dev. Only measured values and ideas were used. The code here was
+  written for this site.
+- **Fonts.** Mona Sans, Geist Mono and Geist Pixel Square, all under the SIL Open Font License
+  (licence texts in `public/fonts/`).
+- **Icons.** Phosphor (MIT). Agent logos belong to their owners and are shown to name the agents T3 Code runs.
+  Notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **Launch video music.** "Voxel Revolution" by Kevin MacLeod (incompetech.com), licensed under
+  [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Design references and credits
+## Licence
 
-The motion and the header were designed after studying four sites: aisdkagents.com (floating nav island, glass that
-arrives on scroll, rolling "Copied" label), transitions.dev (blur-settle entrances, sliding filter pill, view
-transitions), dotmatrix.zzzzshawn.cloud (dot-matrix glyphs) and componentry.dev (card entrance and hover, turning
-arrow). Only measured values and ideas were used; the code in `public/` was written for this site.
+The site's code is [MIT](LICENSE). Each listing keeps its author's own licence, shown on its page.
 
-Fonts: Mona Sans (OFL), Geist Mono and Geist Pixel Square (OFL, see `public/fonts/GEIST-OFL.txt`). Icons: Phosphor (MIT).
+T3 Swap is a community project. It is not affiliated with T3 Tools.

@@ -1,5 +1,5 @@
 // Builds the static site into dist/ from data/listings.json. No dependencies.
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SITE = (process.env.SITE_URL ?? "https://t3swap.vercel.app").replace(/\/$/, "");
@@ -7,7 +7,8 @@ const SUBMIT_REPO = process.env.SUBMIT_REPO ?? "nihar5hah/t3swap";
 const DOCS = "https://t3.codes/docs/custom-frontends";
 const root = import.meta.dirname;
 const out = join(root, "dist");
-const listings = JSON.parse(readFileSync(join(root, "data/listings.json"), "utf8"));
+// LISTINGS lets check.mjs feed the build a hostile file.
+const listings = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -27,9 +28,9 @@ function applySteps(l) {
   // Listings that are not a branch or a patch carry their own steps.
   if (i.type === "repo") {
     const lines = [
+      `Before running anything, read the code: building it runs the author's code as me, and loading it gives it my T3 Code permissions. Tell me if anything reaches outside the web UI.`,
       ...i.steps,
       ...(l.notes?.length ? [`Listing notes: ${l.notes.join(" ")}`] : []),
-      `A custom frontend runs with my T3 Code permissions: tell me if anything reaches outside the web UI.`,
     ];
     let n = 0;
     // Indented lines are commands under the step before them.
@@ -42,20 +43,18 @@ function applySteps(l) {
           `   curl -fsSL ${SITE}/patches/${i.patch} | git apply --3way`,
         ]
       : [
-          `Fetch the author's branch and cherry-pick its commits oldest first:`,
-          `   git fetch ${i.repo}.git ${i.branch}`,
-          i.range
-            ? `   git cherry-pick ${i.range}`
-            : `   git cherry-pick $(git merge-base FETCH_HEAD HEAD)..FETCH_HEAD`,
-          i.range ? null : `   (Check the commits first: ${l.links?.find((x) => /compare/.test(x.url))?.url ?? i.repo})`,
-        ].filter(Boolean);
+          `Fetch the commit T3 Swap reviewed (not the branch, which its author can still change) and cherry-pick its commits oldest first. If the fetch fails, stop and tell me:`,
+          `   git fetch ${i.repo}.git ${i.commit}`,
+          `   git log --stat ${i.range}   (read these ${i.commits} commits first)`,
+          `   git cherry-pick ${i.range}`,
+        ];
   const tests = l.tests?.length ? ` and its tests (${l.tests.join(", ")})` : "";
   return [
     `1. Work in my checkout of github.com/pingdotgg/t3code, on a new branch from the release tag that matches my installed T3 Code (About T3 Code shows the version; the tag is v<version>).`,
     `2. ${get[0]}`,
     ...get.slice(1),
     `3. If anything conflicts, keep the intent of both sides and tell me what you changed.${l.notes?.length ? " Listing notes: " + l.notes.join(" ") : ""}`,
-    `4. Read the diff before building: a custom frontend runs with my T3 Code permissions. Tell me if anything reaches outside the web UI.`,
+    `4. Read the diff before building: building runs the author's code as me, and loading it gives it my T3 Code permissions. Tell me if anything reaches outside the web UI, and do not keep changes to AGENTS.md, CLAUDE.md or .github/ unless I say so.`,
     `5. Run vp i, then in apps/web run vp run typecheck${tests}.`,
     `6. Build with vp build in apps/web. Then tell me to open View → Use Custom Frontend… and pick apps/web/dist.`,
   ].join("\n");
@@ -65,7 +64,7 @@ const agentPrompt = (l) =>
 
 function markdown(l) {
   const links = [
-    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : l.install.type === "branch" ? [`- Branch: ${l.install.repo}/tree/${l.install.branch}`] : []),
+    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : l.install.type === "branch" ? [`- Branch: ${l.install.repo}/tree/${l.install.branch}`, `- Reviewed at commit: ${l.install.commit}`] : []),
     ...(l.links ?? []).map((x) => `- ${x.label}: ${x.url}`),
   ];
   return `# ${l.title}
@@ -94,7 +93,7 @@ From T3 Swap (${SITE}), a community shelf of T3 Code custom frontends. Not affil
 function preview(l, large = false) {
   const vt = `style="view-transition-name: p-${l.slug}"`;
   if (!l.shot) {
-    return `<div class="pv pv-none" ${vt}><b data-dm="${l.slug}"${large ? " data-dm-large" : ""} aria-hidden="true"></b><span>No screenshot yet</span></div>`;
+    return `<div class="pv pv-none" ${vt}><b data-dm${large ? " data-dm-large" : ""} aria-hidden="true"></b><span>No screenshot yet</span></div>`;
   }
   const img = `<img src="${esc(l.shot.src)}" alt="${esc(l.shot.alt)}" loading="${large ? "eager" : "lazy"}" decoding="async">`;
   return `<div class="pv" ${vt}>${img}</div>${large && l.shot.credit ? `<p class="shot-credit">${esc(l.shot.credit)}</p>` : ""}`;
@@ -117,7 +116,7 @@ const AGENTS = [
   ["antigravity.png", "Antigravity"], ["pi.svg", "Pi"], ["cursor.svg", "Cursor"],
 ];
 const avatar = (author, size) =>
-  `<img class="avatar" src="https://github.com/${esc(author)}.png?size=${size * 2}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;
+  `<img class="avatar" src="https://github.com/${esc(author)}.png?size=${size * 2}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
 const page = ({ title, description, path, body }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -221,10 +220,10 @@ function home() {
       <li><i class="pix" aria-hidden="true">02</i><span><b>Let the agent apply it.</b> It patches a branch on your version, checks the types and builds.</span></li>
       <li><i class="pix" aria-hidden="true">03</i><span><b>Swap it in.</b> In T3 Code, choose View, then Use Custom Frontend, and pick apps/web/dist.</span></li>
     </ol>
-    <p class="note">A custom frontend runs with your T3 Code permissions. Read the diff before you build it. <a href="${DOCS}">Official guide ${icons.arrow}</a></p>
+    <p class="note">Building a listing runs its author's code as you, and loading it gives it your T3 Code permissions. Read the diff before you build it. <a href="${DOCS}">Official guide ${icons.arrow}</a></p>
   </div>
   <pre class="code rv" aria-label="The commands an agent runs"><span class="d">$</span> git switch -c t3swap v0.1.16-nightly.20261210.6017
-<span class="d">$</span> curl -fsSL ${SITE.replace(/^https?:\/\//, "")}/patches/recent-models.patch | git apply --3way
+<span class="d">$</span> curl -fsSL ${SITE}/patches/recent-models.patch | git apply --3way
 <span class="d">$</span> cd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build</pre>
 </div></section>
 
@@ -261,7 +260,7 @@ function detail(l) {
       ? `# Follow the steps in the agent prompt, starting from\n${esc(i.repo)}`
       : i.type === "patch"
       ? `git switch -c ${l.slug} v&lt;your version&gt;\ncurl -fsSL ${SITE}/patches/${i.patch} | git apply --3way\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`
-      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${i.repo}.git ${esc(i.branch)}\ngit cherry-pick ${i.range ? esc(i.range) : "$(git merge-base FETCH_HEAD HEAD)..FETCH_HEAD"}\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`;
+      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat ${i.range}\ngit cherry-pick ${i.range}\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`;
   const sources = [
     ...(i.type === "patch" ? [{ label: "Patch file", url: `/patches/${i.patch}` }] : []),
     ...(l.links ?? []),
@@ -297,8 +296,9 @@ function detail(l) {
       </div>
       <dl class="facts">
         <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>
+        ${i.commit ? `<div><dt>Reviewed at</dt><dd><a href="${esc(i.repo)}/commit/${i.commit}">${i.commit.slice(0, 10)}</a>. The prompt fetches this exact commit.</dd></div>` : ""}
         ${l.testedOn ? `<div><dt>Tested on</dt><dd>${esc(l.testedOn)}</dd></div>` : ""}
-        ${l.install.commits || l.files ? `<div><dt>Size</dt><dd>${[l.install.commits && count(l.install.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · ")}</dd></div>` : ""}
+        ${l.install.commits || l.files ? `<div><dt>Size</dt><dd>${esc([l.install.commits && count(l.install.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · "))}</dd></div>` : ""}
         ${l.tests?.length ? `<div><dt>Tests</dt><dd>${l.tests.map(esc).join("<br>")}</dd></div>` : ""}
         ${l.verified ? `<div><dt>Checked</dt><dd>${esc(l.verified)}</dd></div>` : ""}
       </dl>
@@ -339,7 +339,7 @@ function llms() {
 > A community shelf of T3 Code custom frontends and UI components. Each listing changes only T3 Code's web UI and can be loaded with View → Use Custom Frontend in the desktop app. Fetch a listing's Markdown link for step-by-step apply instructions written for coding agents.
 
 How custom frontends work: ${DOCS}
-Safety: a custom frontend runs with the user's T3 Code permissions. Read each diff before building it and tell the user if it reaches outside the web UI.
+Safety: building a listing runs its author's code as the user, and loading it gives it the user's T3 Code permissions. Read each diff before building it and tell the user if it reaches outside the web UI.
 
 ## Listings
 ${listings.map((l) => `- [${l.title}](${agentLink(l)}): ${kindLabel(l.kind)} by @${l.author}. ${l.summary}`).join("\n")}
@@ -355,13 +355,48 @@ const notFound = () =>
   });
 
 // --- Write everything.
+// Listing data is the trust boundary: its text ends up in HTML and in commands an agent runs.
+// Anything that reaches a shell line or a URL must match a strict shape, or the build fails.
+const SHA = /^[0-9a-f]{40}$/;
+const GITHUB_REPO = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
+const SHAPES = {
+  slug: /^[a-z0-9]+(-[a-z0-9]+)*$/,
+  author: /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/,
+  kind: /^(frontend|component)$/,
+  baseVersion: /^[\w.() -]+$/,
+};
+const INSTALL = {
+  patch: { patch: /^[a-z0-9-]+\.patch$/ },
+  branch: { repo: GITHUB_REPO, branch: /^[\w.\/-]+$/, commit: SHA, range: /^[0-9a-f]{40}\.\.[0-9a-f]{40}$/, commits: /^[1-9]\d{0,3}$/ },
+  repo: { repo: GITHUB_REPO, commit: SHA },
+};
+const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\u{E0000}-\u{E007F}]/u;
+const strings = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []);
 const slugs = new Set();
 for (const l of listings) {
-  if (slugs.has(l.slug)) throw new Error(`duplicate slug ${l.slug}`);
+  const fail = (why) => { throw new Error(`listing ${JSON.stringify(l.slug)}: ${why}`); };
+  if (slugs.has(l.slug)) fail("duplicate slug");
   slugs.add(l.slug);
   for (const k of ["title", "author", "kind", "summary", "features", "install", "baseVersion", "lastUpdated"]) {
-    if (l[k] === undefined) throw new Error(`${l.slug}: missing ${k}`);
+    if (l[k] === undefined) fail(`missing ${k}`);
   }
+  for (const [k, shape] of Object.entries(SHAPES)) if (!shape.test(l[k])) fail(`${k} has an unexpected shape`);
+  if (strings(l).some((v) => HIDDEN.test(v))) fail("a field contains a newline, control or invisible character");
+  // Brackets would let a title turn its llms.txt line into a link somewhere else.
+  if (/[[\]`]/.test(l.title)) fail("title must not contain square brackets or backticks");
+  for (const t of l.tests ?? []) if (!/^[\w.\/-]+$/.test(t)) fail("tests must be file paths");
+  if (l.files != null && !Number.isInteger(l.files)) fail("files must be an integer");
+  const shapes = INSTALL[l.install.type] ?? fail("unknown install type");
+  for (const [k, shape] of Object.entries(shapes)) {
+    const v = l.install[k];
+    if (v === undefined || !shape.test(String(v))) fail(`install.${k} is missing or has an unexpected shape`);
+  }
+  if (l.install.type === "branch" && !l.install.range.endsWith(`..${l.install.commit}`)) fail("install.range must end at install.commit");
+  if (l.install.type === "patch" && !existsSync(join(root, "data/patches", l.install.patch))) fail("patch file not found");
+  // A repo listing's steps must name the reviewed commit, so they cannot follow a moving branch.
+  if (l.install.type === "repo" && !l.install.steps?.some((s) => s.includes(l.install.commit))) fail("steps do not pin the reviewed commit");
+  for (const x of l.links ?? []) if (!/^https:\/\/[^\s"<>]+$/.test(x.url)) fail(`link ${x.label} is not an https URL`);
+  if (l.shot && !/^\/shots\/[\w.-]+$/.test(l.shot.src)) fail("shot.src must be a file in /shots/");
 }
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "f"), { recursive: true });

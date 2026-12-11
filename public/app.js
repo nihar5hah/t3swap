@@ -1,13 +1,12 @@
 // The hero nebula, dot-matrix glyphs, the nav island, reveals, copy buttons, shelf filters and the submit form. No dependencies.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Hashes: one for lattice noise, one for strings (a listing's slug picks its glyph).
+// Lattice hash for the nebula's noise.
 const hash = (x, y) => {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
-const hashText = (s) => [...s].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261) >>> 0;
 
 // --- Hero: a pixel-mosaic nebula like the launch video. Clouds drift, cells twinkle, and the cells
 // under the pointer light up; a click sends a ring through them.
@@ -139,22 +138,14 @@ function dotMatrix(el, fn, { cols = 5, rows = cols, dot = 5, gap = 2, ms = 1500,
   return api;
 }
 
-// Six 7×7 looks for listings with no screenshot yet. A listing's slug picks the look, mirror, phase and tempo.
-const wave = (x) => 0.5 - 0.5 * Math.cos(2 * Math.PI * x);
-const LOOKS = [
-  (r, c, t) => wave(t - Math.hypot(r - 3, c - 3) * 0.16), // ripple out from the centre
-  (r, c, t) => { const d = ((t + ((c * 37) % 7) / 7) % 1) * 10 - r; return d >= 0 && d < 4 ? 1 - d / 4 : 0; }, // rain
-  (r, c, t) => { if (Math.hypot(r - 3, c - 3) > 3.3) return -1; const a = Math.atan2(r - 3, c - 3) - 2 * Math.PI * t; return Math.exp(-(Math.atan2(Math.sin(a), Math.cos(a)) ** 2) / 0.3); }, // radar sweep
-  (r, c, t) => { const m = Math.abs(r - 3) + Math.abs(c - 3); return m > 3 ? -1 : wave(t + m * 0.14); }, // diamond breathing inward
-  (r, c, t) => wave(t - (r + c) * 0.08), // diagonal wave
-  (r, c, t) => (6 - r <= 3 + 3 * Math.sin(2 * Math.PI * (t + c * 0.17)) ? 1 - (6 - r) * 0.1 : 0), // level bars
-];
+// No screenshot yet: the text "T3" as a dot matrix, with a light sweeping across it. One loader for every listing.
+const T3 = ["#####.####.", "..#.......#", "..#.......#", "..#....###.", "..#.......#", "..#.......#", "..#...####."];
 document.querySelectorAll("[data-dm]").forEach((el) => {
-  const h = hashText(el.dataset.dm), look = LOOKS[h % LOOKS.length], flip = (h >> 3) & 1, shift = (h % 97) / 97, large = "dmLarge" in el.dataset;
-  const grid = dotMatrix(el, (r, c, t) => look(r, flip ? 6 - c : c, (t + shift) % 1), { cols: 7, dot: large ? 12 : 8, gap: large ? 8 : 5, ms: 1500 + (h % 5) * 140, levels: [0.12, 1] });
-  // Hovering the card wakes its glyph up.
+  const large = "dmLarge" in el.dataset;
+  const grid = dotMatrix(el, (r, c, t) => (T3[r][c] !== "#" ? 0 : 0.5 + 0.5 * Math.exp(-((c + r * 0.6 - (t * 24 - 5)) ** 2) / 5)), { cols: 11, rows: 7, dot: large ? 11 : 7, gap: large ? 6 : 4, ms: 2200, levels: [0.05, 1] });
+  // Hovering the card speeds the sweep up.
   const card = el.closest(".card");
-  card?.addEventListener("pointerenter", () => { grid.speed = 2.4; });
+  card?.addEventListener("pointerenter", () => { grid.speed = 2.2; });
   card?.addEventListener("pointerleave", () => { grid.speed = 1; });
 });
 
@@ -323,9 +314,12 @@ if (grid) {
   document.fonts.ready.then(snap);
   addEventListener("resize", snap);
   // The filter row turns into a floating toolbar while it is stuck under the bar.
+  // (A scroll check, not an observer: a jump from below the row to above it never crosses the viewport.)
   const filters = document.querySelector(".filters"), mark = document.createElement("div");
   filters.before(mark);
-  new IntersectionObserver(([e]) => filters.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: "-73px 0px 0px 0px" }).observe(mark);
+  const stick = () => filters.classList.toggle("stuck", mark.getBoundingClientRect().top < 73);
+  addEventListener("scroll", stick, { passive: true });
+  stick();
 }
 
 // Submit: build a listing from the form and open it as a prefilled GitHub issue.

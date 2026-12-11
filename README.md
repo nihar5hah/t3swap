@@ -29,3 +29,12 @@ No dependencies. `node build.mjs` writes the static site to `dist/`. `SITE_URL` 
 ## License
 
 MIT for the site. Patches in `data/patches/` modify [pingdotgg/t3code](https://github.com/pingdotgg/t3code) and are MIT licensed like it. Each listing names its own source and license.
+
+## Design references and credits
+
+The motion and the header were designed after studying four sites: aisdkagents.com (floating nav island, glass that
+arrives on scroll, rolling "Copied" label), transitions.dev (blur-settle entrances, sliding filter pill, view
+transitions), dotmatrix.zzzzshawn.cloud (dot-matrix glyphs) and componentry.dev (card entrance and hover, turning
+arrow). Only measured values and ideas were used; the code in `public/` was written for this site.
+
+Fonts: Mona Sans (OFL), Geist Mono and Geist Pixel Square (OFL, see `public/fonts/GEIST-OFL.txt`). Icons: Phosphor (MIT).

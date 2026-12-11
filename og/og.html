@@ -5,26 +5,28 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="../public/styles.css">
 <style>
+  @font-face { font-family: "Geist Pixel"; src: url("../public/fonts/geist-pixel-square.woff2") format("woff2"); font-weight: 500; }
   @font-face { font-family: "Mona Sans"; src: url("../public/fonts/mona-sans-latin.woff2") format("woff2"); font-weight: 200 900; }
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #090714; }
   .og { position: relative; width: 1200px; height: 630px; }
   .nebula { position: absolute; inset: 0; width: 100%; height: 100%; }
   .og::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, rgba(9, 7, 20, 0.6), transparent 75%); }
   .brand { position: absolute; left: 60px; top: 48px; z-index: 2; font: 650 30px/1 var(--display); letter-spacing: -0.02em; color: #f1f1f2; display: flex; gap: 12px; align-items: center; }
-  .brand .mark { width: 46px; height: 46px; border-radius: 12px; }
   .center { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 10px; }
   h1 { margin: 0; font: 700 92px/1 var(--display); letter-spacing: -0.045em; color: #f1f1f2; }
   p { margin: 24px 0 0; font: 450 26px/1.4 "Mona Sans", system-ui, sans-serif; color: #c4c0e0; }
   .coins { position: absolute; left: 0; right: 0; bottom: 50px; z-index: 2; display: flex; gap: 14px; justify-content: center; }
   .coins .agent { position: static; opacity: 1; animation: none; --size: 60px; }
+  h1 .pix { font-size: 0.9em; color: #d6d0ff; -webkit-text-stroke: 0.022em currentColor; }
+  .nebula { -webkit-mask-image: none; mask-image: none; }
 </style>
 </head>
 <body>
 <div class="og">
   <canvas class="nebula"></canvas>
-  <div class="brand"><span class="mark"><svg width="24" height="24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg></span>T3 Swap</div>
+  <div class="brand">T3 Swap</div>
   <div class="center">
-    <h1>Frontends people<br>actually swapped in.</h1>
+    <h1>Frontends people<br>actually <span class="pix">swapped in.</span></h1>
     <p>Custom frontends for T3 Code. t3swap.vercel.app</p>
   </div>
   <div class="coins">

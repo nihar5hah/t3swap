@@ -208,6 +208,7 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 </div></footer>
 <span class="sr" role="status" data-copy-status></span>
 <script src="/app.js" defer></script>
+${process.env.VERCEL_ENV === "production" ? '<script src="/_vercel/insights/script.js" defer></script>' : ""}
 </body>
 </html>
 `;

@@ -329,14 +329,12 @@ if (form) {
   const listing = () => {
     const f = new FormData(form);
     const get = (k) => String(f.get(k) ?? "").trim();
+    // What the checker reads (scripts/submissions.mjs). It works out the author, versions and commits itself.
     return {
       title: get("title"),
-      author: get("author").replace(/^@/, ""),
       kind: get("kind"),
       summary: get("summary"),
       install: { type: "branch", repo: get("repo").replace(/\/$/, ""), branch: get("branch") },
-      baseVersion: get("base"),
-      notes: get("notes") ? [get("notes")] : [],
     };
   };
   form.addEventListener("submit", (event) => {
@@ -347,10 +345,10 @@ if (form) {
       status.textContent = "Use a GitHub repository URL, like https://github.com/you/t3code.";
       return;
     }
-    const body = `A new listing for T3 Swap.\n\n\`\`\`json\n${JSON.stringify(l, null, 2)}\n\`\`\`\n\n- [ ] Changes only the web UI\n- [ ] Applies on the T3 Code version above`;
-    const url = `https://github.com/${form.dataset.repo}/issues/new?title=${encodeURIComponent(`Listing: ${l.title}`)}&body=${encodeURIComponent(body)}&labels=listing`;
+    const body = `A new listing for T3 Swap. Submit this issue as it is: a checker reads the JSON below and replies here.\n\n\`\`\`json\n${JSON.stringify(l, null, 2)}\n\`\`\``;
+    const url = `https://github.com/${form.dataset.repo}/issues/new?title=${encodeURIComponent(`Listing: ${l.title}`)}&body=${encodeURIComponent(body)}`;
     window.open(url, "_blank", "noopener");
-    status.textContent = "Opened GitHub in a new tab. Submit the issue there.";
+    status.textContent = "Opened GitHub in a new tab. Submit the issue there; the checker replies within a few minutes.";
   });
   form.querySelector("[data-copy-form]").addEventListener("click", (event) => {
     if (!form.reportValidity()) return;

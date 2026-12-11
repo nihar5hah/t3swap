@@ -1,0 +1,39 @@
+# Checks frontends submitted through https://t3swap.vercel.app/submit/ and publishes the ones that pass.
+# What it does is in scripts/submissions.mjs. Listings it adds are not committed: they live in the
+# "submissions" release, which the site build downloads.
+name: Submissions
+
+on:
+  issues:
+    types: [opened, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write # the "submissions" release
+  issues: write # comment, label and close submissions
+
+concurrency:
+  group: submissions
+  cancel-in-progress: false
+
+jobs:
+  submissions:
+    # New "Listing:" issues are checked; adding or removing "listed" or "removed" re-publishes.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'opened' && startsWith(github.event.issue.title, 'Listing:')) ||
+      (github.event.action != 'opened' && contains(fromJSON('["listed","removed"]'), github.event.label.name))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # The issue text is read from the event file inside the script, never pasted into a shell command.
+      - run: node scripts/submissions.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}

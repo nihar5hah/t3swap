@@ -42,7 +42,9 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-17 listings from 16 authors, as of 2026-12-11. Each one was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
+The 17 listings below were added by hand, from 16 authors, as of 2026-12-11. New ones arrive through
+[the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
+show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
 | Listing | Kind | By |
 | --- | --- | --- |
@@ -66,7 +68,13 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## How listings are checked
 
-A custom frontend runs with your T3 Code permissions, so the shelf is checked by hand.
+There are two ways onto the shelf, and each listing page says which one it took:
+
+- **Added by hand.** The listings in `data/listings.json` were reviewed on GitHub by a person.
+- **Added automatically.** A submission through the form is checked by a program (below) and goes live if it
+  passes. **No person reads it first.** Its page says "Added automatically … not reviewed by a person".
+
+What every listing gets, either way:
 
 - **Web UI only.** A listing must run with the stock T3 Code server. For every branch listing, the changed files
   were compared against upstream on GitHub: none touches `apps/server` or `apps/desktop`.
@@ -79,25 +87,37 @@ A custom frontend runs with your T3 Code permissions, so the shelf is checked by
   prompt. Free text (summaries, notes, steps) is still reviewed by hand. `node check.mjs` tests the hostile cases.
 - **Non-web files are named.** Some listings also change docs, a CI workflow or `AGENTS.md`. Each listing page
   says which, and the prompt tells your agent not to keep changes to `AGENTS.md`, `CLAUDE.md` or `.github/`.
-- **Honest about what was run.** Each listing page says what was checked. Most community listings were reviewed
-  on GitHub but **not built or run** by T3 Swap.
+- **Honest about what was run.** Each listing page says what was checked. No listing was built or run by T3 Swap
+  unless its page says so.
+
+What the automatic checker adds for submissions ([`scripts/submissions.mjs`](scripts/submissions.mjs)):
+
+- The repo must be the submitter's own fork of `pingdotgg/t3code`, from a GitHub account at least 7 days old.
+- The branch must change nothing in `apps/server` or `apps/desktop`, and must be newer than Use Custom Frontend.
+- The title and summary must be short plain prose: no links, code, commands or instructions to an agent. This is
+  a word list, so it stops the obvious attempts, not every possible one.
+- The main image is copied from the README (only if the author changed it) or from an image the author added,
+  then stored with the listing, so it cannot be swapped later. Badges, SVGs and images from other sites are skipped.
+- Submissions are not committed to this repo. They live in the repo's
+  [`submissions` release](https://github.com/nihar5hah/t3swap/releases/tag/submissions), which the site build
+  downloads. To take one down, add the `removed` label to its issue.
 
 Please still read the diff before you build one: building a listing runs its author's code as you, and loading it
 gives it your T3 Code permissions. The prompt tells your agent to read it first, too.
 
 ## Share yours
 
-Built something for your T3 Code? Fill in [the form](https://t3swap.vercel.app/submit/). It opens a GitHub issue
-with your listing as JSON. Listings go up after a manual check: the change must be web UI only, and it must
-apply on the T3 Code version it names.
+Built something for your T3 Code? Fill in [the form](https://t3swap.vercel.app/submit/) and submit the GitHub issue
+it opens. The checker replies on the issue within a few minutes: either a link to your new listing, or what to
+fix. Put a screenshot in your README so your card has a picture.
 
 ## Run it locally
 
 No dependencies. You need Node 22 or newer.
 
 ```bash
-node build.mjs                          # builds dist/ from data/listings.json
-node check.mjs                          # the real listings build, and hostile ones are refused
+node build.mjs                          # builds dist/ from data/listings.json and the submissions release
+node check.mjs                          # the real listings build, hostile ones are refused, checker rules hold
 python3 -m http.server -d dist 4319     # then open http://localhost:4319
 ```
 
@@ -106,6 +126,8 @@ python3 -m http.server -d dist 4319     # then open http://localhost:4319
 | `data/listings.json` | Every listing: what it changes, where it lives, the reviewed commit |
 | `data/patches/` | Patch files for listings hosted here |
 | `build.mjs` | Turns the listings into pages, agent Markdown and `llms.txt` |
+| `listing-rules.mjs` | The rules every listing must pass, shared by the build and the checker |
+| `scripts/submissions.mjs`, `.github/workflows/submissions.yml` | The automatic checker for submissions |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |
 | `og/og.html` | Source of the share image |
 | `vercel.json` | Build settings and security headers |

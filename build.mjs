@@ -1,14 +1,57 @@
 // Builds the static site into dist/ from data/listings.json. No dependencies.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkListing } from "./listing-rules.mjs";
 
 const SITE = (process.env.SITE_URL ?? "https://t3swap.vercel.app").replace(/\/$/, "");
 const SUBMIT_REPO = process.env.SUBMIT_REPO ?? "nihar5hah/t3swap";
 const DOCS = "https://t3.codes/docs/custom-frontends";
 const root = import.meta.dirname;
 const out = join(root, "dist");
-// LISTINGS lets check.mjs feed the build a hostile file.
-const listings = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
+// Listings come from two places: data/listings.json (added by hand, in this repo) and submissions that passed the
+// automatic checker (scripts/submissions.mjs). Those live in this repo's "submissions" release, not in its code.
+// LISTINGS lets check.mjs feed the build a file of its own; it also turns off the download.
+const own = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
+const submitted = process.env.LISTINGS || process.env.T3SWAP_OFFLINE ? { listings: [], images: [] } : await loadSubmissions(SUBMIT_REPO, own);
+const listings = [...own, ...submitted.listings];
+
+// Downloads the submissions release. A listing that fails a rule, or an image that is not a real PNG, JPEG, GIF
+// or WebP, is left out with a warning; a missing release (no submissions yet) is fine.
+async function loadSubmissions(repo, own) {
+  const base = `https://github.com/${repo}/releases/download/submissions/`;
+  const res = await fetch(`${base}submissions.json`).catch(() => null);
+  if (!res?.ok) {
+    if (res?.status !== 404) console.warn(`warning: could not load submissions (${res?.status ?? "network error"}); building without them`);
+    return { listings: [], images: [] };
+  }
+  const taken = new Set(own.map((l) => l.slug));
+  const result = { listings: [], images: [] };
+  for (const l of await res.json()) {
+    try {
+      if (taken.has(l.slug)) throw new Error("slug already used");
+      checkListing(l, root);
+      if (l.shot) {
+        const name = l.shot.src.slice("/shots/".length);
+        const bytes = Buffer.from(await (await fetch(base + name)).arrayBuffer());
+        if (!imageType(bytes)) throw new Error("its image is not a PNG, JPEG, GIF or WebP");
+        result.images.push({ name, bytes });
+      }
+      taken.add(l.slug);
+      result.listings.push(l);
+    } catch (e) {
+      console.warn(`warning: left out submitted listing ${JSON.stringify(l.slug)}: ${e.message}`);
+    }
+  }
+  return result;
+}
+// Magic bytes, so a file named .png is really one.
+const imageType = (b) =>
+  b.length > 12 && b.length <= 8e6 &&
+  (b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) ? "png"
+    : b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? "jpg"
+    : b.subarray(0, 4).toString() === "GIF8" ? "gif"
+    : b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP" ? "webp"
+    : null);
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -75,10 +118,7 @@ By @${l.author} · ${kindLabel(l.kind)} · ${l.webOnly ? "web UI only" : "web UI
 Built on: ${l.baseVersion}${l.testedOn ? ` · tested on ${l.testedOn}` : ""} · updated ${l.lastUpdated} · ${l.license}
 
 ${l.summary}
-
-## What changes
-${l.features.map((f) => `- ${f}`).join("\n")}
-
+${l.features.length ? `\n## What changes\n${l.features.map((f) => `- ${f}`).join("\n")}\n` : ""}
 ## Apply it (instructions for a coding agent)
 ${applySteps(l)}
 
@@ -278,8 +318,8 @@ function detail(l) {
       <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
       <p class="lead left">${esc(l.summary)}</p>
       <div class="pv-lg">${preview(l, true)}</div>
-      <h2 class="h3">What changes</h2>
-      <ul class="checks">${l.features.map((f) => `<li>${icons.check}<span>${esc(f)}</span></li>`).join("")}</ul>
+      ${l.features.length ? `<h2 class="h3">What changes</h2>
+      <ul class="checks">${l.features.map((f) => `<li>${icons.check}<span>${esc(f)}</span></li>`).join("")}</ul>` : ""}
       ${l.notes?.length ? `<h2 class="h3">Notes</h2><ul class="notes">${l.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
       ${l.service ? `<p class="note warn-note">This one also runs its own background service on your computer, outside T3 Code. Read its service code before you install it.</p>` : ""}
       ${l.needsServer ? `<p class="note warn-note">Part of this needs server changes, which a custom frontend cannot make. Only the web part will work when loaded as a custom frontend.</p>` : ""}
@@ -316,20 +356,24 @@ function submit() {
   const body = `
 <section class="band first"><div class="wrap narrow">
   <h1 class="h-detail">Share a frontend.</h1>
-  <p class="lead left">Fill this in and open it as a GitHub issue. Listings are checked by hand before they go up: the change must be web UI only, and it must apply on the T3 Code version it names.</p>
+  <p class="lead left">Fill this in and submit it as a GitHub issue. A checker reads your branch on GitHub, and if it passes, your frontend is live here in a few minutes.</p>
+  <ul class="checks rules">
+    <li>${icons.check}<span>Your branch is on your own fork of pingdotgg/t3code, and you submit it from that GitHub account.</span></li>
+    <li>${icons.check}<span>It changes only the web UI: nothing in apps/server or apps/desktop.</span></li>
+    <li>${icons.check}<span>It was last changed after T3 Code added Use Custom Frontend (8 December 2026).</span></li>
+    <li>${icons.check}<span>The title and summary are plain prose: no links, code or commands.</span></li>
+    <li>${icons.check}<span>For the main image, put a screenshot in your README (or add one under docs/). Otherwise the card shows the T3 dot loader.</span></li>
+  </ul>
   <form class="form" data-submit-form data-repo="${esc(SUBMIT_REPO)}">
-    <label>Title<input name="title" required maxlength="60" placeholder="One-click model and effort picker"></label>
-    <label>Your GitHub username<input name="author" required maxlength="39" pattern="[A-Za-z0-9-]+" placeholder="octocat"></label>
+    <label>Title<input name="title" required minlength="4" maxlength="70" placeholder="One-click model and effort picker"></label>
     <fieldset><legend>Kind</legend>
       <label class="radio"><input type="radio" name="kind" value="frontend" checked> Whole UI (a branch with many changes)</label>
       <label class="radio"><input type="radio" name="kind" value="component"> Component (one focused change)</label>
     </fieldset>
-    <label>What a user sees change<textarea name="summary" required maxlength="280" rows="3" placeholder="Hover a model and click an effort level to pick both at once."></textarea></label>
-    <label>Repository URL<input name="repo" type="url" required placeholder="https://github.com/you/t3code"></label>
+    <label>What a user sees change<textarea name="summary" required minlength="20" maxlength="280" rows="3" placeholder="Hover a model and click an effort level to pick both at once."></textarea></label>
+    <label>Your fork of T3 Code<input name="repo" type="url" required placeholder="https://github.com/you/t3code"></label>
     <label>Branch<input name="branch" required placeholder="feat/my-change"></label>
-    <label>T3 Code version it is built on<input name="base" required placeholder="0.1.16-nightly.20261210.6017"></label>
-    <label>Anything else (conflicts, caveats, a demo link)<textarea name="notes" maxlength="1000" rows="3"></textarea></label>
-    <div class="cta left"><button class="btn btn-p" type="submit">Open the GitHub issue</button>${copyBtn("btn-o", "data-copy-form", "Copy as JSON", false)}</div>
+    <div class="cta left"><button class="btn btn-p" type="submit">Submit on GitHub</button>${copyBtn("btn-o", "data-copy-form", "Copy as JSON", false)}</div>
     <p class="note" data-form-status role="status"></p>
   </form>
 </div></section>`;
@@ -358,53 +402,16 @@ const notFound = () =>
   });
 
 // --- Write everything.
-// Listing data is the trust boundary: its text ends up in HTML and in commands an agent runs.
-// Anything that reaches a shell line or a URL must match a strict shape, or the build fails.
-const SHA = /^[0-9a-f]{40}$/;
-const GITHUB_REPO = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
-const SHAPES = {
-  slug: /^[a-z0-9]+(-[a-z0-9]+)*$/,
-  author: /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/,
-  kind: /^(frontend|component)$/,
-  baseVersion: /^[\w.() -]+$/,
-};
-const INSTALL = {
-  patch: { patch: /^[a-z0-9-]+\.patch$/ },
-  branch: { repo: GITHUB_REPO, branch: /^[\w.\/-]+$/, commit: SHA, range: /^[0-9a-f]{40}\.\.[0-9a-f]{40}$/, commits: /^[1-9]\d{0,3}$/ },
-  repo: { repo: GITHUB_REPO, commit: SHA },
-};
-const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\u{E0000}-\u{E007F}]/u;
-const strings = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []);
 const slugs = new Set();
 for (const l of listings) {
-  const fail = (why) => { throw new Error(`listing ${JSON.stringify(l.slug)}: ${why}`); };
-  if (slugs.has(l.slug)) fail("duplicate slug");
+  if (slugs.has(l.slug)) throw new Error(`listing ${JSON.stringify(l.slug)}: duplicate slug`);
   slugs.add(l.slug);
-  for (const k of ["title", "author", "kind", "summary", "features", "install", "baseVersion", "lastUpdated"]) {
-    if (l[k] === undefined) fail(`missing ${k}`);
-  }
-  for (const [k, shape] of Object.entries(SHAPES)) if (!shape.test(l[k])) fail(`${k} has an unexpected shape`);
-  if (strings(l).some((v) => HIDDEN.test(v))) fail("a field contains a newline, control or invisible character");
-  // Brackets would let a title turn its llms.txt line into a link somewhere else.
-  if (/[[\]`]/.test(l.title)) fail("title must not contain square brackets or backticks");
-  for (const t of l.tests ?? []) if (!/^[\w.\/-]+$/.test(t)) fail("tests must be file paths");
-  if (l.files != null && !Number.isInteger(l.files)) fail("files must be an integer");
-  if (l.service !== undefined && typeof l.service !== "boolean") fail("service must be true or false");
-  const shapes = INSTALL[l.install.type] ?? fail("unknown install type");
-  for (const [k, shape] of Object.entries(shapes)) {
-    const v = l.install[k];
-    if (v === undefined || !shape.test(String(v))) fail(`install.${k} is missing or has an unexpected shape`);
-  }
-  if (l.install.type === "branch" && !l.install.range.endsWith(`..${l.install.commit}`)) fail("install.range must end at install.commit");
-  if (l.install.type === "patch" && !existsSync(join(root, "data/patches", l.install.patch))) fail("patch file not found");
-  // A repo listing's steps must name the reviewed commit, so they cannot follow a moving branch.
-  if (l.install.type === "repo" && !l.install.steps?.some((s) => s.includes(l.install.commit))) fail("steps do not pin the reviewed commit");
-  for (const x of l.links ?? []) if (!/^https:\/\/[^\s"<>]+$/.test(x.url)) fail(`link ${x.label} is not an https URL`);
-  if (l.shot && !/^\/shots\/[\w.-]+$/.test(l.shot.src)) fail("shot.src must be a file in /shots/");
+  checkListing(l, root);
 }
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "f"), { recursive: true });
 cpSync(join(root, "public"), out, { recursive: true });
+for (const { name, bytes } of submitted.images) writeFileSync(join(out, "shots", name), bytes);
 cpSync(join(root, "data/patches"), join(out, "patches"), { recursive: true });
 writeFileSync(join(out, "index.html"), home());
 writeFileSync(join(out, "404.html"), notFound());

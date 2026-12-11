@@ -288,91 +288,6 @@
     "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, pinned to commit bb62e5f9e3. Outside apps/web it also changes README.md, contrib/antigravity-quota/README.md, contrib/antigravity-quota/serve.py. No server or desktop changes. Not built or run by T3 Swap."
   },
   {
-    "slug": "research-workspace",
-    "title": "Visual research workspaces",
-    "author": "luisrodolfo10",
-    "kind": "component",
-    "summary": "Wraps the chat area in a research canvas: per project you create named workspaces where threads appear as graph nodes with live status, next to notes and findings pinned from assistant replies. You link nodes with labeled relationships and search the workspace.",
-    "features": [
-      "Graph canvas (React Flow) of a project's threads with status: Approval required, Input required, Unread response, Failed, Ready",
-      "Pin button on assistant messages turns a reply into a 'Pinned finding' node",
-      "Notes, labeled relationships between nodes, and a node/edge details panel",
-      "Several named workspaces per project, searchable, with a resizable conversation pane",
-      "Saved in browser localStorage; no server changes"
-    ],
-    "install": {
-      "type": "branch",
-      "repo": "https://github.com/luisrodolfo10/t3code",
-      "branch": "main",
-      "commits": 7,
-      "commit": "bab1f68e3d940ddfcaf0d9c916771c541facd140",
-      "range": "3c34fac937ce7b12caf9429a1d9db1740c8718a1..bab1f68e3d940ddfcaf0d9c916771c541facd140"
-    },
-    "baseVersion": "upstream main (2026-12-07)",
-    "lastUpdated": "2026-12-07",
-    "files": 35,
-    "webOnly": true,
-    "needsServer": false,
-    "license": "MIT",
-    "links": [
-      {
-        "label": "Branch on GitHub",
-        "url": "https://github.com/luisrodolfo10/t3code/tree/main"
-      },
-      {
-        "label": "PR #1 (feature branch merge)",
-        "url": "https://github.com/luisrodolfo10/t3code/pull/1"
-      }
-    ],
-    "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 7 commits on top of upstream, pinned to commit bab1f68e3d. Outside apps/web it also changes .github/workflows/research-workspace-installers.yml, AGENTS.md, pnpm-lock.yaml, scripts/build-desktop-artifact.ts. No server or desktop changes. Not built or run by T3 Swap."
-  },
-  {
-    "slug": "burn-rate-meter",
-    "title": "Usage burn-rate meter",
-    "author": "jurilw",
-    "kind": "component",
-    "summary": "Adds a button to the composer footer that shows how fast your subscription quota is burning, as a multiple of even pace (1x reaches 100% exactly when the window resets). Its popover lists each quota window with its average, recent rate and projected run-out time.",
-    "features": [
-      "Composer button shows the hottest quota window's pace as a multiple (1x = even pace)",
-      "Popover per window: average since it opened, last 30 minutes against what is left, projected run-out time",
-      "Hidden for accounts without quota windows (API keys, metered plans)",
-      "Pace math in a separate logic module with unit tests"
-    ],
-    "install": {
-      "type": "branch",
-      "repo": "https://github.com/jurilw/t3code",
-      "branch": "side-quests/burn-rate",
-      "commits": 1,
-      "commit": "9cb7badc26f11031b8ebe28c8b32f24080013a21",
-      "range": "81493efb71e8e8244f95d3e9f71d8369654ab151..9cb7badc26f11031b8ebe28c8b32f24080013a21"
-    },
-    "baseVersion": "upstream main (2026-10-15)",
-    "lastUpdated": "2026-10-20",
-    "files": 4,
-    "webOnly": true,
-    "needsServer": false,
-    "license": "MIT",
-    "links": [
-      {
-        "label": "Branch on GitHub",
-        "url": "https://github.com/jurilw/t3code/tree/side-quests/burn-rate"
-      },
-      {
-        "label": "Patch refreshed for v0.1.15 (not reviewed by T3 Swap; can change)",
-        "url": "https://github.com/jurilw/t3code/blob/patched-releases/patches/0001-burn-rate-meter.patch"
-      },
-      {
-        "label": "Patched-releases README (not reviewed by T3 Swap; can change)",
-        "url": "https://github.com/jurilw/t3code/tree/patched-releases"
-      }
-    ],
-    "notes": [
-      "Last updated in October, before custom frontends shipped; small, but expect minor conflicts on a current tag."
-    ],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 1 commit on top of upstream, pinned to commit 9cb7badc26. All changes are in apps/web. No server or desktop changes. Not built or run by T3 Swap."
-  },
-  {
     "slug": "dio-mode",
     "title": "Dio Mode + Persian typography",
     "author": "omid3098",
@@ -764,5 +679,107 @@
     ],
     "notes": [],
     "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit 0542f104f1: it adds a route and components under apps/web and copies TAKT's own Web UI from your local takt install. The bridge reads project files through T3 Code's existing file APIs and makes no network calls. No server or desktop changes. Not built or run by T3 Swap."
+  },
+  {
+    "slug": "thread-tags",
+    "title": "Thread tags in the sidebar",
+    "author": "Guria",
+    "kind": "component",
+    "summary": "Tags on sidebar thread rows. Add or remove them from the thread menu, and click a tag to filter every sidebar section by it. It uses the thread tags the T3 Code server already stores.",
+    "features": [
+      "Tags show on sidebar thread rows, as an item you can place in the row layout settings",
+      "The thread menu opens a Tags dialog to add a tag, and a submenu toggles tags you already use",
+      "Click a tag to filter the whole sidebar by it; Working, Snoozed and Settled keep their meaning",
+      "The row layout preview shows sample tags"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/Guria/t3code",
+      "branch": "t3/thread-tags-explainer-video",
+      "commits": 2,
+      "commit": "680864981226ceefe6a4e60ac171f8e6bc6ac616",
+      "range": "0a3a3976b889c1e5ee57d4e09e7aa7fae7dfde46..680864981226ceefe6a4e60ac171f8e6bc6ac616"
+    },
+    "baseVersion": "upstream main (2026-12-09)",
+    "lastUpdated": "2026-12-09",
+    "files": 37,
+    "webOnly": false,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/Guria/t3code/tree/t3/thread-tags-explainer-video"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/GuriaFS/status/2130682975838994535"
+      }
+    ],
+    "notes": [
+      "Skip the changes under apps/mobile and apps/mobile-nitro: they are for the phone app.",
+      "On 0.1.16-nightly.20261210.6017 it does not apply cleanly: Sidebar.tsx, SidebarThreadRow.tsx and the web translation files conflict. The translations only add keys, so keep both sides."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 2 commits by the author on top of upstream main (0a3a3976b8, 2026-12-09), pinned to commit 6808649812. It changes apps/web, packages/client-runtime (a thread.tag.set command, which the stock server on 0.1.16-nightly.20261210.6017 already handles) and 13 phone-app files. No server or desktop changes. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/thread-tags.jpg",
+      "alt": "Sidebar thread rows settings with tags shown on each sample thread row",
+      "credit": "Screenshot from Guria's post on X"
+    }
+  },
+  {
+    "slug": "t3plus",
+    "title": "t3+: pixel-art bots, dithered glow and usage widgets",
+    "author": "arjundgupta",
+    "kind": "frontend",
+    "summary": "Pixel-art bots and profiles in the sidebar, a dithered glow behind a glass composer, and usage widgets under it. On T3 Code 0.1.16-nightly.20261208.5927 and newer it loads as a custom frontend, fed by a small t3+ service on your Mac.",
+    "features": [
+      "A dithered glow behind a glass composer: Bayer, Grain, Spectrum or smooth, in your theme color or your own image",
+      "Bots in the sidebar with animated faces, latest messages and a subagent strip, plus profiles and a status view",
+      "Under the new thread composer: Codex and Claude pools, a tokens-per-day heatmap and this month's spend",
+      "Thread details show the provider pool and what the thread has cost",
+      "Settings → t3+ with previews, per profile and device"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/arjundgupta/t3plus",
+      "steps": [
+        "Check my T3 Code version (About T3 Code). It must be 0.1.16-nightly.20261208.5927 or newer; if not, stop and tell me.",
+        "Clone https://github.com/arjundgupta/t3plus to ~/.t3plus and check out commit f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read build.sh, t3plus.mjs, inject/frontend.mjs, inject/service.mjs and inject/feeds-worker.js. The service runs on this Mac, outside T3 Code.",
+        "With Node 22.2 or newer, run: sh ~/.t3plus/build.sh",
+        "Its README then installs two launchd agents (autostart and the service) in ~/Library/LaunchAgents. Show me what they run and ask me before installing them.",
+        "Run: node ~/.t3plus/t3plus.mjs setup. If T3 Code is open, it copies a folder path: tell me to open View → Use Custom Frontend…, paste it, then Trust and Use.",
+        "To undo: View → Restore Bundled Frontend, then follow the README's uninstall steps."
+      ],
+      "commit": "f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac"
+    },
+    "baseVersion": "0.1.16-nightly.20261208.5927 and newer",
+    "lastUpdated": "2026-12-10",
+    "files": null,
+    "webOnly": true,
+    "needsServer": false,
+    "service": true,
+    "license": "PolyForm Noncommercial 1.0.0",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/arjundgupta/t3plus"
+      },
+      {
+        "label": "README with install, update and uninstall (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/arjundgupta/t3plus#install"
+      }
+    ],
+    "notes": [
+      "Free for noncommercial use only (PolyForm Noncommercial).",
+      "On 0.1.16-nightly.20261208.5927 and newer it loads through Use Custom Frontend. Its older loader, which opens T3's debugger port, is for older builds."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit f4e9e73ecb: on newer builds it copies T3's own page out of the installed app (read only), adds a boot script, and the page loads t3+ from its background service. The service reads T3's local API and database and your Claude and Codex logs, runs the t3 CLI, reads ssh config for remote hosts, and checks GitHub once a day for a new t3+ release. setup writes only the custom frontend folder into T3's desktop settings, and only while T3 is closed. No change to T3's server or app. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/t3plus.jpg",
+      "alt": "T3 Code new thread page with t3+: a dithered blue glow behind the composer, Codex and Claude pool widgets, an activity heatmap and bots in the sidebar",
+      "credit": "Frame from the demo in the t3plus README"
+    }
   }
 ]

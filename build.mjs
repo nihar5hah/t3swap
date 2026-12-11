@@ -9,13 +9,13 @@ const root = import.meta.dirname;
 const out = join(root, "dist");
 // LISTINGS lets check.mjs feed the build a hostile file.
 const listings = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
-// Builds people showed off with no code to install yet. Not listings: no prompt, no agent page. SPOTTED is for check.mjs too.
-const spotted = JSON.parse(readFileSync(process.env.SPOTTED ?? join(root, "data/spotted.json"), "utf8"));
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const kindLabel = (k) => (k === "frontend" ? "Whole UI" : "Component");
-const scopeTag = (l) => (l.needsServer ? '<span class="warn">needs server</span>' : l.webOnly ? "<span>web only</span>" : "<span>web + client code</span>");
+const scopeTag = (l) =>
+  (l.needsServer ? '<span class="warn">needs server</span>' : l.webOnly ? "<span>web only</span>" : "<span>web + client code</span>") +
+  (l.service ? '<span class="warn">own background service</span>' : "");
 const versionTag = (l) => {
   const v = l.testedOn ?? l.baseVersion;
   const m = /^0\.1\.16-nightly\.\d{8}\.(\d+)$/.exec(v);
@@ -71,7 +71,7 @@ function markdown(l) {
   ];
   return `# ${l.title}
 
-By @${l.author} · ${kindLabel(l.kind)} · ${l.webOnly ? "web UI only" : "web UI and shared client code"}${l.needsServer ? " · needs server changes a custom frontend cannot make" : " · runs with the stock T3 Code server"}
+By @${l.author} · ${kindLabel(l.kind)} · ${l.webOnly ? "web UI only" : "web UI and shared client code"}${l.needsServer ? " · needs server changes a custom frontend cannot make" : " · runs with the stock T3 Code server"}${l.service ? " · also runs its own background service on this computer" : ""}
 Built on: ${l.baseVersion}${l.testedOn ? ` · tested on ${l.testedOn}` : ""} · updated ${l.lastUpdated} · ${l.license}
 
 ${l.summary}
@@ -151,7 +151,7 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap bar-in">
   <a class="brand" href="/">T3 Swap</a>
-  <nav class="island" aria-label="Main"><span class="island-pill" aria-hidden="true"></span><a href="/#shelf">Browse<span class="count">${listings.length}</span></a><a href="/#spotted">Spotted</a><a href="/#how">How it works</a><a href="/#agents">For agents</a></nav>
+  <nav class="island" aria-label="Main"><span class="island-pill" aria-hidden="true"></span><a href="/#shelf">Browse<span class="count">${listings.length}</span></a><a href="/#how">How it works</a><a href="/#agents">For agents</a></nav>
   <div class="bar-end"><a class="icon-btn" href="https://github.com/${SUBMIT_REPO}" aria-label="T3 Swap on GitHub">${icons.github}</a><a class="btn btn-w btn-sm" href="/submit/">Share a frontend${go}</a></div>
 </div></header>
 <main id="main">${body}</main>
@@ -178,23 +178,6 @@ const card = (l) => `<article class="card" style="view-transition-name: c-${l.sl
       ${copyBtn("btn-o btn-sm", `data-copy-text="${esc(agentLink(l))}"`, "Agent link", false)}
     </div>
     <template id="prompt-${l.slug}">${esc(agentPrompt(l))}</template>
-  </div>
-</article>`;
-
-// A spotted build: the author's screenshot, credited, and the whole card opens their post.
-const SPOT_SHOWN = 12;
-const spotCard = (s, i) => `<article class="card spot${i >= SPOT_SHOWN ? " spot-more" : ""}">
-  <a class="card-link" href="${esc(s.url)}" rel="noopener noreferrer" aria-label="${esc(`${s.title} by @${s.handle}, post on X`)}"></a>
-  <div class="pv pv-spot"><img src="${esc(s.image)}" alt="${esc(`Screenshot of ${s.title} by @${s.handle}`)}" loading="lazy" decoding="async"></div>
-  <div class="card-body">
-    <h3>${esc(s.title)}</h3>
-    <div class="by"><img class="avatar" src="${esc(s.avatar)}" width="20" height="20" alt="" loading="lazy" decoding="async"><span>@${esc(s.handle)}</span><span class="dot" aria-hidden="true">·</span><time datetime="${esc(s.date)}">${esc(new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }))}</time></div>
-    <p>${esc(s.caption)}</p>
-    <div class="row">
-      <a class="btn btn-o btn-sm" href="${esc(s.url)}" rel="noopener noreferrer">View post${icons.arrow}</a>${s.code ? `
-      <a class="btn btn-o btn-sm" href="${esc(s.code)}" rel="noopener noreferrer">Code${icons.arrow}</a>` : ""}${s.writeup ? `
-      <a class="btn btn-o btn-sm" href="${esc(s.writeup)}" rel="noopener noreferrer">Write-up${icons.arrow}</a>` : ""}
-    </div>
   </div>
 </article>`;
 
@@ -226,16 +209,6 @@ function home() {
   </div>
   <div class="grid" data-grid>${listings.toSorted((a, b) => Number(!!b.shot) - Number(!!a.shot)).map(card).join("")}</div>
   <div class="empty" data-empty hidden><b data-dm-lens aria-hidden="true"></b><p>Nothing matches that search. Try a shorter word, or <a href="/submit/">share a frontend</a>.</p></div>
-</div></section>
-
-<div class="wrap"><div class="rail" aria-hidden="true"><b></b></div></div>
-
-<section class="band" id="spotted"><div class="wrap">
-  <h2 class="rv">Spotted in the wild.</h2>
-  <p class="sub rv">${count(spotted.length, "build")} people showed off on X. There is no code to install for these yet, so they are not on the shelf. Each card links to the post. If one is yours, <a href="/submit/">share the code</a> and it can join the shelf.</p>
-  <div class="grid grid-spot" data-spot>${spotted.map(spotCard).join("")}</div>${spotted.length > SPOT_SHOWN ? `
-  <div class="spot-all"><button class="btn btn-o" type="button" data-spot-all hidden>Show all ${spotted.length}</button></div>` : ""}
-  <p class="note">Screenshots belong to their authors and are shown with credit and a link to the original post. Want yours taken down? <a href="https://github.com/${SUBMIT_REPO}/issues">Open an issue</a>.</p>
 </div></section>
 
 <div class="wrap"><div class="rail" aria-hidden="true"><b></b></div></div>
@@ -308,6 +281,7 @@ function detail(l) {
       <h2 class="h3">What changes</h2>
       <ul class="checks">${l.features.map((f) => `<li>${icons.check}<span>${esc(f)}</span></li>`).join("")}</ul>
       ${l.notes?.length ? `<h2 class="h3">Notes</h2><ul class="notes">${l.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      ${l.service ? `<p class="note warn-note">This one also runs its own background service on your computer, outside T3 Code. Read its service code before you install it.</p>` : ""}
       ${l.needsServer ? `<p class="note warn-note">Part of this needs server changes, which a custom frontend cannot make. Only the web part will work when loaded as a custom frontend.</p>` : ""}
     </div>
     <aside class="detail-side">
@@ -372,12 +346,6 @@ Safety: building a listing runs its author's code as the user, and loading it gi
 
 ## Listings
 ${listings.map((l) => `- [${l.title}](${agentLink(l)}): ${kindLabel(l.kind)} by @${l.author}. ${l.summary}`).join("\n")}
-
-## Spotted (nothing to install)
-
-Builds people showed off on X with no reviewed code. Do not try to apply these; tell the user to ask the author.
-
-${spotted.map((s) => `- ${s.title}, by @${s.handle} on X: ${s.caption} Post: ${s.url}${s.code ? ` Code (not reviewed): ${s.code}` : ""}`).join("\n")}
 `;
 }
 
@@ -421,6 +389,7 @@ for (const l of listings) {
   if (/[[\]`]/.test(l.title)) fail("title must not contain square brackets or backticks");
   for (const t of l.tests ?? []) if (!/^[\w.\/-]+$/.test(t)) fail("tests must be file paths");
   if (l.files != null && !Number.isInteger(l.files)) fail("files must be an integer");
+  if (l.service !== undefined && typeof l.service !== "boolean") fail("service must be true or false");
   const shapes = INSTALL[l.install.type] ?? fail("unknown install type");
   for (const [k, shape] of Object.entries(shapes)) {
     const v = l.install[k];
@@ -432,26 +401,6 @@ for (const l of listings) {
   if (l.install.type === "repo" && !l.install.steps?.some((s) => s.includes(l.install.commit))) fail("steps do not pin the reviewed commit");
   for (const x of l.links ?? []) if (!/^https:\/\/[^\s"<>]+$/.test(x.url)) fail(`link ${x.label} is not an https URL`);
   if (l.shot && !/^\/shots\/[\w.-]+$/.test(l.shot.src)) fail("shot.src must be a file in /shots/");
-}
-// Spotted cards: every URL and image path must match a strict shape, and the post must belong to the handle shown.
-const SPOT_KEYS = new Set(["handle", "title", "caption", "url", "date", "image", "avatar", "code", "writeup"]);
-const handles = new Set();
-for (const s of spotted) {
-  const fail = (why) => { throw new Error(`spotted ${JSON.stringify(s.handle)}: ${why}`); };
-  if (!/^[A-Za-z0-9_]{1,15}$/.test(s.handle)) fail("handle has an unexpected shape");
-  if (handles.has(s.handle)) fail("duplicate handle");
-  handles.add(s.handle);
-  for (const k of Object.keys(s)) if (!SPOT_KEYS.has(k)) fail(`unknown field ${k}`);
-  for (const k of ["title", "caption", "url", "date", "image", "avatar"]) if (typeof s[k] !== "string") fail(`missing ${k}`);
-  if (strings(s).some((v) => HIDDEN.test(v))) fail("a field contains a newline, control or invisible character");
-  if (/[[\]`]/.test(s.title + s.caption)) fail("title and caption must not contain square brackets or backticks");
-  if (s.title.length > 60 || s.caption.length > 200) fail("title or caption is too long");
-  if (!new RegExp(`^https://x\\.com/${s.handle}/status/\\d{1,20}$`).test(s.url)) fail("url must be this handle's post on x.com");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) fail("date must be YYYY-MM-DD");
-  if (!/^\/spotted\/[\w-]+\.jpg$/.test(s.image) || !existsSync(join(root, "public", s.image))) fail("image must be a file in /spotted/");
-  if (!/^\/spotted\/avatars\/[\w-]+\.jpg$/.test(s.avatar) || !existsSync(join(root, "public", s.avatar))) fail("avatar must be a file in /spotted/avatars/");
-  if (s.code !== undefined && !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/[\w.\/-]*)?$/.test(s.code)) fail("code must be a GitHub URL");
-  if (s.writeup !== undefined && !/^https:\/\/[\w.-]+\.[a-z]{2,}(\/[\w.\/-]*)?$/.test(s.writeup)) fail("writeup must be a plain https URL");
 }
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "f"), { recursive: true });
@@ -467,4 +416,4 @@ for (const l of listings) {
   writeFileSync(join(out, "f", l.slug, "index.html"), detail(l));
   writeFileSync(join(out, "f", `${l.slug}.md`), markdown(l));
 }
-console.log(`Built ${listings.length} listings and ${spotted.length} spotted builds → dist/ (${SITE})`);
+console.log(`Built ${listings.length} listings → dist/ (${SITE})`);

@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-17 listings from 16 authors, as of 2026-12-11.
+17 listings from 16 authors, as of 2026-12-11. Each one was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
 | Listing | Kind | By |
 | --- | --- | --- |
@@ -53,8 +53,6 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 | [Custom frontend starter (prod + frontend/* branches)](https://t3swap.vercel.app/f/custom-frontend-starter/) | Whole UI | [@Mariolegar](https://github.com/Mariolegar) |
 | [Right-hand sidebar with activity bar](https://t3swap.vercel.app/f/right-sidebar-activity-bar/) | Component | [@abdurahmon27](https://github.com/abdurahmon27) |
 | [Subscription quota cards in the sidebar](https://t3swap.vercel.app/f/quota-sidebar/) | Component | [@Nnnnobel](https://github.com/Nnnnobel) |
-| [Visual research workspaces](https://t3swap.vercel.app/f/research-workspace/) | Component | [@luisrodolfo10](https://github.com/luisrodolfo10) |
-| [Usage burn-rate meter](https://t3swap.vercel.app/f/burn-rate-meter/) | Component | [@jurilw](https://github.com/jurilw) |
 | [Dio Mode + Persian typography](https://t3swap.vercel.app/f/dio-mode/) | Whole UI | [@omid3098](https://github.com/omid3098) |
 | [Thread details starts closed](https://t3swap.vercel.app/f/quiet-thread-details/) | Component | [@mateusfbsoares](https://github.com/mateusfbsoares) |
 | [Usage rings in the sidebar](https://t3swap.vercel.app/f/usage-rings/) | Component | [@juliobsz](https://github.com/juliobsz) |
@@ -63,10 +61,8 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 | [Export chosen messages as one long screenshot](https://t3swap.vercel.app/f/bubble-screenshot/) | Component | [@tomatofqy](https://github.com/tomatofqy) |
 | [GraphView: a board of your sessions](https://t3swap.vercel.app/f/graphview/) | Component | [@HonorCodes](https://github.com/HonorCodes) |
 | [TAKT Web UI inside T3 Code](https://t3swap.vercel.app/f/takt-web-ui/) | Component | [@eiei114](https://github.com/eiei114) |
-
-## Spotted
-
-24 builds people showed off on X, with no code to install yet. They are on the home page with the author's screenshot, credit and a link to the post (`data/spotted.json`, images in `public/spotted/`). They are not listings: no prompt, no agent page. Want yours taken down or moved to the shelf? Open an issue.
+| [Thread tags in the sidebar](https://t3swap.vercel.app/f/thread-tags/) | Component | [@Guria](https://github.com/Guria) |
+| [t3+: pixel-art bots, dithered glow and usage widgets](https://t3swap.vercel.app/f/t3plus/) | Whole UI | [@arjundgupta](https://github.com/arjundgupta) |
 
 ## How listings are checked
 
@@ -108,7 +104,6 @@ python3 -m http.server -d dist 4319     # then open http://localhost:4319
 | Path | What it is |
 | --- | --- |
 | `data/listings.json` | Every listing: what it changes, where it lives, the reviewed commit |
-| `data/spotted.json` | Builds spotted on X: post link, screenshot, caption |
 | `data/patches/` | Patch files for listings hosted here |
 | `build.mjs` | Turns the listings into pages, agent Markdown and `llms.txt` |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |

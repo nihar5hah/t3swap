@@ -238,6 +238,19 @@ section[id] { scroll-margin-top: 64px; }
 .form input:focus, .form textarea:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 0 3px rgba(123, 108, 255, 0.25); }
 .form input::placeholder, .form textarea::placeholder { color: var(--ink-dim); }
 
+/* Spotted: builds people showed off, with no code to install. Smaller cards; the first 12 show until "Show all". */
+.grid-spot { margin-top: 36px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.spot .pv { height: 196px; padding: 0; }
+.spot .pv img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: 0; box-shadow: none; }
+.spot .by .dot, .spot .by time { color: var(--ink-dim); }
+.spot .row { flex-wrap: wrap; }
+.js .grid-spot.clamped .spot-more { display: none; }
+.spot-all { display: flex; justify-content: center; margin-top: 28px; }
+#spotted .note { margin-top: 28px; }
+/* Phones: four links in the docked island, so the links tighten; the narrowest screens drop "How it works". */
+@media (max-width: 760px) { .island a { padding: 0 9px; gap: 5px; font-size: 14px; } }
+@media (max-width: 374px) { .island a[href="/#how"] { display: none; } }
+
 /* Share form result */
 .result:empty { display: none; }
 .result { margin-top: 4px; padding: 16px 18px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); }

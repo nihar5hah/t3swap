@@ -197,9 +197,10 @@ if (bar) {
 
 // --- Reveal: cards and section blocks rise in once, the first time they enter the view.
 {
-  const grid = document.querySelector("[data-grid]");
-  const columns = grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 1;
-  grid?.querySelectorAll(".card").forEach((card, i) => card.style.setProperty("--k", i % columns));
+  for (const grid of document.querySelectorAll("[data-grid], [data-spot]")) {
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    grid.querySelectorAll(".card").forEach((card, i) => card.style.setProperty("--k", i % columns));
+  }
   const reveal = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -369,4 +370,19 @@ if (form) {
       button.disabled = false;
     }
   });
+}
+
+// --- Spotted: show the first rows of builds, and the rest on request (without JS, all of them show).
+{
+  const grid = document.querySelector("[data-spot]");
+  const all = document.querySelector("[data-spot-all]");
+  if (grid && all) {
+    grid.classList.add("clamped");
+    all.hidden = false;
+    all.addEventListener("click", () => {
+      grid.classList.remove("clamped");
+      all.parentElement.remove();
+      grid.querySelector(".spot-more .card-link")?.focus({ preventScroll: true });
+    });
+  }
 }

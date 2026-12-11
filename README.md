@@ -66,6 +66,14 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [Thread tags in the sidebar](https://t3swap.vercel.app/f/thread-tags/) | Component | [@Guria](https://github.com/Guria) |
 | [t3+: pixel-art bots, dithered glow and usage widgets](https://t3swap.vercel.app/f/t3plus/) | Whole UI | [@arjundgupta](https://github.com/arjundgupta) |
 
+## Spotted in the wild
+
+23 more builds people showed off on X, with no code to install. They are on the home page with the author's
+screenshot, credit and a link to the post. Each one has a prompt too: your agent downloads the screenshot and
+rebuilds something like it in T3 Code's web UI, crediting the author. The data is in `data/spotted.json`, the
+images in `public/spotted/`, and every card has an agent page at `/s/<handle>.md`. Want yours taken down, or
+moved to the shelf? [Open an issue](https://github.com/nihar5hah/t3swap/issues), or share the code through the form.
+
 ## How listings are checked
 
 There are two ways onto the shelf, and each listing page says which one it took:
@@ -133,6 +141,7 @@ python3 -m http.server -d dist 4319     # then open http://localhost:4319
 | `data/listings.json` | Every listing: what it changes, where it lives, the reviewed commit |
 | `data/patches/` | Patch files for listings hosted here |
 | `build.mjs` | Turns the listings into pages, agent Markdown and `llms.txt` |
+| `data/spotted.json` | Builds spotted on X: post link, screenshot, caption |
 | `listing-rules.mjs` | The rules every listing must pass, shared by the build and the checker |
 | `api/submit.mjs`, `scripts/submissions.mjs` | The form's endpoint and the automatic checker it runs |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |

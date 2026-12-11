@@ -1,7 +1,7 @@
 // Builds the static site into dist/ from data/listings.json. No dependencies.
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkListing } from "./listing-rules.mjs";
+import { checkListing, isPlainProse } from "./listing-rules.mjs";
 import { loadAccepted } from "./scripts/submissions.mjs";
 
 const SITE = (process.env.SITE_URL ?? "https://t3swap.vercel.app").replace(/\/$/, "");
@@ -15,6 +15,9 @@ const out = join(root, "dist");
 const own = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
 const submitted = process.env.LISTINGS || process.env.T3SWAP_OFFLINE ? { listings: [], images: [] } : await loadSubmissions(own);
 const listings = [...own, ...submitted.listings];
+// Builds people showed off on X with no code to install. Their screenshot is the reference: the prompt asks an agent
+// to rebuild something like it. SPOTTED lets check.mjs feed the build a hostile file.
+const spotted = JSON.parse(readFileSync(process.env.SPOTTED ?? join(root, "data/spotted.json"), "utf8"));
 
 // Downloads the listings that passed the submission checker (scripts/submissions.mjs). A listing that fails a rule
 // is left out with a warning; if GitHub can't be reached, the site builds without them.
@@ -55,6 +58,21 @@ const versionTag = (l) => {
 };
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const agentLink = (l) => `${SITE}/f/${l.slug}.md`;
+const spotLink = (s) => `${SITE}/s/${s.handle.toLowerCase()}.md`;
+
+// What an agent is told for a spotted build: there is no code, so it rebuilds what the screenshot shows.
+const spotPrompt = (s) => `Build something like "${s.title}" by @${s.handle} in my T3 Code custom frontend. There is no code to copy: work from their screenshot.
+What it shows: ${s.caption}
+Screenshot: ${SITE}${s.image}
+Their post on X: ${s.url}
+
+1. Work in my checkout of github.com/pingdotgg/t3code, on a new branch from the release tag that matches my installed T3 Code (About T3 Code shows the version; the tag is v<version>).
+2. Download the screenshot and study it closely: layout, spacing, colors, type and what each part does.
+   curl -fsSL ${SITE}${s.image} -o reference.jpg
+3. Rebuild what you see in apps/web only, reusing T3 Code's own components and styles where they fit. Do not change apps/server or apps/desktop. If part of it needs the server or another service, build only the web part and tell me what is missing.
+4. Show me a plan before you write a lot of code, and ask me about anything the screenshot does not make clear.
+5. Run vp i, then in apps/web run vp run typecheck. Build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist.
+6. The design is @${s.handle}'s. If I share what you build, it should credit them: ${s.url}`;
 
 // --- What an agent is told to do. The same text goes in the copy box and the .md page.
 function applySteps(l) {
@@ -180,7 +198,7 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap bar-in">
   <a class="brand" href="/">T3 Swap</a>
-  <nav class="island" aria-label="Main"><span class="island-pill" aria-hidden="true"></span><a href="/#shelf">Browse<span class="count">${listings.length}</span></a><a href="/#how">How it works</a><a href="/#agents">For agents</a></nav>
+  <nav class="island" aria-label="Main"><span class="island-pill" aria-hidden="true"></span><a href="/#shelf">Browse<span class="count">${listings.length}</span></a><a href="/#spotted">Spotted</a><a href="/#how">How it works</a><a href="/#agents">For agents</a></nav>
   <div class="bar-end"><a class="icon-btn" href="https://github.com/${SOURCE_REPO}" aria-label="T3 Swap on GitHub">${icons.github}</a><a class="btn btn-w btn-sm" href="/submit/">Share a frontend${go}</a></div>
 </div></header>
 <main id="main">${body}</main>
@@ -210,6 +228,37 @@ const card = (l) => `<article class="card" style="view-transition-name: c-${l.sl
   </div>
 </article>`;
 
+// A spotted build: the author's screenshot, credited; the card opens their post, and the prompt rebuilds it.
+const SPOT_SHOWN = 12;
+const spotCard = (s, i) => `<article class="card spot${i >= SPOT_SHOWN ? " spot-more" : ""}">
+  <a class="card-link" href="${esc(s.url)}" rel="noopener noreferrer" aria-label="${esc(`${s.title} by @${s.handle}, post on X`)}"></a>
+  <div class="pv pv-spot"><img src="${esc(s.image)}" alt="${esc(`Screenshot of ${s.title} by @${s.handle}`)}" loading="lazy" decoding="async"></div>
+  <div class="card-body">
+    <h3>${esc(s.title)}</h3>
+    <div class="by"><img class="avatar" src="${esc(s.avatar)}" width="20" height="20" alt="" loading="lazy" decoding="async"><span>@${esc(s.handle)}</span><span class="dot" aria-hidden="true">·</span><time datetime="${esc(s.date)}">${esc(new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }))}</time></div>
+    <p>${esc(s.caption)}</p>
+    <div class="row">
+      ${copyBtn("btn-p btn-sm", `data-copy="spot-${esc(s.handle)}"`, "Copy prompt")}
+      ${copyBtn("btn-o btn-sm", `data-copy-text="${esc(spotLink(s))}"`, "Agent link", false)}
+      <a class="btn btn-o btn-sm" href="${esc(s.url)}" rel="noopener noreferrer">Post${icons.arrow}</a>${s.writeup ? `
+      <a class="btn btn-o btn-sm" href="${esc(s.writeup)}" rel="noopener noreferrer">Write-up${icons.arrow}</a>` : ""}
+    </div>
+    <template id="spot-${esc(s.handle)}">${esc(spotPrompt(s))}</template>
+  </div>
+</article>`;
+
+const spotMarkdown = (s) => `# ${s.title} (spotted, no code)
+
+By @${s.handle} on X, ${s.date}. Post: ${s.url}
+There is no code to install. The screenshot is the reference: rebuild something like it.
+
+## Rebuild it (instructions for a coding agent)
+${spotPrompt(s)}
+
+---
+From T3 Swap (${SITE}). The design and screenshot belong to @${s.handle}. Not affiliated with T3 Tools. About custom frontends: ${DOCS}
+`;
+
 // --- Pages.
 function home() {
   const authors = new Set(listings.map((l) => l.author)).size;
@@ -238,6 +287,16 @@ function home() {
   </div>
   <div class="grid" data-grid>${listings.toSorted((a, b) => Number(!!b.shot) - Number(!!a.shot)).map(card).join("")}</div>
   <div class="empty" data-empty hidden><b data-dm-lens aria-hidden="true"></b><p>Nothing matches that search. Try a shorter word, or <a href="/submit/">share a frontend</a>.</p></div>
+</div></section>
+
+<div class="wrap"><div class="rail" aria-hidden="true"><b></b></div></div>
+
+<section class="band" id="spotted"><div class="wrap">
+  <h2 class="rv">Spotted in the wild.</h2>
+  <p class="sub rv">${count(spotted.length, "build")} people showed off on X, with no code to install. Copy the prompt and your agent rebuilds one from its screenshot. If one is yours, <a href="/submit/">share the code</a> and it joins the shelf.</p>
+  <div class="grid grid-spot" data-spot>${spotted.map(spotCard).join("")}</div>${spotted.length > SPOT_SHOWN ? `
+  <div class="spot-all"><button class="btn btn-o" type="button" data-spot-all hidden>Show all ${spotted.length}</button></div>` : ""}
+  <p class="note">Designs and screenshots belong to their authors and are shown with credit and a link to the original post. Want yours taken down? <a href="https://github.com/${SOURCE_REPO}/issues">Open an issue</a>.</p>
 </div></section>
 
 <div class="wrap"><div class="rail" aria-hidden="true"><b></b></div></div>
@@ -372,6 +431,10 @@ Safety: building a listing runs its author's code as the user, and loading it gi
 
 ## Listings
 ${listings.map((l) => `- [${l.title}](${agentLink(l)}): ${kindLabel(l.kind)} by @${l.author}. ${l.summary}`).join("\n")}
+
+## Spotted: no code, rebuild from a screenshot
+Builds people showed off on X. There is nothing to install; each link has the screenshot and steps to rebuild something like it.
+${spotted.map((s) => `- [${s.title}](${spotLink(s)}): by @${s.handle} on X. ${s.caption}`).join("\n")}
 `;
 }
 
@@ -384,6 +447,23 @@ const notFound = () =>
   });
 
 // --- Write everything.
+// Spotted cards: their text goes into prompts, so it must be plain prose, every link must have a strict shape,
+// the post must belong to the handle shown, and images must be local files.
+const SPOT_KEYS = new Set(["handle", "title", "caption", "url", "date", "image", "avatar", "writeup"]);
+const handles = new Set();
+for (const s of spotted) {
+  const fail = (why) => { throw new Error(`spotted ${JSON.stringify(s.handle)}: ${why}`); };
+  if (!/^[A-Za-z0-9_]{1,15}$/.test(s.handle)) fail("handle has an unexpected shape");
+  if (handles.has(s.handle.toLowerCase())) fail("duplicate handle");
+  handles.add(s.handle.toLowerCase());
+  for (const k of Object.keys(s)) if (!SPOT_KEYS.has(k)) fail(`unknown field ${k}`);
+  if (!isPlainProse(s.title, 3, 60) || !isPlainProse(s.caption, 20, 200)) fail("title and caption must be short plain prose");
+  if (!new RegExp(`^https://x\\.com/${s.handle}/status/\\d{1,20}$`).test(s.url)) fail("url must be this handle's post on x.com");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) fail("date must be YYYY-MM-DD");
+  if (!/^\/spotted\/[\w-]+\.jpg$/.test(s.image) || !existsSync(join(root, "public", s.image))) fail("image must be a file in /spotted/");
+  if (!/^\/spotted\/avatars\/[\w-]+\.jpg$/.test(s.avatar) || !existsSync(join(root, "public", s.avatar))) fail("avatar must be a file in /spotted/avatars/");
+  if (s.writeup !== undefined && !/^https:\/\/[\w.-]+\.[a-z]{2,}(\/[\w.\/-]*)?$/.test(s.writeup)) fail("writeup must be a plain https URL");
+}
 const slugs = new Set();
 for (const l of listings) {
   if (slugs.has(l.slug)) throw new Error(`listing ${JSON.stringify(l.slug)}: duplicate slug`);
@@ -405,4 +485,6 @@ for (const l of listings) {
   writeFileSync(join(out, "f", l.slug, "index.html"), detail(l));
   writeFileSync(join(out, "f", `${l.slug}.md`), markdown(l));
 }
-console.log(`Built ${listings.length} listings → dist/ (${SITE})`);
+mkdirSync(join(out, "s"), { recursive: true });
+for (const s of spotted) writeFileSync(join(out, "s", `${s.handle.toLowerCase()}.md`), spotMarkdown(s));
+console.log(`Built ${listings.length} listings and ${spotted.length} spotted builds → dist/ (${SITE})`);

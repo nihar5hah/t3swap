@@ -477,10 +477,6 @@
         "url": "https://github.com/AllenReder/t3code-custom-frontend"
       },
       {
-        "label": "Prebuilt releases, one per T3 Code version (not reviewed by T3 Swap; can change)",
-        "url": "https://github.com/AllenReder/t3code-custom-frontend/releases"
-      },
-      {
         "label": "Diff against upstream 6042",
         "url": "https://github.com/AllenReder/t3code-custom-frontend/compare/82d0ef70f0d573d09a022922cf5755ead0723acb...9806906ab4a7ab4b5b1c7077b626314ec983e350"
       }

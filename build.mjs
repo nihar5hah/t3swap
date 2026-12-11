@@ -103,11 +103,11 @@ const icon = (name, size = 16) =>
   readFileSync(join(root, "data/icons", `${name}.svg`), "utf8")
     .trim()
     .replace("<svg ", `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
-const icons = { copy: icon("copy", 15), check: icon("check", 16), arrow: icon("arrow-up-right", 13), brand: icon("arrows-left-right", 20) };
+const icons = { copy: icon("copy", 15), check: icon("check", 16), arrow: icon("arrow-up-right", 13), brand: icon("arrows-left-right", 16), github: icon("github-logo", 17) };
 // The agents T3 Code runs, with the logos T3 Code itself ships (copied into public/agents).
 const AGENTS = [
   ["claude.svg", "Claude"], ["codex.svg", "Codex"], ["opencode.svg", "OpenCode"],
-  ["antigravity.png", "Antigravity"], ["pi.svg", "Pi"], ["cursor.svg", "Cursor"], ["muse.svg", "Muse"],
+  ["antigravity.png", "Antigravity"], ["pi.svg", "Pi"], ["cursor.svg", "Cursor"],
 ];
 const avatar = (author, size) =>
   `<img class="avatar" src="https://github.com/${esc(author)}.png?size=${size * 2}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;
@@ -135,15 +135,15 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <meta name="theme-color" content="#0b0a17">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="T3 Swap for agents">
-<link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap nav-in">
-  <a class="brand" href="/">${icons.brand}<span><b>T3</b> Swap</span></a>
-  <nav aria-label="Main"><a href="/#shelf">Browse</a><a class="opt" href="/#how">How it works</a><a class="opt" href="/#agents">For agents</a><a href="/submit/">Share a frontend</a></nav>
+  <a class="brand" href="/"><span class="mark">${icons.brand}</span>T3 Swap</a>
+  <nav class="nav-links" aria-label="Main"><a href="/#shelf">Browse</a><a href="/#how">How it works</a><a href="/#agents">For agents</a></nav>
+  <div class="nav-end"><a class="icon-btn" href="https://github.com/${SUBMIT_REPO}" aria-label="T3 Swap on GitHub">${icons.github}</a><a class="btn btn-p btn-sm" href="/submit/">Share a frontend</a></div>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap foot-in">

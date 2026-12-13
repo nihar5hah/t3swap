@@ -1,14 +1,24 @@
-// The submission checker. Turns a GitHub link into a listing, or into the reasons it can't be one.
-// The site's /api/submit function (api/submit.mjs) runs it; nobody reviews accepted listings by hand.
+// The submission checker. The site's /api/submit function (api/submit.mjs) runs it on what someone pastes:
+//   - a GitHub link to T3 Code with their changes (a fork, or a copy that kept T3 Code's history), and/or
+//   - a demo post or video.
+// Each one gets one outcome:
+//   accepted / updated  web-only changes: published automatically, nobody reviews it by hand
+//   review              there is code, but a person must look (server or desktop changes, no shared history, too big)
+//   spotted             a demo with no code: a suggestion for the Spotted section
+//   rejected            nothing to do (broken link, too old, account too new, already listed): the reasons go back
 //
 // Accepted listings are saved to the "submissions" release of nihar5hah/t3swap-submissions: <slug>.json plus a
-// cover image. The site build downloads them. Nothing is committed to the site repo.
-// Take one down:  T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs remove <slug>   (then redeploy)
+// cover image. The site build downloads them. Every attempt, whatever its outcome, is also saved to the "inbox"
+// release there. Nothing is committed to the site repo.
+//   T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs inbox          (counts and the review queue)
+//   T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs done <entry>   (take one off the queue)
+//   T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs remove <slug>  (take a listing down)
 import { dirname, posix } from "node:path";
 import { checkListing, checkSubmittedText, FEATURE, isPlainProse, SUMMARY, TITLE } from "../listing-rules.mjs";
 
 export const DATA_REPO = "nihar5hah/t3swap-submissions";
 const TAG = "submissions";
+const INBOX = "inbox";
 const UPSTREAM = "pingdotgg/t3code";
 // Custom frontends shipped in 0.1.16-nightly.20261208.5927. Older work was made for patched builds, not this.
 const CUSTOM_FRONTEND_SHIPPED = "2026-12-08";
@@ -36,10 +46,14 @@ async function gh(path, { method = "GET", body, raw } = {}) {
 
 // --- Pure parts (check.mjs tests these).
 
-// A repo link (its default branch) or a branch link. Nothing else: the link builds API paths.
+// A repo link (its default branch) or a branch link, and/or a demo link. Nothing else: the link builds API paths.
+// With no GitHub link, owner is null and only the demo counts.
 export function parseLinks({ github, demo }) {
-  const m = /^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/([\w.-]{1,100})(?:\/tree\/([\w.\/-]{1,200}))?\/?$/.exec(String(github ?? "").trim().replace(/\.git$/, ""));
-  if (!m) throw new Error("Paste a GitHub link to your fork, like https://github.com/you/t3code or https://github.com/you/t3code/tree/your-branch.");
+  const gitText = String(github ?? "").trim();
+  const hasDemo = !!String(demo ?? "").trim();
+  if (!gitText && !hasDemo) throw new Error("Paste a GitHub link to your code, a link to your demo post, or both.");
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/([\w.-]{1,100})(?:\/tree\/([\w.\/-]{1,200}))?\/?$/.exec(gitText.replace(/\.git$/, ""));
+  if (gitText && !m) throw new Error("Paste a GitHub link to your repo, like https://github.com/you/t3code or https://github.com/you/t3code/tree/your-branch.");
   let demoUrl = null;
   if (demo && String(demo).trim()) {
     try { demoUrl = new URL(String(demo).trim()); } catch {}
@@ -47,7 +61,7 @@ export function parseLinks({ github, demo }) {
       throw new Error("The demo link must be an https link to X, YouTube, Loom, Reddit or GitHub.");
     }
   }
-  return { owner: m[1], name: m[2], branch: m[3]?.replace(/\/$/, "") ?? null, demo: demoUrl?.href ?? null };
+  return { owner: m?.[1] ?? null, name: m?.[2] ?? null, branch: m?.[3]?.replace(/\/$/, "") ?? null, demo: demoUrl?.href ?? null };
 }
 
 export const slugify = (title) => title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48).replace(/-$/, "") || "listing";
@@ -138,45 +152,88 @@ async function download(url) {
   return type ? { bytes, type } : null;
 }
 
-// --- Check a submission. Returns { listing, image, updated } or { reasons }.
+// Where a copied repo (not a GitHub fork) meets T3 Code: walk its commits from the newest, a page at a time, and
+// return the first one T3 Code also has. listPage(n) gives page n of commit SHAs; inUpstream(shas) gives the Set of
+// those T3 Code has.
+// ponytail: newest-first by date, up to 300 commits. Backdated commits or a branch more than 300 commits ahead of
+// T3 Code won't be placed right; those go to review. Upgrade: a real merge-base with a shallow clone.
+export async function sharedBase(listPage, inUpstream, maxPages = 3) {
+  for (let page = 1; page <= maxPages; page++) {
+    const shas = await listPage(page);
+    const known = await inUpstream(shas);
+    const hit = shas.find((sha) => known.has(sha));
+    if (hit) return hit;
+    if (shas.length < 100) return null;
+  }
+  return null;
+}
+
+// Which of these commits T3 Code has: one GraphQL call for up to 100 SHAs. Only asked about repos outside T3 Code's
+// fork network: inside it, GitHub shares commits between forks, so the answer would be wrong.
+async function inUpstream(shas) {
+  if (!shas.length) return new Set();
+  const [owner, name] = UPSTREAM.split("/");
+  const query = `{ repository(owner: "${owner}", name: "${name}") { ${shas.map((sha, i) => `c${i}: object(oid: "${sha}") { oid }`).join(" ")} } }`;
+  const r = await gh("graphql", { method: "POST", body: { query } });
+  return new Set(shas.filter((_, i) => r?.data?.repository?.[`c${i}`]));
+}
+
+// --- Check a submission. Returns one of:
+//   { listing, image, updated }   publish it
+//   { review, github, commit }    reasons a person must look
+//   { spotted }                   a demo link with no code
+//   { reasons }                   rejected
 
 // `own` is data/listings.json: the listings added by hand.
 export async function check(input, own = []) {
   let link;
   try { link = parseLinks(input); } catch (e) { return { reasons: [e.message] }; }
   const { owner, name, demo } = link;
+  if (!owner) return { spotted: demo };
   const repo = await gh(`repos/${owner}/${name}`);
   if (!repo) return { reasons: [`${owner}/${name} was not found on GitHub, or it is private.`] };
-  if ((repo.source ?? repo.parent)?.full_name !== UPSTREAM) {
-    return { reasons: [`${owner}/${name} is not a fork of ${UPSTREAM}. Only branches on a fork can be added automatically, because the install prompt is built from your commits.`] };
-  }
   const branchName = link.branch ?? repo.default_branch;
   const branch = await gh(`repos/${owner}/${name}/branches/${encodeURIComponent(branchName)}`);
   if (!branch) return { reasons: [`The branch ${branchName} was not found in ${owner}/${name}.`] };
   const sha = branch.commit.sha;
-  const cmp = await gh(`repos/${UPSTREAM}/compare/main...${owner}:${name}:${sha}`);
+  const github = `https://github.com/${owner}/${name}/tree/${branchName}`;
+  const isThis = (l) => l.install.repo?.toLowerCase() === `https://github.com/${owner}/${name}`.toLowerCase() && (l.install.type !== "branch" || l.install.branch === branchName);
+  const listedByHand = own.find(isThis);
+  if (listedByHand) return { reasons: [`This is already on the shelf: https://t3swap.vercel.app/f/${listedByHand.slug}/`] };
+  // Before anything else, so throwaway accounts can't fill the review queue either.
+  const user = await gh(`users/${owner}`);
+  if (!user || Date.now() - Date.parse(user.created_at) < 7 * 864e5) return { reasons: [`The GitHub account ${owner} must be at least 7 days old.`] };
+
+  // A fork is compared with T3 Code directly. A copy is compared from the commit where its history meets T3 Code's.
+  let cmp;
+  if ((repo.source ?? repo.parent)?.full_name === UPSTREAM) {
+    cmp = await gh(`repos/${UPSTREAM}/compare/main...${owner}:${name}:${sha}`);
+  } else {
+    const listPage = async (page) => ((await gh(`repos/${owner}/${name}/commits?sha=${sha}&per_page=100&page=${page}`)) ?? []).map((c) => c.sha);
+    const base = await sharedBase(listPage, inUpstream);
+    if (!base) return { review: [`${owner}/${name} doesn't share any history with T3 Code, so the checker can't tell what you changed.`], github, commit: sha };
+    cmp = await gh(`repos/${owner}/${name}/compare/${base}...${sha}`);
+  }
   if (!cmp || cmp.ahead_by < 1) return { reasons: [`The branch ${branchName} has no commits of its own on top of T3 Code.`] };
 
-  // Everything else is checked at once, so the submitter sees every reason together.
+  // Everything else is checked at once, so the submitter sees every reason together. `reasons` turn it down;
+  // `review` means there is real work here, but a person has to decide how to list it.
   const reasons = [];
-  const user = await gh(`users/${owner}`);
-  if (!user || Date.now() - Date.parse(user.created_at) < 7 * 864e5) reasons.push(`The GitHub account ${owner} must be at least 7 days old.`);
-  if (cmp.ahead_by > 250 || cmp.files.length >= 300) reasons.push("The branch changes too much to check automatically (over 250 commits or 300 files).");
+  const review = [];
+  if (cmp.ahead_by > 250 || cmp.files.length >= 300) review.push("It changes too much to check automatically (over 250 commits or 300 files).");
   const files = cmp.files.map((f) => f.filename);
   const server = files.filter((f) => /^apps\/(server|desktop)\//.test(f));
-  if (server.length) reasons.push(`A custom frontend cannot change T3 Code's server or desktop app, and this branch does: ${server.slice(0, 4).join(", ")}${server.length > 4 ? ` and ${server.length - 4} more` : ""}.`);
+  if (server.length) review.push(`It also changes T3 Code's server or desktop app (${server.slice(0, 4).join(", ")}${server.length > 4 ? ` and ${server.length - 4} more` : ""}), which a custom frontend can't. A person can list the web part.`);
   const headDate = branch.commit.commit.committer.date.slice(0, 10);
   if (headDate < CUSTOM_FRONTEND_SHIPPED) reasons.push(`The branch was last changed on ${headDate}, before T3 Code added Use Custom Frontend (${CUSTOM_FRONTEND_SHIPPED}).`);
 
   const accepted = await loadAccepted();
-  const isThis = (l) => l.install.repo?.toLowerCase() === `https://github.com/${owner}/${name}`.toLowerCase() && l.install.branch === branchName;
-  const listedByHand = own.find(isThis);
-  if (listedByHand) return { reasons: [`This branch is already on the shelf: https://t3swap.vercel.app/f/${listedByHand.slug}/`] };
   const same = accepted.find(isThis);
   if (!same && accepted.filter((l) => l.author.toLowerCase() === owner.toLowerCase()).length >= MAX_PER_OWNER) {
     reasons.push(`${owner} already has ${MAX_PER_OWNER} listings, the most one account can add automatically.`);
   }
   if (reasons.length) return { reasons };
+  if (review.length) return { review, github, commit: sha };
 
   // Title, summary and the list of changes come from the repo. A fork inherits T3 Code's own README and
   // description, so those only count when the author changed them.
@@ -201,6 +258,8 @@ export async function check(input, own = []) {
 
   const base = cmp.merge_base_commit;
   const outside = files.filter((f) => !f.startsWith("apps/web/"));
+  // The install prompt picks the commits without merges (merges only join branches), so count those.
+  const picked = cmp.commits.filter((c) => c.parents.length === 1).length || cmp.ahead_by;
   const listing = {
     slug,
     title,
@@ -209,7 +268,7 @@ export async function check(input, own = []) {
     kind: webFiles <= 25 ? "component" : "frontend",
     summary,
     features,
-    install: { type: "branch", repo: `https://github.com/${owner}/${name}`, branch: branchName, commits: cmp.ahead_by, commit: sha, range: `${base.sha}..${sha}` },
+    install: { type: "branch", repo: `https://github.com/${owner}/${name}`, branch: branchName, commits: picked, commit: sha, range: `${base.sha}..${sha}` },
     baseVersion: `upstream main (${base.commit.committer.date.slice(0, 10)})`,
     lastUpdated: headDate,
     license: repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION" ? repo.license.spdx_id : "Not stated",
@@ -217,13 +276,13 @@ export async function check(input, own = []) {
     webOnly,
     needsServer: false,
     links: [{ label: "Branch on GitHub", url: `https://github.com/${owner}/${name}/tree/${branchName}` }, ...(demo ? [{ label: "Demo", url: demo }] : [])],
-    verified: `Added automatically on ${new Date().toISOString().slice(0, 10)}, not reviewed by a person. Checked against GitHub: ${cmp.ahead_by} commit${cmp.ahead_by === 1 ? "" : "s"} on top of upstream, pinned to commit ${sha.slice(0, 10)}. ${outside.length ? `Outside apps/web it also changes ${outside.slice(0, 8).join(", ")}${outside.length > 8 ? ` and ${outside.length - 8} more` : ""}.` : "All changes are in apps/web."} No server or desktop changes.`,
+    verified: `Added automatically on ${new Date().toISOString().slice(0, 10)}, not reviewed by a person. Checked against GitHub: ${picked} commit${picked === 1 ? "" : "s"} on top of T3 Code (from ${base.sha.slice(0, 10)}), pinned to commit ${sha.slice(0, 10)}. ${outside.length ? `Outside apps/web it also changes ${outside.slice(0, 8).join(", ")}${outside.length > 8 ? ` and ${outside.length - 8} more` : ""}.` : "All changes are in apps/web."} No server or desktop changes.`,
   };
   try {
     checkSubmittedText(listing);
     checkListing(listing, process.cwd());
   } catch (e) {
-    return { reasons: [e.message] };
+    return { review: [`The checker couldn't write a safe title and summary from the repo (${e.message})`], github, commit: sha };
   }
 
   // The cover: the repo's own social preview if the author set one, then images the author added to the README,
@@ -293,6 +352,17 @@ export async function save(listing, image) {
   await upload(`${listing.slug}.json`, Buffer.from(JSON.stringify(listing, null, 2)), "application/json");
 }
 
+// Every attempt, as one small JSON file in the "inbox" release: what was pasted, the outcome and why.
+// ponytail: one asset per attempt, fine for hundreds. Upgrade: a database, if it ever gets busy.
+export async function record(entry) {
+  const rel = (await gh(`repos/${DATA_REPO}/releases/tags/${INBOX}`)) ?? (await gh(`repos/${DATA_REPO}/releases`, {
+    method: "POST",
+    body: { tag_name: INBOX, name: "Inbox", body: "One file per submission attempt: what was pasted, the outcome and the reasons. Not read by the site.", make_latest: "false" },
+  }));
+  const name = `${entry.at.replace(/[:.]/g, "-")}-${entry.outcome}-${Math.random().toString(36).slice(2, 8)}.json`;
+  await gh(`https://uploads.github.com/repos/${DATA_REPO}/releases/${rel.id}/assets?name=${encodeURIComponent(name)}`, { method: "POST", raw: "application/json", body: Buffer.from(JSON.stringify(entry, null, 2)) });
+}
+
 // Rebuild the site. The hook URL is a secret: never print it.
 export async function rebuild() {
   if (!process.env.VERCEL_DEPLOY_HOOK) return false;
@@ -307,8 +377,30 @@ async function remove(slug) {
   console.log(`Removed ${slug}. ${(await rebuild()) ? "The site is rebuilding." : "Redeploy the site to take it down."}`);
 }
 
+// Counts by outcome, then what still needs a person: review and spotted entries not marked done.
+async function inbox() {
+  const rel = await gh(`repos/${DATA_REPO}/releases/tags/${INBOX}`);
+  const entries = await Promise.all((rel?.assets ?? []).map(async (a) => ({ file: a.name, done: a.name.startsWith("done-"), ...(await (await fetch(a.browser_download_url)).json()) })));
+  const counts = Object.groupBy(entries, (e) => e.outcome);
+  console.log(Object.entries(counts).map(([k, v]) => `${k}: ${v.length}`).join("   ") || "No submissions yet.");
+  const open = entries.filter((e) => !e.done && (e.outcome === "review" || e.outcome === "spotted")).sort((a, b) => a.at.localeCompare(b.at));
+  for (const e of open) console.log(`\n${e.file}\n  ${e.outcome} · ${e.at}\n  ${[e.github, e.demo].filter(Boolean).join("  ")}\n  ${(e.reasons ?? []).join("\n  ")}`);
+  if (!open.length) console.log("Nothing waiting for review.");
+}
+
+// Mark an inbox entry handled: renamed "done-…", so it stays in the counts but leaves the queue.
+async function done(file) {
+  const rel = await gh(`repos/${DATA_REPO}/releases/tags/${INBOX}`);
+  const asset = rel?.assets.find((a) => a.name === file);
+  if (!asset) throw new Error(`No inbox entry called ${file}.`);
+  await gh(`repos/${DATA_REPO}/releases/assets/${asset.id}`, { method: "PATCH", body: { name: `done-${file}` } });
+  console.log(`Marked ${file} done.`);
+}
+
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [command, slug] = process.argv.slice(2);
-  if (command === "remove" && slug) await remove(slug);
-  else console.log("Usage: T3SWAP_GITHUB_TOKEN=… node scripts/submissions.mjs remove <slug>");
+  const [command, arg] = process.argv.slice(2);
+  if (command === "remove" && arg) await remove(arg);
+  else if (command === "inbox") await inbox();
+  else if (command === "done" && arg) await done(arg);
+  else console.log("Usage: T3SWAP_GITHUB_TOKEN=… node scripts/submissions.mjs inbox | done <entry> | remove <slug>");
 }

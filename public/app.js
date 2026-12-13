@@ -345,9 +345,14 @@ if (form) {
     event.preventDefault();
     if (!form.reportValidity()) return;
     const data = new FormData(form);
+    if (!String(data.get("github")).trim() && !String(data.get("demo")).trim()) {
+      status.dataset.state = "no";
+      say("Paste a GitHub link, a demo post, or both.");
+      return;
+    }
     button.disabled = true;
     status.dataset.state = "busy";
-    say("Checking your repo on GitHub…");
+    say(String(data.get("github")).trim() ? "Checking your repo on GitHub…" : "Sending your demo…");
     try {
       const res = await fetch("/api/submit", {
         method: "POST",
@@ -355,9 +360,17 @@ if (form) {
         body: JSON.stringify({ github: data.get("github"), demo: data.get("demo") }),
       });
       const r = await res.json();
-      if (r.ok) {
+      if (r.outcome === "accepted" || r.outcome === "updated") {
         status.dataset.state = "ok";
-        say(`${r.updated ? "Updated" : "Accepted"}: ${r.title}`, [r.rebuilding ? "It will be live in about a minute." : "It will be live on the next deploy."], { href: r.url, text: "Open its page" });
+        say(`${r.outcome === "updated" ? "Updated" : "Accepted"}: ${r.title}`, [r.rebuilding ? "It will be live in about a minute." : "It will be live on the next deploy."], { href: r.url, text: "Open its page" });
+        form.reset();
+      } else if (r.outcome === "review") {
+        status.dataset.state = "review";
+        say("Sent for a quick review.", [...r.reasons, "Nothing else to do: a person will check it on stock T3 Code and list the part that works."]);
+        form.reset();
+      } else if (r.outcome === "spotted") {
+        status.dataset.state = "review";
+        say("Thanks! Suggested for Spotted.", ["When the code is on GitHub, paste the link too and it can go on the shelf."]);
         form.reset();
       } else {
         status.dataset.state = "no";

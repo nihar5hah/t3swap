@@ -1,8 +1,9 @@
-// POST /api/submit  { github: "https://github.com/you/t3code[/tree/branch]", demo?: "https://x.com/…" }
-// Checks the link (scripts/submissions.mjs). If it passes, the listing is saved and the site rebuilds;
-// if not, the reasons come back for the form to show. Needs T3SWAP_GITHUB_TOKEN and VERCEL_DEPLOY_HOOK.
+// POST /api/submit  { github?: "https://github.com/you/t3code[/tree/branch]", demo?: "https://x.com/…" }
+// Runs the checker (scripts/submissions.mjs) and answers with one outcome: accepted, updated, review, spotted or
+// rejected. Accepted listings are saved and the site rebuilds. Every attempt is recorded in the inbox.
+// Needs T3SWAP_GITHUB_TOKEN and VERCEL_DEPLOY_HOOK. T3SWAP_DRY_RUN=1 checks for real but saves nothing (local preview).
 import { readFileSync } from "node:fs";
-import { check, rebuild, save } from "../scripts/submissions.mjs";
+import { check, rebuild, record, save } from "../scripts/submissions.mjs";
 
 export const config = { maxDuration: 60 };
 
@@ -19,17 +20,30 @@ export default {
       if (text.length > 2000) throw new Error();
       input = JSON.parse(text);
     } catch {
-      return Response.json({ error: "Send JSON with a github link." }, { status: 400 });
+      return Response.json({ error: "Send JSON with a github or demo link." }, { status: 400 });
     }
+    const dry = !!process.env.T3SWAP_DRY_RUN;
+    const github = typeof input?.github === "string" ? input.github.slice(0, 300) : "";
+    const demo = typeof input?.demo === "string" ? input.demo.slice(0, 300) : "";
+    let answer;
     try {
-      const result = await check({ github: input?.github, demo: input?.demo }, own);
-      if (result.reasons) return Response.json({ ok: false, reasons: result.reasons });
-      await save(result.listing, result.image);
-      const rebuilding = await rebuild();
-      return Response.json({ ok: true, updated: result.updated, rebuilding, title: result.listing.title, url: `/f/${result.listing.slug}/` });
+      const r = await check({ github, demo }, own);
+      if (r.listing) {
+        if (!dry) await save(r.listing, r.image);
+        const rebuilding = dry ? false : await rebuild();
+        answer = { ok: true, outcome: r.updated ? "updated" : "accepted", rebuilding, title: r.listing.title, url: `/f/${r.listing.slug}/`, slug: r.listing.slug };
+      } else if (r.review) answer = { ok: true, outcome: "review", reasons: r.review, commit: r.commit };
+      else if (r.spotted) answer = { ok: true, outcome: "spotted" };
+      else answer = { ok: false, outcome: "rejected", reasons: r.reasons };
     } catch (e) {
       console.error(e);
-      return Response.json({ ok: false, reasons: ["The checker could not reach GitHub just now. Please try again in a minute."] }, { status: 502 });
+      return Response.json({ ok: false, outcome: "error", reasons: ["The checker could not reach GitHub just now. Please try again in a minute."] }, { status: 502 });
     }
+    // The inbox keeps what was pasted and the outcome: no IP, no browser details. A failed write never fails the answer.
+    if (!dry) {
+      const { ok, rebuilding, url, ...kept } = answer;
+      await record({ at: new Date().toISOString(), github: github || null, demo: demo || null, ...kept }).catch((e) => console.error("inbox", e));
+    }
+    return Response.json({ ...answer, ...(dry ? { dryRun: true } : {}) });
   },
 };

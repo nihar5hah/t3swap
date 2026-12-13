@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkSubmittedText } from "./listing-rules.mjs";
-import { commitText, firstPlain, humanize, imageUrl, parseLinks, readmeImages, readmeText, slugify } from "./scripts/submissions.mjs";
+import { commitText, firstPlain, humanize, imageUrl, parseLinks, readmeImages, readmeText, sharedBase, slugify } from "./scripts/submissions.mjs";
 
 const good = readFileSync(join(import.meta.dirname, "data/listings.json"), "utf8");
 const file = join(mkdtempSync(join(tmpdir(), "t3swap-check-")), "listings.json");
@@ -65,6 +65,13 @@ expect("refuses a link outside GitHub", throws(() => parseLinks({ github: "https
 expect("refuses a branch with shell characters", throws(() => parseLinks({ github: "https://github.com/a/b/tree/x;rm -rf ~" })));
 expect("refuses a demo link on another site", throws(() => parseLinks({ github: "https://github.com/a/b", demo: "https://evil.example/login" })));
 expect("keeps a demo link on X", parseLinks({ github: "https://github.com/a/b", demo: "https://x.com/a/status/1" }).demo === "https://x.com/a/status/1");
+expect("takes a demo link alone", parseLinks({ github: "", demo: "https://x.com/a/status/1" }).owner === null);
+expect("refuses an empty form", throws(() => parseLinks({ github: " ", demo: "" })));
+// Where a copied repo meets T3 Code: the first commit, newest first, that T3 Code also has.
+const pages = { 1: Array.from({ length: 100 }, (_, i) => `own${i}`), 2: ["own100", "t3a", "t3b"] };
+const fakeBase = (upstream) => sharedBase(async (n) => pages[n] ?? [], async (shas) => new Set(shas.filter((x) => upstream.includes(x))));
+expect("finds where a copy meets T3 Code, across pages", (await fakeBase(["t3a", "t3b"])) === "t3a");
+expect("finds no shared history when there is none", (await fakeBase([])) === null);
 expect("names a branch", humanize("feat/model-picker-redesign") === "Model picker redesign" && humanize("custom-frontend") === null);
 expect("turns a commit into a sentence", commitText("feat(web): redesign the model picker\n\nlong body") === "Redesign the model picker." && commitText("fix(ci): pass --repo to gh") === null && commitText("chore: bump deps") === null);
 expect("takes plain text from a README", readmeText("# My picker\n\n![shot](a.png)\n\nPick a **model** and its [effort](x) in one click.").paragraph === "Pick a model and its effort in one click.");

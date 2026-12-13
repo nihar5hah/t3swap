@@ -100,32 +100,46 @@ What every listing gets, either way:
   unless its page says so.
 
 What the automatic checker does ([`scripts/submissions.mjs`](scripts/submissions.mjs), run by
-[`api/submit.mjs`](api/submit.mjs) when the form is sent):
+[`api/submit.mjs`](api/submit.mjs) when the form is sent). Each submission gets one outcome:
 
-- The link must be a branch on a fork of `pingdotgg/t3code`, owned by a GitHub account at least 7 days old.
-  Standalone repos (with their own installers) are added by hand.
-- The branch must change nothing in `apps/server` or `apps/desktop`, and must be newer than Use Custom Frontend.
-- It pins the exact commits, like every other listing. Resubmitting the same branch updates its listing.
+| Outcome | When | What happens |
+| --- | --- | --- |
+| **Accepted** | T3 Code with your changes on GitHub (a fork, or a copy that kept T3 Code's history), changing nothing in `apps/server` or `apps/desktop`, newer than Use Custom Frontend | Live in about a minute. Resubmitting the same branch updates it. |
+| **Review** | There is code, but it also changes the server or desktop app, doesn't share T3 Code's history, or is too big to check | Saved for a person, who can list the part that works. |
+| **Spotted** | Only a demo post or video, no code | Saved as a suggestion for Spotted. |
+| **Rejected** | Broken link, older than 8 December 2026, a GitHub account under 7 days old, more than 5 listings per account, or already listed | Nothing is saved; the form lists every reason. |
+
+- For a copy that isn't a GitHub fork, the checker walks its history (up to 300 commits) to find the commit it
+  shares with T3 Code, then reads the changes from there.
+- It pins the exact commits, like every other listing. The install prompt cherry-picks them and skips merge commits.
 - The title, summary and list of changes come from the repo: its README (only if the author changed it), its
   description, its branch name and its commit messages. They must be short plain prose: no links, code, commands
   or instructions to an agent. This is a word list, so it stops the obvious attempts, not every possible one.
 - The cover is the repo's own social preview image, an image the author added to the README, or an image file
   the author added, in that order. Badges, SVGs and images from other sites are skipped. With none, the card
   shows the T3 dot loader. The image is copied, so it can't be swapped later.
-- If it fails, the form says why, and nothing is saved. At most 5 listings per GitHub account.
-- Accepted listings are not committed to this repo. They live in the release of
+- Accepted listings are not committed to this repo. They live in the `submissions` release of
   [nihar5hah/t3swap-submissions](https://github.com/nihar5hah/t3swap-submissions), which the site build downloads.
-  The checker's token can write only there. To take one down:
-  `T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs remove <slug>`.
+  Every attempt is also saved, as one small file, in its `inbox` release: what was pasted, the outcome and the
+  reasons. No IP address or browser details. The checker's token can write only to that repo.
+
+Looking after it (with `T3SWAP_GITHUB_TOKEN=$(gh auth token)` in front of each):
+
+```bash
+node scripts/submissions.mjs inbox           # counts by outcome, and what is waiting for review
+node scripts/submissions.mjs done <entry>    # take an entry off the review queue
+node scripts/submissions.mjs remove <slug>   # take an accepted listing down
+```
 
 Please still read the diff before you build one: building a listing runs its author's code as you, and loading it
 gives it your T3 Code permissions. The prompt tells your agent to read it first, too.
 
 ## Share yours
 
-Built something for your T3 Code? Paste the link to your branch into [the form](https://t3swap.vercel.app/submit/),
-with an optional demo link. The checker answers in a few seconds: either your listing goes live about a minute
-later, or the form lists what to fix. For a good card, give your repo a description and a social preview image.
+Built something for your T3 Code? Paste your GitHub link, your demo post, or both into
+[the form](https://t3swap.vercel.app/submit/). The checker answers in a few seconds: your listing goes live about a
+minute later, or it goes to a quick review, or the form says what to fix. No fork needed if your repo kept T3
+Code's history. For a good card, give your repo a description and a social preview image.
 
 ## Run it locally
 
@@ -134,7 +148,7 @@ No dependencies. You need Node 22 or newer.
 ```bash
 node build.mjs                          # builds dist/ from data/listings.json and accepted submissions
 node check.mjs                          # the real listings build, hostile ones are refused, checker rules hold
-python3 -m http.server -d dist 4319     # then open http://localhost:4319
+T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/serve.mjs   # http://localhost:4319, the form checks for real but saves nothing
 ```
 
 | Path | What it is |

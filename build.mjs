@@ -95,10 +95,10 @@ function applySteps(l) {
           `   curl -fsSL ${SITE}/patches/${i.patch} | git apply --3way`,
         ]
       : [
-          `Fetch the commit T3 Swap reviewed (not the branch, which its author can still change) and cherry-pick its commits oldest first. If the fetch fails, stop and tell me:`,
+          `Fetch the commit T3 Swap reviewed (not the branch, which its author can still change) and cherry-pick its commits oldest first, skipping merge commits. If the fetch fails, stop and tell me:`,
           `   git fetch ${i.repo}.git ${i.commit}`,
-          `   git log --stat ${i.range}   (read these ${i.commits} commits first)`,
-          `   git cherry-pick ${i.range}`,
+          `   git log --stat --no-merges ${i.range}   (read these ${i.commits} commits first)`,
+          `   git cherry-pick $(git rev-list --reverse --no-merges ${i.range})`,
         ];
   const tests = l.tests?.length ? ` and its tests (${l.tests.join(", ")})` : "";
   return [
@@ -351,7 +351,7 @@ function detail(l) {
       ? `# Follow the steps in the agent prompt, starting from\n${esc(i.repo)}`
       : i.type === "patch"
       ? `git switch -c ${l.slug} v&lt;your version&gt;\ncurl -fsSL ${SITE}/patches/${i.patch} | git apply --3way\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`
-      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat ${i.range}\ngit cherry-pick ${i.range}\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`;
+      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat --no-merges ${i.range}\ngit cherry-pick $(git rev-list --reverse --no-merges ${i.range})\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`;
   const sources = [
     ...(i.type === "patch" ? [{ label: "Patch file", url: `/patches/${i.patch}` }] : []),
     ...(l.links ?? []),
@@ -405,16 +405,16 @@ function submit() {
   const body = `
 <section class="band first"><div class="wrap narrow">
   <h1 class="h-detail">Share a frontend.</h1>
-  <p class="lead left">Paste a link to your fork. A checker reads it on GitHub, and if it passes, your frontend is on the shelf in about a minute, with its title, summary and cover taken from the repo.</p>
+  <p class="lead left">Paste your GitHub link, your demo post, or both. A checker reads it in a few seconds and tells you what happens next.</p>
   <ul class="checks rules">
-    <li>${icons.check}<span>It is a branch on a fork of pingdotgg/t3code.</span></li>
-    <li>${icons.check}<span>It changes only the web UI: nothing in apps/server or apps/desktop.</span></li>
-    <li>${icons.check}<span>It was last changed after T3 Code added Use Custom Frontend (8 December 2026).</span></li>
-    <li>${icons.check}<span>For a good card, give the repo a description and a social preview image, or put a screenshot in your README. Otherwise the card shows the T3 dot loader.</span></li>
+    <li>${icons.check}<span><b>T3 Code with your changes on GitHub</b> (a fork, or a copy that kept T3 Code's history) goes on the shelf by itself in about a minute, if it changes only the web UI and is newer than 8 December 2026.</span></li>
+    <li>${icons.check}<span><b>Code that also changes the server or desktop app</b>, or doesn't share T3 Code's history, goes to a quick review instead. A person can list the part that works.</span></li>
+    <li>${icons.check}<span><b>No code yet?</b> Paste just your demo post. It's a suggestion for Spotted, where anyone's agent can rebuild it from the screenshot.</span></li>
+    <li>${icons.check}<span>For a good card, give the repo a description and a social preview image, or put a screenshot in your README.</span></li>
   </ul>
   <form class="form" data-submit-form>
-    <label>GitHub link<input name="github" type="url" required maxlength="300" placeholder="https://github.com/you/t3code/tree/your-branch"></label>
-    <label>Demo link (optional: a post or video on X, YouTube, Loom or Reddit)<input name="demo" type="url" maxlength="300" placeholder="https://x.com/you/status/…"></label>
+    <label>GitHub link<input name="github" type="url" maxlength="300" placeholder="https://github.com/you/t3code/tree/your-branch"></label>
+    <label>Demo post or video (X, YouTube, Loom or Reddit)<input name="demo" type="url" maxlength="300" placeholder="https://x.com/you/status/…"></label>
     <div class="cta left"><button class="btn btn-p" type="submit">Submit</button></div>
     <div class="result" data-form-status role="status" aria-live="polite"></div>
   </form>

@@ -777,5 +777,59 @@
       "alt": "T3 Code new thread page with t3+: a dithered blue glow behind the composer, Codex and Claude pool widgets, an activity heatmap and bots in the sidebar",
       "credit": "Frame from the demo in the t3plus README"
     }
+  },
+  {
+    "slug": "repo-pages",
+    "title": "Repo pages and Linear-style PRs",
+    "author": "reazndev",
+    "kind": "frontend",
+    "summary": "A repository page for each project with its threads, pull requests, issues and CI runs, plus Linear-style PR and issue pages in a split view. Also GitHub previews in the composer, a usage popover and optional Komodo deployments.",
+    "features": [
+      "Repository page per project: threads, pull requests, issues and CI runs as cards",
+      "Linear-style pull request and issue pages; a table until you open one, then a split view",
+      "Split view can follow the open thread, with a resizable list and colored label chips",
+      "GitHub issue and PR previews in the composer, and a usage limits popover on the sidebar",
+      "Optional Komodo stacks on the repo page; hidden until you add your Komodo address in Settings"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/reazndev/t3-custom-frontend",
+      "commit": "7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, fetch the commit T3 Swap reviewed and apply only the web and shared client parts. If the fetch fails, stop and tell me:",
+        "   git fetch https://github.com/reazndev/t3-custom-frontend.git 7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d",
+        "   git diff --binary a24bb3dee8a3b8af863e6ad610e0fb999738b82f 7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d -- apps/web packages/contracts packages/client-runtime packages/shared > repo-pages.diff",
+        "   git apply --3way repo-pages.diff",
+        "Leave out his apps/server, apps/desktop, apps/mobile and packages/source-control-* changes: a custom frontend cannot change the server.",
+        "Run vp i, then in apps/web run vp run typecheck, build with vp build, and tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ]
+    },
+    "baseVersion": "upstream main (2026-12-11)",
+    "lastUpdated": "2026-12-12",
+    "files": 116,
+    "webOnly": false,
+    "needsServer": true,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository (branch ruby)",
+        "url": "https://github.com/reazndev/t3-custom-frontend/tree/ruby"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/reazndev/status/2131728677536698430"
+      }
+    ],
+    "notes": [
+      "The CI/CD section on the repo page needs a pipeline-runs call he added to the server, so it will not fill in on the stock server. Everything else is web only.",
+      "The author calls it opinionated: it comes with his own theme and background art.",
+      "Built on upstream main from 2026-12-11. On 0.1.16-nightly.20261210.6017 about 25 web files conflict, so use a newer T3 Code or expect to merge by hand."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-13 against GitHub: 27 commits by the author on top of upstream main (a24bb3dee8, 2026-12-11), pinned to commit 7d61a290ae. 111 files in apps/web plus 5 in packages/contracts, client-runtime and shared. Outside the web UI it also changes apps/server and packages/source-control-github (CI pipeline runs), a Linux-only title bar tweak in apps/desktop and one phone-app file; the steps leave those out. Komodo calls go only to the address you enter. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/repo-pages.jpg",
+      "alt": "Repository page in T3 Code listing open threads, pull requests, deployments and issues for one project",
+      "credit": "Screenshot from reazndev's post on X"
+    }
   }
 ]

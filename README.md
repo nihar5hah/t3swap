@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-The 17 listings below were added by hand, from 16 authors, as of 2026-12-11. New ones arrive through
+The 18 listings below were added by hand, from 17 authors, as of 2026-12-13. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -65,6 +65,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [TAKT Web UI inside T3 Code](https://t3swap.vercel.app/f/takt-web-ui/) | Component | [@eiei114](https://github.com/eiei114) |
 | [Thread tags in the sidebar](https://t3swap.vercel.app/f/thread-tags/) | Component | [@Guria](https://github.com/Guria) |
 | [t3+: pixel-art bots, dithered glow and usage widgets](https://t3swap.vercel.app/f/t3plus/) | Whole UI | [@arjundgupta](https://github.com/arjundgupta) |
+| [Repo pages and Linear-style PRs](https://t3swap.vercel.app/f/repo-pages/) | Whole UI | [@reazndev](https://github.com/reazndev) |
 
 ## Spotted in the wild
 

@@ -29,7 +29,7 @@ const ACTIONS = join(process.env.RUNNER_TEMP ?? tmpdir(), "auto-update-actions.j
 // --- Pure parts (check.mjs tests these).
 
 // Files an agent reads as instructions. They look like docs, but they steer the agent that applies a listing.
-export const isAgentFile = (p) => /(^|\/)(agents|claude|gemini)\.md$|(^|\/)copilot-instructions\.md$|(^|\/)\.cursorrules$|(^|\/)\.(claude|cursor|codex)\//i.test(p);
+export const isAgentFile = (p) => /(^|\/)(agents|claude|gemini)\.md$|(^|\/)copilot-instructions\.md$|(^|\/)\.cursorrules$|(^|\/)\.(agents|claude|cursor|codex)\//i.test(p);
 // Docs, CI and media never run as part of the app, so they may change freely. Judged by name and type, not folder:
 // a .ts file under docs/ can still be imported. SVG and MDX can carry script: not here.
 export const isDocs = (p) =>
@@ -179,9 +179,25 @@ function judgePatch(f, say) {
   }
 }
 
-// The prompt cherry-picks a branch's commits and skips merges, but the check reads the final code. Any merge, even
-// of T3 Code, can drop a change from the final code that a cherry-picked commit still brings in.
-export const firstMerge = (commits) => commits.find((c) => c.parents.length > 1);
+// The prompt cherry-picks a branch's commits and skips merges, but the check reads the final code. A merge is safe
+// only when it adds nothing: its code equals the merged branch's, and that branch already holds the main line (a
+// pull request merged with a merge commit). Any other merge can drop a change a cherry-picked commit still brings in.
+export function unsafeMerge(commits) {
+  const by = new Map(commits.map((c) => [c.sha, c]));
+  const reaches = (from, target) => {
+    const seen = new Set();
+    for (const stack = [from]; stack.length; ) {
+      const sha = stack.pop();
+      if (sha === target) return true;
+      if (seen.has(sha)) continue;
+      seen.add(sha);
+      for (const p of by.get(sha)?.parents ?? []) stack.push(p.sha);
+    }
+    return false;
+  };
+  const empty = (c) => c.parents.length === 2 && by.get(c.parents[1].sha)?.commit.tree.sha === c.commit.tree.sha && reaches(c.parents[1].sha, c.parents[0].sha);
+  return commits.find((c) => c.parents.length > 1 && !empty(c));
+}
 
 // Hand-written steps and notes: swap the old SHAs for the new ones, and stop calling the pin reviewed.
 export const restate = (text, swaps) =>
@@ -266,8 +282,8 @@ async function inspect(l, { tags, today }) {
   const steps = (l.install.steps ?? []).join("\n");
   const reasons = judge(changed, { before: history ? then.files : [], history, steps });
   if ((history ? now : since).ahead_by > 250) reasons.unshift("It has more than 250 commits, too many to check automatically.");
-  const merge = l.install.type === "branch" && firstMerge(now.commits);
-  if (merge) reasons.push(`It has a merge commit (${merge.sha.slice(0, 10)}), so the commits the prompt picks may not match the code checked.`);
+  const merge = l.install.type === "branch" && unsafeMerge(now.commits);
+  if (merge) reasons.push(`It has a merge commit that changes code (${merge.sha.slice(0, 10)}), so the commits the prompt picks may not match the code checked.`);
   // A hash in the steps pins a file's exact bytes. It stays right only while nothing but docs changes.
   if (/\b[0-9a-f]{64}\b/.test(steps) && since.files.some((f) => !isDocs(f.filename))) reasons.push("Its steps check a file hash, which only a person can update.");
   if (reasons.length) return { hold: reasons, head };
@@ -342,7 +358,7 @@ export async function plan(listings, { today, issues = [] }) {
     } else if (r.same && (l.newer || issue)) {
       delete next[i].newer;
       log.push(`${l.slug}: back on the pinned commit`);
-      if (issue) actions.push({ close: issue.number, body: "The branch is back on the pinned commit." });
+      if (issue) actions.push({ close: issue.number, body: "The pin matches the branch again: repinned by hand, or the author went back to the pinned commit." });
     } else {
       log.push(`${l.slug}: ${r.skip ?? (r.waiting ? "still held for the same newer commit" : "up to date")}`);
     }

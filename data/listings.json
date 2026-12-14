@@ -415,17 +415,17 @@
       "repo": "https://github.com/juliobsz/minimal-usage-display",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap reviewed and check its hash before applying it. If the hash differs, stop and tell me:",
-        "   curl -fsSL https://raw.githubusercontent.com/juliobsz/minimal-usage-display/56055d8fd32b900d90fdb9969ac901632716f43c/patches/minimal-usage-display.patch -o usage-rings.patch",
-        "   shasum -a 256 usage-rings.patch   (expect 3c240b0ae0ba5b15b68b501aa4d0fc264c4e5a969fad80e682cd8af784dc5ca2)",
+        "   curl -fsSL https://raw.githubusercontent.com/juliobsz/minimal-usage-display/d548b95c0937be3e88c49cd1d1854049b705bbfc/patches/minimal-usage-display.patch -o usage-rings.patch",
+        "   shasum -a 256 usage-rings.patch   (expect c8f5d8253dfcd353083a06ec51281ba1d6d0adffc61731bb2295cba94a2f86ae)",
         "   git apply --3way usage-rings.patch",
         "Skip the repo's install.sh and install.ps1 unless I ask: they install Vite+ and build into a folder of their own.",
         "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
       ],
-      "commit": "56055d8fd32b900d90fdb9969ac901632716f43c"
+      "commit": "d548b95c0937be3e88c49cd1d1854049b705bbfc"
     },
     "baseVersion": "upstream nightly (2026-12-10)",
-    "lastUpdated": "2026-12-10",
-    "files": 3,
+    "lastUpdated": "2026-12-11",
+    "files": 2,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -448,15 +448,11 @@
       }
     ],
     "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit 56055d8fd3: one patch that changes 3 files in apps/web/src/components/sidebar, and it applies cleanly on 0.1.16-nightly.20261210.6017. No network calls. No server or desktop changes. Not built or run by T3 Swap.",
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub at commit d548b95c09: one patch that changes 2 files in apps/web/src/components/sidebar (it no longer touches the desktop update icon). No network calls. No server or desktop changes. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/usage-rings.png",
       "alt": "T3 Code sidebar footer with three usage rings and a hover card showing session and weekly limits",
       "credit": "Frame from the demo in the minimal-usage-display README"
-    },
-    "newer": {
-      "commit": "d548b95c0937be3e88c49cd1d1854049b705bbfc",
-      "on": "2026-12-14"
     }
   },
   {
@@ -464,25 +460,25 @@
     "title": "Gliding selection, reasoning slider and graphite glass",
     "author": "AllenReder",
     "kind": "frontend",
-    "summary": "A raised thumb glides to the active thread, provider and model. Reasoning effort becomes a segmented slider with colored signal bars, usage limits move into a hover card, and the dark palette turns to graphite glass.",
+    "summary": "A raised thumb glides to the active thread, provider and model. Reasoning effort becomes a segmented slider with colored signal bars, popups, menus and panels turn to liquid glass, usage limits move into a hover card, and the dark palette turns to graphite.",
     "features": [
       "A raised thumb glides to the active thread, provider and model",
-      "Reasoning effort is a segmented slider with colored signal bars; the model picker opens on it",
-      "The composer's effort mark takes the level's color",
+      "Reasoning effort is a segmented slider with colored signal bars; the model picker opens on it and the composer's effort mark takes the level's color",
+      "Popups, menus, tooltips, toasts and the composer are WebGL liquid glass that bends the page behind them",
       "The sidebar header drops the wordmark and shows usage limits in a hover card",
-      "The chat lane slides with the thread details card; graphite glass dark palette built in"
+      "The chat lane slides with the thread details card; graphite dark palette and an optional wallpaper from a local image"
     ],
     "install": {
       "type": "branch",
       "repo": "https://github.com/AllenReder/t3code-custom-frontend",
       "branch": "main",
-      "commits": 18,
-      "commit": "9806906ab4a7ab4b5b1c7077b626314ec983e350",
-      "range": "82d0ef70f0d573d09a022922cf5755ead0723acb..9806906ab4a7ab4b5b1c7077b626314ec983e350"
+      "commits": 154,
+      "commit": "cbd46c01541c9780a124dbe7151fe21d7873fb38",
+      "range": "64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff..cbd46c01541c9780a124dbe7151fe21d7873fb38"
     },
-    "baseVersion": "0.1.16-nightly.20261211.6042",
-    "lastUpdated": "2026-12-11",
-    "files": 41,
+    "baseVersion": "0.1.16-nightly.20261212.6106",
+    "lastUpdated": "2026-12-14",
+    "files": 167,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -492,18 +488,15 @@
         "url": "https://github.com/AllenReder/t3code-custom-frontend"
       },
       {
-        "label": "Diff against upstream 6042",
-        "url": "https://github.com/AllenReder/t3code-custom-frontend/compare/82d0ef70f0d573d09a022922cf5755ead0723acb...9806906ab4a7ab4b5b1c7077b626314ec983e350"
+        "label": "Diff against upstream 6106",
+        "url": "https://github.com/AllenReder/t3code-custom-frontend/compare/64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff...cbd46c01541c9780a124dbe7151fe21d7873fb38"
       }
     ],
     "notes": [
-      "Built on 0.1.16-nightly.20261211.6042. Use the stock T3 Code theme with it. On an older version, expect conflicts."
+      "Built on 0.1.16-nightly.20261212.6106. Use the stock T3 Code theme with it. On an older version, expect conflicts.",
+      "It also adds an agent skill in .agents/skills/liquid-glass and a GitHub Actions workflow that runs if you push this checkout to GitHub."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 18 commits by the author on top of the v0.1.16-nightly.20261211.6042 tag, pinned to commit 9806906ab4. 39 files in apps/web; outside it, README.md and scripts/custom-frontend.sh (a build and release helper). No server or desktop changes. Not built or run by T3 Swap.",
-    "newer": {
-      "commit": "420d4933248d8b3bb5a2febd1a11255224688271",
-      "on": "2026-12-14"
-    }
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap."
   },
   {
     "slug": "owo-ui",
@@ -566,13 +559,13 @@
       "type": "repo",
       "repo": "https://github.com/tomatofqy/t3code-bubble-screenshot",
       "steps": [
-        "Clone https://github.com/tomatofqy/t3code-bubble-screenshot and check out commit 62b3075fe4e14b6b67e42f1cfe5adb2c89f57b2e (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Clone https://github.com/tomatofqy/t3code-bubble-screenshot and check out commit 92787e14d160913717bf14e6af251fcdc14ce622 (the one T3 Swap reviewed; if it is missing, stop and tell me).",
         "Read scripts/apply.mjs, scripts/patchHooks.mjs and src/ first. The installer copies its files into apps/web and adds marked hooks to 4 files there.",
         "On a branch from the release tag that matches my installed T3 Code, run with Node 22 or newer:",
         "   node scripts/apply.mjs <path to my t3code checkout>",
         "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
       ],
-      "commit": "62b3075fe4e14b6b67e42f1cfe5adb2c89f57b2e"
+      "commit": "92787e14d160913717bf14e6af251fcdc14ce622"
     },
     "baseVersion": "0.1.16-nightly.20261209.5967",
     "lastUpdated": "2026-12-11",
@@ -591,15 +584,11 @@
       }
     ],
     "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit 62b3075fe4: the installer touches only apps/web (CommandPalette, ChatHeader, MessagesTimeline, timelineRowContext) and copies its own files there. Its only fetches read the page's own stylesheets and images to inline them in the export. No server or desktop changes. Not built or run by T3 Swap.",
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub at commit 92787e14d1: the installer touches only apps/web (CommandPalette, ChatHeader, MessagesTimeline, timelineRowContext) and copies its own files there, now including htmlRenderCapture.ts. Its fetches read the app's own stylesheets, fonts and images, and the stored HTML render page from T3 Code's own server, to inline them in the export. To capture an HTML render card it reruns that page once in a hidden sandboxed frame, so any fonts, stylesheets or images that page links to load again, as they do when the card shows. No server or desktop changes. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/bubble-screenshot.png",
       "alt": "Export preview of selected chat messages as a long screenshot, with width and theme options",
       "credit": "Screenshot from the t3code-bubble-screenshot README"
-    },
-    "newer": {
-      "commit": "92787e14d160913717bf14e6af251fcdc14ce622",
-      "on": "2026-12-14"
     }
   },
   {
@@ -867,23 +856,23 @@
       "Each machine as a card with CPU, RAM and GPU meters; its threads hang under it",
       "Click a thread card to read and reply in a quick view; drag cards to pin them",
       "Right-click to start a session or add a terminal, note or web preview",
-      "Live, 24h or 7d ranges, project frames, machine filter and search",
+      "Home, Live and 7d views, project frames and a machine filter",
       "Bells on finished threads you have not opened, and a Needs input view"
     ],
     "install": {
       "type": "repo",
       "repo": "https://github.com/Lxvi101/t3-grid",
-      "commit": "2468fae723e73ddaef5934a523a40218943cce47",
+      "commit": "60f2d653970a412ad6c144c67fe59bcb3d97f068",
       "steps": [
-        "Clone https://github.com/Lxvi101/t3-grid to ~/.t3/frontend-src/fleet and check out commit 2468fae723e73ddaef5934a523a40218943cce47 (release v1.1.0, the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Clone https://github.com/Lxvi101/t3-grid to ~/.t3/frontend-src/fleet and check out commit 60f2d653970a412ad6c144c67fe59bcb3d97f068 (release v1.3.1, the one T3 Swap reviewed; if it is missing, stop and tell me).",
         "Read build.sh, rebuild.sh and build.cjs. The build copies T3 Code's own page out of the installed app (read only), checks the app's signature, runs the tests and writes the frontend to ~/.t3/frontends/t3-fleet.",
         "It expects /Applications/T3 Code (Beta).app. If my T3 Code is somewhere else or is another channel, set T3_APP to its full path before building.",
         "Run ./build.sh. Skip install-updater.sh unless I ask: it adds a launchd agent that rebuilds after T3 Code updates.",
-        "Tell me to save my drafts, open View → Use Custom Frontend…, and pick ~/.t3/frontends/t3-fleet."
+        "Tell me to save my drafts, open View → Use Custom Frontend…, and pick ~/.t3/frontends/t3-fleet. Also tell me that Grid's Update to … button installs newer releases that T3 Swap has not reviewed."
       ]
     },
     "baseVersion": "0.1.16 (built from your installed app)",
-    "lastUpdated": "2026-12-13",
+    "lastUpdated": "2026-12-14",
     "files": null,
     "webOnly": true,
     "needsServer": false,
@@ -903,17 +892,15 @@
       }
     ],
     "notes": [
-      "macOS only. Canvas layout and notes are saved on this Mac."
+      "macOS only. Canvas layout and notes are saved on this Mac.",
+      "Grid shows an Update to … button when the author ships a newer release. It runs the author's latest install script from GitHub, which T3 Swap has not reviewed, and also installs the launchd updater. To stay on the reviewed release, don't use it.",
+      "Clean up starts an agent with full access that may stop processes and delete files. Turn on Ask before running commands in its settings first."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub at release v1.1.0 (commit 2468fae723): it reads the page bundled in your T3 Code app, adds its own scripts and builds a frontend folder. Machine stats come from T3 Code itself. It makes no network calls of its own; the optional updater only reruns the build. No change to T3's server or app. Not built or run by T3 Swap.",
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub at release v1.3.1 (commit 60f2d65397): it reads the page bundled in your T3 Code app, adds its own scripts, changes its copy of T3's chat files and builds a frontend folder in ~/.t3/frontends/t3-fleet. Process lists and GPU load come from fixed read-only commands in a private T3 terminal. Its only network call of its own checks GitHub's release list, at most every six hours when you open Grid. Its Update button runs the author's latest install script from GitHub, which T3 Swap has not reviewed. No change to T3's server or app. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/t3-grid.jpg",
       "alt": "Fleet canvas with two machine cards showing CPU and RAM meters and their running threads as cards below",
       "credit": "Screenshot from the t3-grid README (simulated data)"
-    },
-    "newer": {
-      "commit": "81cec8761a985c6b16a689665a1e729e0482a973",
-      "on": "2026-12-14"
     }
   },
   {

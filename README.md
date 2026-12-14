@@ -146,8 +146,8 @@ form update when their author submits the same link again.) A newer commit goes 
 
 - **Its changes stay in the web UI.** For T3 Code forks and copies, the author's whole change on top of T3 Code
   may touch `apps/web`, docs, CI and images, plus files the last hand check already covered. A branch rebased onto a
-  newer T3 Code is fine; a branch with a merge commit is not, because the prompt cherry-picks commits and skips
-  merges. For a repo that isn't T3 Code (an installer, a patch and a script), only docs or a patch file whose new
+  newer T3 Code is fine, and so is a pull request merged with a merge commit that adds nothing; any other merge
+  is not, because the prompt cherry-picks commits and skips merges. For a repo that isn't T3 Code (an installer, a patch and a script), only docs or a patch file whose new
   parts are `apps/web` changes may change: anything else is code the install runs. Agent instruction files
   (`AGENTS.md`, `CLAUDE.md`), a README the install steps follow and build code (`*.config.ts`, `apps/web/vite/`)
   count as code.

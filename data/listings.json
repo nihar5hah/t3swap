@@ -141,13 +141,13 @@
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 45,
-      "commit": "f49c4d5c936a52d9c3626cf72eb364f38d2d41d2",
-      "range": "150eccf13a17faac31faf156f15c602df930b0ee..f49c4d5c936a52d9c3626cf72eb364f38d2d41d2"
+      "commits": 47,
+      "commit": "1515b0e046a428eed0c3b73d08362f19657328d6",
+      "range": "150eccf13a17faac31faf156f15c602df930b0ee..1515b0e046a428eed0c3b73d08362f19657328d6"
     },
     "baseVersion": "0.1.17-nightly.20261214.6214",
     "lastUpdated": "2026-12-14",
-    "files": 32,
+    "files": 34,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -173,7 +173,7 @@
       "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the pinned commit.",
       "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and nothing leaves your machine."
     ],
-    "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit f49c4d5c93. 45 commits by thelaggingway on top of T3 Code (from 150eccf13a); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 1515b0e046. 47 commits by thelaggingway on top of T3 Code (from 150eccf13a); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
     "autoUpdated": "2026-12-14"
   },
@@ -918,9 +918,9 @@
     "install": {
       "type": "repo",
       "repo": "https://github.com/3ssiri/t3code",
-      "commit": "51bcfe2d480f97d8e1316b24a641e1ea6de9212e",
+      "commit": "0a3bc9bf7cf64f05855824eb8a6727fa5e29238b",
       "steps": [
-        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit 51bcfe2d480f97d8e1316b24a641e1ea6de9212e (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit 0a3bc9bf7cf64f05855824eb8a6727fa5e29238b (the one T3 Swap pinned; if it is missing, stop and tell me).",
         "It needs Vite+ (the vp command, https://vite.plus) and the node and pnpm versions in package.json. If vp is missing, tell me and ask before installing it.",
         "From the repo root run vp i, then cd apps/web and build it with T3CODE_WEB_SOURCEMAP=false vp build.",
         "Copy apps/web/dist to ~/.t3/frontends/arabic so later rebuilds don't touch the folder T3 Code is using.",
@@ -954,12 +954,14 @@
     "notes": [
       "The author's full build also translates the native Electron menus. This web-only install leaves those menus in English; everything inside the window is Arabic."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub: 71 commits on top of upstream main 9e6570e3cd, pinned to commit 51bcfe2d48. Outside apps/web it changes translation files in apps/desktop, a locale list in packages/client-runtime, docs/arabic and scripts/arabic. No server changes and no new network calls. The web build runs on the official desktop app (the author confirmed on X). Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 0a3bc9bf7c. 73 commits by 3ssiri on top of T3 Code (from 9e6570e3cd); outside apps/web it changes .github/README.md, .github/workflows/arabic-frontend.yml, apps/desktop/gt.config.json, apps/desktop/src/i18n/messages.ts, apps/desktop/src/i18n/translations/ar.json, docs/arabic/PROGRESS.md and 19 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 51bcfe2d48, an earlier version. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/arabic-rtl.jpg",
       "alt": "Settings → General in the Arabic interface, laid out right to left, with the sidebar on the right and the language picker set to Arabic",
       "credit": "Screenshot by @3li3 from his own build, posted on X on 10 Dec 2026 (app version 0.1.15, before the pinned commit)"
-    }
+    },
+    "reviewedCommit": "51bcfe2d480f97d8e1316b24a641e1ea6de9212e",
+    "autoUpdated": "2026-12-14"
   },
   {
     "slug": "luna",

@@ -1018,5 +1018,66 @@
       "alt": "Luna's Account settings page in dark mode with a profile card, grouped sidebar navigation and connection settings",
       "credit": "Screenshot from the luna-theme README (sample profile)"
     }
+  },
+  {
+    "slug": "redesign-shell",
+    "title": "Redesign, layer 1: shell, menus and dialogs",
+    "author": "maria-rcks",
+    "kind": "frontend",
+    "summary": "The first of six stacked layers in Maria's T3 Code redesign: no brand header, back and forward buttons and a thread tab in the titlebar, new thread rows, and menus, command palette and dialogs on one set of type and button primitives.",
+    "features": [
+      "Sidebar sits on the window chrome with no brand header; the titlebar gets back and forward buttons and shows the open thread as a tab",
+      "Thread rows, the thread details card, menus, the command palette and dialogs share one set of surfaces, inset fields and key caps",
+      "Settings → Appearance swaps the glass opacity slider for a surface style picker",
+      "Seven text roles and button variants in one design system, with a dev-only /design-system page that shows each one",
+      "Dialogs, popovers and tooltips honor reduced motion"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/pingdotgg/t3code",
+      "commit": "757a48166ec65846efebb694d6a47effd2677d2c",
+      "steps": [
+        "Clone https://github.com/pingdotgg/t3code with only the branch maria/redesign/1-primitives-shell (git clone --filter=blob:none --single-branch --branch maria/redesign/1-primitives-shell) to ~/.t3/frontend-src/redesign-shell and check out commit 757a48166ec65846efebb694d6a47effd2677d2c (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "It needs Vite+ (the vp command, https://vite.plus) and the node and pnpm versions in package.json. If vp is missing, tell me and ask before installing it.",
+        "From the repo root run vp i, then cd apps/web and build it with T3CODE_WEB_SOURCEMAP=false vp build. Build only apps/web: do not build the desktop, server or phone apps.",
+        "Copy apps/web/dist to ~/.t3/frontends/redesign-shell so later rebuilds don't touch the folder T3 Code is using.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, pick ~/.t3/frontends/redesign-shell and choose Trust and Use. To go back, use the same menu to switch to the built-in frontend."
+      ]
+    },
+    "baseVersion": "upstream main (2026-12-12)",
+    "lastUpdated": "2026-12-12",
+    "files": 719,
+    "webOnly": false,
+    "needsServer": false,
+    "license": "MIT (inherited from pingdotgg/t3code)",
+    "autoUpdate": false,
+    "links": [
+      {
+        "label": "Pull request #28839 on GitHub",
+        "url": "https://github.com/pingdotgg/t3code/pull/28839"
+      },
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/pingdotgg/t3code/tree/maria/redesign/1-primitives-shell"
+      },
+      {
+        "label": "Post: T3 Code Redesign is around the corner",
+        "url": "https://x.com/maria_rcks/status/2123498759023890515"
+      }
+    ],
+    "notes": [
+      "This is layer 1 of six stacked pull requests (#28839 to #28845), still open. The author's own description says: Do not merge: this stack still needs review. Layers 2 to 6 (composer and timeline, panels and pages, settings, voice, split panes) are not listed here, because each changes far more of the server.",
+      "It is a big change: 719 files and about 150,000 lines against its base (the pull request's own count). T3 Swap checked what it touches but did not read all of it.",
+      "The same branch also changes the server (2 files), the desktop app (22), the phone app (37), icons, docs and lint rules. The steps build apps/web only, so none of that is used. The author marks the new server and desktop pieces as optional for the web client.",
+      "It removes the glass opacity setting and adds a surface style setting. Whether an unchanged server stores the new setting was not tested.",
+      "Built on upstream main from 2026-12-12 (71469b0f91). Load it into a T3 Code from about that date; a much newer server may not match.",
+      "Auto-update is off for this listing: the branch keeps merging main, so a newer commit needs a hand check."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 215 commits (204 by maria-rcks) on top of upstream main (71469b0f91, 2026-12-12), pinned to commit 757a48166e, the head of pull request #28839. 621 files in apps/web, plus 11 in packages/contracts, shared, client-runtime and source-control-core. A pattern scan of the added web lines found no new network calls (fetch, WebSocket, EventSource, beacon) and no dependency changes; the only new URLs are a placeholder and one link to incubator.callstack.com that opens in your browser. Outside the web UI it also changes apps/server (2 files), apps/desktop (22), apps/mobile (37), icons, docs and lint config; the steps leave those out. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/maria-redesign.jpg",
+      "alt": "Layer 1 app shell in dark mode: the sidebar has no brand header, the titlebar has back and forward arrows and the open thread as a tab, and a chat with a results table is open",
+      "credit": "Screenshot from pull request #28839 by maria-rcks (layer 1, sample data)"
+    }
   }
 ]

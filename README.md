@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-The 19 listings below were added by hand, from 18 authors, as of 2026-12-14. New ones arrive through
+The 20 listings below were added by hand, from 19 authors, as of 2026-12-14. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -51,7 +51,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [One-click model and effort picker](https://t3swap.vercel.app/f/one-click-model-effort-picker/) | Whole UI | [@Deepusleepy](https://github.com/Deepusleepy) |
 | [Recent models in the picker](https://t3swap.vercel.app/f/recent-models/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
 | [Speed and cache rate per thread](https://t3swap.vercel.app/f/speed-and-cache/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
-| [Workspace shell with groups, tabs and Mission Control](https://t3swap.vercel.app/f/workspace-shell/) | Whole UI | [@thelaggingway](https://github.com/thelaggingway) |
+| [Workspace shell with groups, Fleet Canvas and Mission Control](https://t3swap.vercel.app/f/workspace-shell/) | Whole UI | [@thelaggingway](https://github.com/thelaggingway) |
 | [Custom frontend starter (prod + frontend/* branches)](https://t3swap.vercel.app/f/custom-frontend-starter/) | Whole UI | [@Mariolegar](https://github.com/Mariolegar) |
 | [Right-hand sidebar with activity bar](https://t3swap.vercel.app/f/right-sidebar-activity-bar/) | Component | [@abdurahmon27](https://github.com/abdurahmon27) |
 | [Subscription quota cards in the sidebar](https://t3swap.vercel.app/f/quota-sidebar/) | Component | [@Nnnnobel](https://github.com/Nnnnobel) |
@@ -67,6 +67,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [t3+: pixel-art bots, dithered glow and usage widgets](https://t3swap.vercel.app/f/t3plus/) | Whole UI | [@arjundgupta](https://github.com/arjundgupta) |
 | [Repo pages and Linear-style PRs](https://t3swap.vercel.app/f/repo-pages/) | Whole UI | [@reazndev](https://github.com/reazndev) |
 | [T3 Grid (Fleet): one canvas for every agent and machine](https://t3swap.vercel.app/f/t3-grid/) | Component | [@Lxvi101](https://github.com/Lxvi101) |
+| [Arabic, right to left](https://t3swap.vercel.app/f/arabic-rtl/) | Whole UI | [@3ssiri](https://github.com/3ssiri) |
 
 ## Spotted in the wild
 

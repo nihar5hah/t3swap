@@ -126,28 +126,28 @@
   },
   {
     "slug": "workspace-shell",
-    "title": "Workspace shell with groups, tabs and Mission Control",
+    "title": "Workspace shell with groups, Fleet Canvas and Mission Control",
     "author": "thelaggingway",
     "kind": "frontend",
-    "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, a pinned tab bar, a Kanban-style Mission Control board, Zen mode and a token popover. A Stock mode switch brings back the normal sidebar.",
+    "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, a pinned tab bar, a Home view, a swipeable agent feed, an infinite Fleet Canvas, a Kanban-style Mission Control board and Zen mode. A Stock mode switch brings back the normal sidebar.",
     "features": [
-      "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with 1-level subgroups, notes and title patterns that auto-route recurring threads",
-      "Multi-select filters (environment, project, group, label, status, Last/Older-than time) saved as one-click lens chips",
-      "Select mode and filter sweeps to bulk move, label, pin, settle or archive threads; pinned, working and needs-approval threads are protected",
-      "Deliberate tab bar, Mission Control board (Alt+B) with Needs Approval / Working / Idle / Settled columns, and Zen mode (Alt+Z)",
-      "Per-thread token telemetry popover in a bottom status bar"
+      "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with notes, and subagent threads nested under their parent",
+      "Fleet Canvas (Alt+C): an infinite pan and zoom canvas of threads across machines, projects and groups, based on Lxvi101's T3 Grid",
+      "Home (Alt+H) with inline Needs you cards to approve or answer, and a swipeable Agent Feed (Alt+F)",
+      "Multi-select filters saved as one-click lens chips, plus Select mode and sweeps to bulk move, label, pin, settle or archive",
+      "Pinned tab bar, Mission Control board (Alt+B), Zen mode (Alt+Z) and a per-thread token popover"
     ],
     "install": {
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 14,
-      "commit": "a4876fa067e92fef5f7089186feb0694359e00ca",
-      "range": "82d0ef70f0d573d09a022922cf5755ead0723acb..a4876fa067e92fef5f7089186feb0694359e00ca"
+      "commits": 43,
+      "commit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
+      "range": "9399eccfe4076de1f74151ce0f837a3a05ff8f28..167bd2b540dbf57747b4c86dbeac0f12357f13d6"
     },
-    "baseVersion": "upstream main (2026-12-10)",
-    "lastUpdated": "2026-12-11",
-    "files": 17,
+    "baseVersion": "0.1.17-nightly.20261214.6183",
+    "lastUpdated": "2026-12-14",
+    "files": 32,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -163,10 +163,17 @@
       {
         "label": "Changelog (not reviewed by T3 Swap; can change)",
         "url": "https://github.com/thelaggingway/t3code/blob/custom-frontend/CUSTOM_FRONTEND_CHANGELOG.md"
+      },
+      {
+        "label": "Post on X with walkthrough",
+        "url": "https://x.com/thelaggingway/status/2132206464165101916"
       }
     ],
-    "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 14 commits on top of upstream, pinned to commit a4876fa067. Outside apps/web it also changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md. No server or desktop changes. Not built or run by T3 Swap."
+    "notes": [
+      "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the reviewed commit.",
+      "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and nothing leaves your machine."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub: 43 commits on top of upstream nightly 0.1.17-nightly.20261214.6183, pinned to commit 167bd2b540. Outside apps/web it changes only .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md and README.md. No server or desktop changes. Its only network call is the optional local sync above. Not built or run by T3 Swap."
   },
   {
     "slug": "custom-frontend-starter",
@@ -886,5 +893,58 @@
       "alt": "Fleet canvas with two machine cards showing CPU and RAM meters and their running threads as cards below",
       "credit": "Screenshot from the t3-grid README (simulated data)"
     }
+  },
+  {
+    "slug": "arabic-rtl",
+    "title": "Arabic, right to left",
+    "author": "3ssiri",
+    "kind": "frontend",
+    "summary": "A full Arabic translation of the T3 Code interface with a right-to-left layout. Load it into the official desktop app and pick Arabic under Settings → General → Language.",
+    "features": [
+      "Every screen of the web app translated to Arabic, with a glossary and style guide in the repo",
+      "Right-to-left layout for the sidebar, chat, composer, diff and settings",
+      "Language switch in Settings → General, so English stays one click away",
+      "Kept in sync with upstream by a weekly merge script"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/3ssiri/t3code",
+      "commit": "51bcfe2d480f97d8e1316b24a641e1ea6de9212e",
+      "steps": [
+        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit 51bcfe2d480f97d8e1316b24a641e1ea6de9212e (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "It needs Vite+ (the vp command, https://vite.plus) and the node and pnpm versions in package.json. If vp is missing, tell me and ask before installing it.",
+        "From the repo root run vp i, then cd apps/web and build it with T3CODE_WEB_SOURCEMAP=false vp build.",
+        "Copy apps/web/dist to ~/.t3/frontends/arabic so later rebuilds don't touch the folder T3 Code is using.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, pick ~/.t3/frontends/arabic, choose Trust and Use, then set Settings → General → Language to Arabic."
+      ]
+    },
+    "baseVersion": "upstream main (2026-12-14)",
+    "lastUpdated": "2026-12-14",
+    "files": 281,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT (inherited from pingdotgg/t3code)",
+    "links": [
+      {
+        "label": "Branch on GitHub",
+        "url": "https://github.com/3ssiri/t3code/tree/arabic"
+      },
+      {
+        "label": "Arabic docs and glossary (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/3ssiri/t3code/tree/arabic/docs/arabic"
+      },
+      {
+        "label": "Prebuilt bundle from the author's CI (not reviewed by T3 Swap; needs a GitHub login)",
+        "url": "https://github.com/3ssiri/t3code/actions/workflows/arabic-frontend.yml"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/3li3/status/2132183851023659325"
+      }
+    ],
+    "notes": [
+      "The author's full build also translates the native Electron menus. This web-only install leaves those menus in English; everything inside the window is Arabic."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub: 71 commits on top of upstream main 9e6570e3cd, pinned to commit 51bcfe2d48. Outside apps/web it changes translation files in apps/desktop, a locale list in packages/client-runtime, docs/arabic and scripts/arabic. No server changes and no new network calls. The web build runs on the official desktop app (the author confirmed on X). Not built or run by T3 Swap."
   }
 ]

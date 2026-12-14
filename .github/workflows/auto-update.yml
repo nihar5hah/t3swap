@@ -1,0 +1,51 @@
+# Every 4 hours: move listings to their authors' newer commits when the automatic checks pass, or mark them
+# "newer version available, not reviewed" and open an issue when they don't (scripts/auto-update.mjs).
+# A push to main deploys the site on Vercel.
+name: Auto-update listings
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: Only print what would change
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check every listing (runs node check.mjs before keeping any change)
+        run: node scripts/auto-update.mjs ${{ inputs.dry && '--dry' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # No pull before the push: if main moved during the run, the push fails and the next run starts fresh, so
+      # nothing goes live that the check above didn't see.
+      - name: Commit the new pins
+        if: ${{ !inputs.dry }}
+        run: |
+          git diff --quiet data/listings.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -F "$RUNNER_TEMP/auto-update-message.txt" data/listings.json
+          git push
+      - name: Open, update or close issues
+        if: ${{ !inputs.dry }}
+        run: node scripts/auto-update.mjs --issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

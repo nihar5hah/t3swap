@@ -993,7 +993,7 @@
       }
     ],
     "notes": [
-      "The author calls it a work in progress; this listing stays on the reviewed commit until T3 Swap checks a newer one.",
+      "The author calls it a work in progress; newer commits go live here only after they pass T3 Swap's automatic checks.",
       "Built against nightly 6195. On an older T3 Code app, update first or expect rough edges."
     ],
     "verified": "Checked by T3 Swap on 2026-12-14 against GitHub at commit 58aecda836: luna.patch changes 56 files, all in apps/web, and adds no network calls. The installer only clones upstream T3 Code at a fixed tag, installs locked dependencies and builds locally. No server or desktop changes. Not built or run by T3 Swap.",

@@ -85,14 +85,17 @@ There are two ways onto the shelf, and each listing page says which one it took:
 - **Added by hand.** The listings in `data/listings.json` were reviewed on GitHub by a person.
 - **Added automatically.** Someone pastes a GitHub link into the form, a program checks it (below), and it goes
   live if it passes. **No person reads it first.** Its page says "Added automatically … not reviewed by a person".
+- **Auto-updated.** When the author of a listing pushes newer work, a scheduled check can move the listing to it
+  ([below](#auto-updates)). The page then says "Auto-updated on … not reviewed by a person".
 
 What every listing gets, either way:
 
 - **Web UI only.** A listing must run with the stock T3 Code server. For every branch listing, the changed files
   were compared against upstream on GitHub: none touches `apps/server` or `apps/desktop`.
-- **Pinned to the reviewed commits.** For a listing that lives in its author's repo, the prompt fetches the exact
-  commit that was reviewed and cherry-picks an exact range of commits, not the author's branch. If the author pushes
-  later, the listing does not change until it is reviewed again. The two patches hosted here change only through
+- **Pinned to exact commits.** For a listing that lives in its author's repo, the prompt fetches one exact commit
+  and cherry-picks an exact range of commits, not the author's branch. If the author pushes later, the pin moves
+  only when the new code passes the automatic checks ([auto-updates](#auto-updates)); otherwise the page says
+  "Newer version available, not reviewed" and keeps the old pin. The two patches hosted here change only through
   this repo's own commits.
 - **Strict listing data.** The build refuses a listing whose repo, branch, commit range or links do not match a
   strict shape, or whose text holds a line break or a hidden character, so a field cannot add its own step to a
@@ -134,6 +137,37 @@ node scripts/submissions.mjs done <entry>    # take an entry off the review queu
 node scripts/submissions.mjs remove <slug>   # take an accepted listing down
 ```
 
+### Auto-updates
+
+Every 4 hours a GitHub Action ([`.github/workflows/auto-update.yml`](.github/workflows/auto-update.yml)) runs
+[`scripts/auto-update.mjs`](scripts/auto-update.mjs) on each listing in `data/listings.json` that is pinned to a
+commit in its author's repo. It follows the listing's branch, or the repo's default branch. (Listings added with the
+form update when their author submits the same link again.) A newer commit goes live by itself only if:
+
+- **Its changes stay in the web UI.** For T3 Code forks and copies, the author's whole change on top of T3 Code
+  may touch `apps/web`, docs, CI and images, plus files the last hand check already covered. A branch rebased onto a
+  newer T3 Code is fine; a branch with a merge commit is not, because the prompt cherry-picks commits and skips
+  merges. For a repo that isn't T3 Code (an installer, a patch and a script), only docs or a patch file whose new
+  parts are `apps/web` changes may change: anything else is code the install runs. Agent instruction files
+  (`AGENTS.md`, `CLAUDE.md`), a README the install steps follow and build code (`*.config.ts`, `apps/web/vite/`)
+  count as code.
+- **It adds no network code.** No new `fetch`, socket, event stream, beacon, Node network, file or process API,
+  `curl` or `wget`, and no new URL outside this computer, compared with what was already there. A URL in a
+  comment is fine; a call never is. This is a pattern scan, so it catches plain network code, not code written to
+  hide.
+- **It changes no dependencies** (`package.json` or a lockfile), and stays under 250 commits and 300 files.
+- **The listing still passes the site's rules.** Title, summary and features don't change in an update.
+
+If it passes, the pin, commit count, size, base version, date and "Checked" text move to the new commit, and the
+page says "Auto-updated on … not reviewed by a person". If not, the old pin stays, the page says "Newer version
+available, not reviewed", and an issue titled "Auto-update held: <slug>" says why. Nothing it writes says reviewed
+or tested.
+
+- **Pause one:** set `"autoUpdate": false` on the listing in `data/listings.json`.
+- **Authors can opt out:** add the topic `t3swap-no-auto-update` to the repo on GitHub.
+- **After a hand check:** repin the listing and remove `autoUpdated`, `reviewedCommit` and `newer`.
+- **See what it would do:** `GITHUB_TOKEN=$(gh auth token) node scripts/auto-update.mjs --dry`.
+
 Please still read the diff before you build one: building a listing runs its author's code as you, and loading it
 gives it your T3 Code permissions. The prompt tells your agent to read it first, too.
 
@@ -142,7 +176,9 @@ gives it your T3 Code permissions. The prompt tells your agent to read it first,
 Built something for your T3 Code? Paste your GitHub link, your demo post, or both into
 [the form](https://t3swap.vercel.app/submit/). The checker answers in a few seconds: your listing goes live about a
 minute later, or it goes to a quick review, or the form says what to fix. No fork needed if your repo kept T3
-Code's history. For a good card, give your repo a description and a social preview image.
+Code's history. For a good card, give your repo a description and a social preview image. To update a listing
+you added with the form, submit the same link again. Listings added by hand follow your newer commits by themselves
+([auto-updates](#auto-updates)); add the topic `t3swap-no-auto-update` to your repo to keep yours on its pin.
 
 ## Run it locally
 
@@ -162,6 +198,7 @@ T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/serve.mjs   # http://localhost
 | `data/spotted.json` | Builds spotted on X: post link, screenshot, caption |
 | `listing-rules.mjs` | The rules every listing must pass, shared by the build and the checker |
 | `api/submit.mjs`, `scripts/submissions.mjs` | The form's endpoint and the automatic checker it runs |
+| `scripts/auto-update.mjs`, `.github/workflows/auto-update.yml` | Moves pins to newer commits that pass the checks, every 4 hours |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |
 | `og/og.html` | Source of the share image |
 | `vercel.json` | Build settings and security headers |

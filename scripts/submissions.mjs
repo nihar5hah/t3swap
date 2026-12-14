@@ -19,7 +19,7 @@ import { checkListing, checkSubmittedText, FEATURE, isPlainProse, SUMMARY, TITLE
 export const DATA_REPO = "nihar5hah/t3swap-submissions";
 const TAG = "submissions";
 const INBOX = "inbox";
-const UPSTREAM = "pingdotgg/t3code";
+export const UPSTREAM = "pingdotgg/t3code";
 // Custom frontends shipped in 0.1.16-nightly.20261208.5927. Older work was made for patched builds, not this.
 const CUSTOM_FRONTEND_SHIPPED = "2026-12-08";
 const MAX_PER_OWNER = 5;
@@ -28,7 +28,7 @@ const MAX_IMAGE = 8e6;
 const DEMO_HOSTS = ["x.com", "twitter.com", "youtube.com", "www.youtube.com", "youtu.be", "loom.com", "www.loom.com", "reddit.com", "www.reddit.com", "github.com"];
 
 const token = () => process.env.T3SWAP_GITHUB_TOKEN ?? process.env.GITHUB_TOKEN;
-async function gh(path, { method = "GET", body, raw } = {}) {
+export async function gh(path, { method = "GET", body, raw } = {}) {
   const res = await fetch(path.startsWith("https://") ? path : `https://api.github.com/${path}`, {
     method,
     headers: {
@@ -178,6 +178,17 @@ async function inUpstream(shas) {
   return new Set(shas.filter((_, i) => r?.data?.repository?.[`c${i}`]));
 }
 
+// The author's own changes on top of T3 Code at commit `sha`, as a GitHub compare. A fork is compared with T3 Code
+// directly; a copy from the commit where its history meets T3 Code's. False when a copy shares no history.
+export async function ownChanges(repo, owner, name, sha) {
+  if ((repo.source ?? repo.parent)?.full_name === UPSTREAM) return gh(`repos/${UPSTREAM}/compare/main...${owner}:${name}:${sha}`);
+  const listPage = async (page) => ((await gh(`repos/${owner}/${name}/commits?sha=${sha}&per_page=100&page=${page}`)) ?? []).map((c) => c.sha);
+  const base = await sharedBase(listPage, inUpstream);
+  // GitHub also finds commits that live only in other forks of T3 Code, so the base must be on T3 Code's main.
+  const onMain = base && ["behind", "identical"].includes((await gh(`repos/${UPSTREAM}/compare/main...${base}`))?.status);
+  return onMain ? gh(`repos/${owner}/${name}/compare/${base}...${sha}`) : false;
+}
+
 // --- Check a submission. Returns one of:
 //   { listing, image, updated }   publish it
 //   { review, github, commit }    reasons a person must look
@@ -204,16 +215,8 @@ export async function check(input, own = []) {
   const user = await gh(`users/${owner}`);
   if (!user || Date.now() - Date.parse(user.created_at) < 7 * 864e5) return { reasons: [`The GitHub account ${owner} must be at least 7 days old.`] };
 
-  // A fork is compared with T3 Code directly. A copy is compared from the commit where its history meets T3 Code's.
-  let cmp;
-  if ((repo.source ?? repo.parent)?.full_name === UPSTREAM) {
-    cmp = await gh(`repos/${UPSTREAM}/compare/main...${owner}:${name}:${sha}`);
-  } else {
-    const listPage = async (page) => ((await gh(`repos/${owner}/${name}/commits?sha=${sha}&per_page=100&page=${page}`)) ?? []).map((c) => c.sha);
-    const base = await sharedBase(listPage, inUpstream);
-    if (!base) return { review: [`${owner}/${name} doesn't share any history with T3 Code, so the checker can't tell what you changed.`], github, commit: sha };
-    cmp = await gh(`repos/${owner}/${name}/compare/${base}...${sha}`);
-  }
+  const cmp = await ownChanges(repo, owner, name, sha);
+  if (cmp === false) return { review: [`${owner}/${name} doesn't share any history with T3 Code, so the checker can't tell what you changed.`], github, commit: sha };
   if (!cmp || cmp.ahead_by < 1) return { reasons: [`The branch ${branchName} has no commits of its own on top of T3 Code.`] };
 
   // Everything else is checked at once, so the submitter sees every reason together. `reasons` turn it down;

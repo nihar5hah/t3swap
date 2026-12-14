@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 const SHA = /^[0-9a-f]{40}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const GITHUB_REPO = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
 const SHAPES = {
   slug: /^[a-z0-9]+(-[a-z0-9]+)*$/,
@@ -33,6 +34,12 @@ export function checkListing(l, root) {
   for (const t of l.tests ?? []) if (!/^[\w.\/-]+$/.test(t)) fail("tests must be file paths");
   if (l.files != null && !Number.isInteger(l.files)) fail("files must be an integer");
   if (l.service !== undefined && typeof l.service !== "boolean") fail("service must be true or false");
+  // Auto-update (scripts/auto-update.mjs): Nihar's pause switch, and the marks the scheduled check leaves.
+  if (l.autoUpdate !== undefined && typeof l.autoUpdate !== "boolean") fail("autoUpdate must be true or false");
+  if (!DATE.test(l.lastUpdated)) fail("lastUpdated must be a date");
+  if (l.autoUpdated !== undefined && !DATE.test(l.autoUpdated)) fail("autoUpdated must be a date");
+  if (l.reviewedCommit !== undefined && !SHA.test(l.reviewedCommit)) fail("reviewedCommit must be a commit SHA");
+  if (l.newer !== undefined && !(SHA.test(l.newer?.commit) && DATE.test(l.newer?.on))) fail("newer must have a commit SHA and a date");
   const shapes = INSTALL[l.install.type] ?? fail("unknown install type");
   for (const [k, shape] of Object.entries(shapes)) {
     const v = l.install[k];

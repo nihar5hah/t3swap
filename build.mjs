@@ -95,7 +95,7 @@ function applySteps(l) {
           `   curl -fsSL ${SITE}/patches/${i.patch} | git apply --3way`,
         ]
       : [
-          `Fetch the commit T3 Swap reviewed (not the branch, which its author can still change) and cherry-pick its commits oldest first, skipping merge commits. If the fetch fails, stop and tell me:`,
+          `Fetch the commit T3 Swap ${l.autoUpdated ? "pinned (auto-updated by a script, not reviewed by a person; not the branch, which its author can still change)" : "reviewed (not the branch, which its author can still change)"} and cherry-pick its commits oldest first, skipping merge commits. If the fetch fails, stop and tell me:`,
           `   git fetch ${i.repo}.git ${i.commit}`,
           `   git log --stat --no-merges ${i.range}   (read these ${i.commits} commits first)`,
           `   git cherry-pick $(git rev-list --reverse --no-merges ${i.range})`,
@@ -112,17 +112,20 @@ function applySteps(l) {
   ].join("\n");
 }
 const agentPrompt = (l) =>
-  `Add the T3 Swap listing "${l.title}" by @${l.author} to my T3 Code custom frontend.\nFull details: ${agentLink(l)}\nBuilt on: ${l.baseVersion}\n\n${applySteps(l)}`;
+  `Add the T3 Swap listing "${l.title}" by @${l.author} to my T3 Code custom frontend.\nFull details: ${agentLink(l)}\nBuilt on: ${l.baseVersion}${autoLine(l)}\n\n${applySteps(l)}`;
+// Auto-update marks (scripts/auto-update.mjs). The script moves pins; it never reviews them.
+const autoLine = (l) => (l.autoUpdated ? `\nAuto-updated on ${l.autoUpdated} by T3 Swap's scheduled check, not reviewed by a person.` : "");
+const newerLine = (l) => (l.newer ? `\nNewer version available, not reviewed: ${l.install.repo}/commit/${l.newer.commit}. These steps install the pinned commit.` : "");
 
 function markdown(l) {
   const links = [
-    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : l.install.type === "branch" ? [`- Branch: ${l.install.repo}/tree/${l.install.branch}`, `- Reviewed at commit: ${l.install.commit}`] : []),
+    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : l.install.type === "branch" ? [`- Branch: ${l.install.repo}/tree/${l.install.branch}`, `- ${l.autoUpdated ? "Pinned at commit (auto-updated, not reviewed by a person)" : "Reviewed at commit"}: ${l.install.commit}`] : []),
     ...(l.links ?? []).map((x) => `- ${x.label}: ${x.url}`),
   ];
   return `# ${l.title}
 
 By @${l.author} · ${kindLabel(l.kind)} · ${l.webOnly ? "web UI only" : "web UI and shared client code"}${l.needsServer ? " · needs server changes a custom frontend cannot make" : " · runs with the stock T3 Code server"}${l.service ? " · also runs its own background service on this computer" : ""}
-Built on: ${l.baseVersion}${l.testedOn ? ` · tested on ${l.testedOn}` : ""} · updated ${l.lastUpdated} · ${l.license}
+Built on: ${l.baseVersion}${l.testedOn ? ` · tested on ${l.testedOn}` : ""} · updated ${l.lastUpdated} · ${l.license}${autoLine(l)}${newerLine(l)}
 
 ${l.summary}
 ${l.features.length ? `\n## What changes\n${l.features.map((f) => `- ${f}`).join("\n")}\n` : ""}
@@ -365,7 +368,9 @@ function detail(l) {
       <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(l.license)}</span></div>
       <h1 class="h-detail">${esc(l.title)}</h1>
       <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
-      <p class="lead left">${esc(l.summary)}</p>
+      <p class="lead left">${esc(l.summary)}</p>${l.autoUpdated ? `
+      <p class="note">Auto-updated on ${esc(l.autoUpdated)} to the author's newer commit by an automatic check. Not reviewed by a person.</p>` : ""}${l.newer ? `
+      <p class="note warn-note">Newer version available, not reviewed: <a href="${esc(i.repo)}/commit/${l.newer.commit}">${l.newer.commit.slice(0, 10)}</a>. It didn't pass the automatic check, so the prompt still installs the pinned commit.</p>` : ""}
       <div class="pv-lg">${preview(l, true)}</div>
       ${l.features.length ? `<h2 class="h3">What changes</h2>
       <ul class="checks">${l.features.map((f) => `<li>${icons.check}<span>${esc(f)}</span></li>`).join("")}</ul>` : ""}
@@ -388,7 +393,7 @@ function detail(l) {
       </div>
       <dl class="facts">
         <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>
-        ${i.commit ? `<div><dt>Reviewed at</dt><dd><a href="${esc(i.repo)}/commit/${i.commit}">${i.commit.slice(0, 10)}</a>. The prompt fetches this exact commit.</dd></div>` : ""}
+        ${i.commit ? `<div><dt>${l.autoUpdated ? "Pinned at" : "Reviewed at"}</dt><dd><a href="${esc(i.repo)}/commit/${i.commit}">${i.commit.slice(0, 10)}</a>. The prompt fetches this exact commit.</dd></div>` : ""}
         ${l.testedOn ? `<div><dt>Tested on</dt><dd>${esc(l.testedOn)}</dd></div>` : ""}
         ${l.install.commits || l.files ? `<div><dt>Size</dt><dd>${esc([l.install.commits && count(l.install.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · "))}</dd></div>` : ""}
         ${l.tests?.length ? `<div><dt>Tests</dt><dd>${l.tests.map(esc).join("<br>")}</dd></div>` : ""}

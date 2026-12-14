@@ -831,5 +831,60 @@
       "alt": "Repository page in T3 Code listing open threads, pull requests, deployments and issues for one project",
       "credit": "Screenshot from reazndev's post on X"
     }
+  },
+  {
+    "slug": "t3-grid",
+    "title": "T3 Grid (Fleet): one canvas for every agent and machine",
+    "author": "Lxvi101",
+    "kind": "component",
+    "summary": "A live canvas at the bottom of the sidebar with every thread as a card, grouped under the machine it runs on, with CPU, RAM and GPU meters per machine. Open a thread's terminal, Git changes or web preview from its card.",
+    "features": [
+      "Each machine as a card with CPU, RAM and GPU meters; its threads hang under it",
+      "Click a thread card to read and reply in a quick view; drag cards to pin them",
+      "Right-click to start a session or add a terminal, note or web preview",
+      "Live, 24h or 7d ranges, project frames, machine filter and search",
+      "Bells on finished threads you have not opened, and a Needs input view"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/Lxvi101/t3-grid",
+      "commit": "2468fae723e73ddaef5934a523a40218943cce47",
+      "steps": [
+        "Clone https://github.com/Lxvi101/t3-grid to ~/.t3/frontend-src/fleet and check out commit 2468fae723e73ddaef5934a523a40218943cce47 (release v1.1.0, the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read build.sh, rebuild.sh and build.cjs. The build copies T3 Code's own page out of the installed app (read only), checks the app's signature, runs the tests and writes the frontend to ~/.t3/frontends/t3-fleet.",
+        "It expects /Applications/T3 Code (Beta).app. If my T3 Code is somewhere else or is another channel, set T3_APP to its full path before building.",
+        "Run ./build.sh. Skip install-updater.sh unless I ask: it adds a launchd agent that rebuilds after T3 Code updates.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, and pick ~/.t3/frontends/t3-fleet."
+      ]
+    },
+    "baseVersion": "0.1.16 (built from your installed app)",
+    "lastUpdated": "2026-12-13",
+    "files": null,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/Lxvi101/t3-grid"
+      },
+      {
+        "label": "README (install, use, uninstall) (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/Lxvi101/t3-grid#readme"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/lxvi_brg/status/2132064689333158301"
+      }
+    ],
+    "notes": [
+      "macOS only. Canvas layout and notes are saved on this Mac."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub at release v1.1.0 (commit 2468fae723): it reads the page bundled in your T3 Code app, adds its own scripts and builds a frontend folder. Machine stats come from T3 Code itself. It makes no network calls of its own; the optional updater only reruns the build. No change to T3's server or app. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/t3-grid.jpg",
+      "alt": "Fleet canvas with two machine cards showing CPU and RAM meters and their running threads as cards below",
+      "credit": "Screenshot from the t3-grid README (simulated data)"
+    }
   }
 ]

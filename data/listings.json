@@ -946,5 +946,61 @@
       "The author's full build also translates the native Electron menus. This web-only install leaves those menus in English; everything inside the window is Arabic."
     ],
     "verified": "Checked by T3 Swap on 2026-12-14 against GitHub: 71 commits on top of upstream main 9e6570e3cd, pinned to commit 51bcfe2d48. Outside apps/web it changes translation files in apps/desktop, a locale list in packages/client-runtime, docs/arabic and scripts/arabic. No server changes and no new network calls. The web build runs on the official desktop app (the author confirmed on X). Not built or run by T3 Swap."
+  },
+  {
+    "slug": "luna",
+    "title": "Luna: a quieter T3 Code",
+    "author": "masonxxyz",
+    "kind": "frontend",
+    "summary": "A calmer layout for the whole app: a framed thread view with a shared title bar, a compact composer, a raised environment panel and Mac-style grouped settings with a local profile page.",
+    "features": [
+      "Framed conversation surface with a shared title bar and more room for messages",
+      "Compact composer: plus button and model picker sit together; voice and send have distinct shapes",
+      "Environment panel that animates open and stays put as you switch threads",
+      "Grouped settings with an Account page for your local profile, providers, environments and sharing",
+      "Pull requests, issues and usage in the sidebar footer; your avatar opens Settings"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/masonxxyz/luna-theme",
+      "commit": "58aecda836349f9ba9c8df952a977257cbef9552",
+      "steps": [
+        "Clone https://github.com/masonxxyz/luna-theme to ~/code/luna and check out commit 58aecda836349f9ba9c8df952a977257cbef9552 (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read the luna script and luna.patch. The script clones upstream T3 Code at tag v0.1.17-nightly.20261214.6195, checks that commit, applies luna.patch (apps/web only), installs locked dependencies and builds the web app into ./dist.",
+        "It needs Git and Vite+ (the vp command). If vp is missing, tell me and ask before installing it.",
+        "Run ./luna install from ~/code/luna. The first run downloads the upstream workspace and can take several minutes.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, and pick the folder it prints (ending in /luna/dist)."
+      ]
+    },
+    "baseVersion": "0.1.17-nightly.20261214.6195",
+    "lastUpdated": "2026-12-14",
+    "files": 56,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/masonxxyz/luna-theme"
+      },
+      {
+        "label": "README (install, live development, update) (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/masonxxyz/luna-theme#readme"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/masonxxyz/status/2132269025120174572"
+      }
+    ],
+    "notes": [
+      "The author calls it a work in progress; this listing stays on the reviewed commit until T3 Swap checks a newer one.",
+      "Built against nightly 6195. On an older T3 Code app, update first or expect rough edges."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub at commit 58aecda836: luna.patch changes 56 files, all in apps/web, and adds no network calls. The installer only clones upstream T3 Code at a fixed tag, installs locked dependencies and builds locally. No server or desktop changes. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/luna.jpg",
+      "alt": "Luna's Account settings page in dark mode with a profile card, grouped sidebar navigation and connection settings",
+      "credit": "Screenshot from the luna-theme README (sample profile)"
+    }
   }
 ]

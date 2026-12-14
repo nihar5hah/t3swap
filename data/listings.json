@@ -1069,7 +1069,7 @@
       "This is layer 1 of six stacked pull requests (#28839 to #28845), still open. The author's own description says: Do not merge: this stack still needs review. Layers 2 to 6 (composer and timeline, panels and pages, settings, voice, split panes) are not listed here, because each changes far more of the server.",
       "It is a big change: 719 files and about 150,000 lines against its base (the pull request's own count). T3 Swap checked what it touches but did not read all of it.",
       "The same branch also changes the server (2 files), the desktop app (22), the phone app (37), icons, docs and lint rules. The steps build apps/web only, so none of that is used. The author marks the new server and desktop pieces as optional for the web client.",
-      "It removes the glass opacity setting and adds a surface style setting. Whether an unchanged server stores the new setting was not tested.",
+      "It removes the glass opacity setting and adds a surface style setting. Both are client settings in the contracts, so the server is not involved; an unchanged desktop app may not keep the new setting after a restart (not tested).",
       "Built on upstream main from 2026-12-12 (71469b0f91). Load it into a T3 Code from about that date; a much newer server may not match.",
       "Auto-update is off for this listing: the branch keeps merging main, so a newer commit needs a hand check."
     ],

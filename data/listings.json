@@ -967,7 +967,12 @@
     "notes": [
       "The author's full build also translates the native Electron menus. This web-only install leaves those menus in English; everything inside the window is Arabic."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub: 71 commits on top of upstream main 9e6570e3cd, pinned to commit 51bcfe2d48. Outside apps/web it changes translation files in apps/desktop, a locale list in packages/client-runtime, docs/arabic and scripts/arabic. No server changes and no new network calls. The web build runs on the official desktop app (the author confirmed on X). Not built or run by T3 Swap."
+    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub: 71 commits on top of upstream main 9e6570e3cd, pinned to commit 51bcfe2d48. Outside apps/web it changes translation files in apps/desktop, a locale list in packages/client-runtime, docs/arabic and scripts/arabic. No server changes and no new network calls. The web build runs on the official desktop app (the author confirmed on X). Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/arabic-rtl.jpg",
+      "alt": "Settings → General in the Arabic interface, laid out right to left, with the sidebar on the right and the language picker set to Arabic",
+      "credit": "Screenshot by @3li3 from his own build, posted on X on 10 Dec 2026 (app version 0.1.15, before the pinned commit)"
+    }
   },
   {
     "slug": "luna",

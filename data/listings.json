@@ -141,11 +141,11 @@
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 43,
-      "commit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
-      "range": "9399eccfe4076de1f74151ce0f837a3a05ff8f28..167bd2b540dbf57747b4c86dbeac0f12357f13d6"
+      "commits": 45,
+      "commit": "f49c4d5c936a52d9c3626cf72eb364f38d2d41d2",
+      "range": "150eccf13a17faac31faf156f15c602df930b0ee..f49c4d5c936a52d9c3626cf72eb364f38d2d41d2"
     },
-    "baseVersion": "0.1.17-nightly.20261214.6183",
+    "baseVersion": "0.1.17-nightly.20261214.6214",
     "lastUpdated": "2026-12-14",
     "files": 32,
     "webOnly": true,
@@ -170,10 +170,12 @@
       }
     ],
     "notes": [
-      "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the reviewed commit.",
+      "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the pinned commit.",
       "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and nothing leaves your machine."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-14 against GitHub: 43 commits on top of upstream nightly 0.1.17-nightly.20261214.6183, pinned to commit 167bd2b540. Outside apps/web it changes only .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md and README.md. No server or desktop changes. Its only network call is the optional local sync above. Not built or run by T3 Swap."
+    "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit f49c4d5c93. 45 commits by thelaggingway on top of T3 Code (from 150eccf13a); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
+    "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
+    "autoUpdated": "2026-12-14"
   },
   {
     "slug": "custom-frontend-starter",
@@ -235,12 +237,12 @@
       "type": "branch",
       "repo": "https://github.com/abdurahmon27/t3code",
       "branch": "haywan",
-      "commits": 2,
-      "commit": "066ff17c14a1c91435a060091364601699433dfa",
-      "range": "59651c1761f6c63e9b6056839067066968e6a406..066ff17c14a1c91435a060091364601699433dfa"
+      "commits": 3,
+      "commit": "4bdb232d2ccb45ad6f094c824e0864fd5c229336",
+      "range": "4686cc9ca9418fbef01d95466be43f66f2df5b8d..4bdb232d2ccb45ad6f094c824e0864fd5c229336"
     },
-    "baseVersion": "upstream main (2026-11-20)",
-    "lastUpdated": "2026-12-09",
+    "baseVersion": "0.1.17-nightly.20261213.6145",
+    "lastUpdated": "2026-12-13",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
@@ -252,7 +254,9 @@
       }
     ],
     "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 2 commits on top of upstream, pinned to commit 066ff17c14. Outside apps/web it also changes scripts/haywan-release-ui.sh. No server or desktop changes. Not built or run by T3 Swap."
+    "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 4bdb232d2c. 3 commits by abdurahmon27 on top of T3 Code (from 4686cc9ca9); outside apps/web it changes scripts/haywan-release-ui.sh. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 066ff17c14, an earlier version. Not built or run by T3 Swap.",
+    "reviewedCommit": "066ff17c14a1c91435a060091364601699433dfa",
+    "autoUpdated": "2026-12-14"
   },
   {
     "slug": "quota-sidebar",
@@ -449,6 +453,10 @@
       "src": "/shots/usage-rings.png",
       "alt": "T3 Code sidebar footer with three usage rings and a hover card showing session and weekly limits",
       "credit": "Frame from the demo in the minimal-usage-display README"
+    },
+    "newer": {
+      "commit": "d548b95c0937be3e88c49cd1d1854049b705bbfc",
+      "on": "2026-12-14"
     }
   },
   {
@@ -491,7 +499,11 @@
     "notes": [
       "Built on 0.1.16-nightly.20261211.6042. Use the stock T3 Code theme with it. On an older version, expect conflicts."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 18 commits by the author on top of the v0.1.16-nightly.20261211.6042 tag, pinned to commit 9806906ab4. 39 files in apps/web; outside it, README.md and scripts/custom-frontend.sh (a build and release helper). No server or desktop changes. Not built or run by T3 Swap."
+    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 18 commits by the author on top of the v0.1.16-nightly.20261211.6042 tag, pinned to commit 9806906ab4. 39 files in apps/web; outside it, README.md and scripts/custom-frontend.sh (a build and release helper). No server or desktop changes. Not built or run by T3 Swap.",
+    "newer": {
+      "commit": "420d4933248d8b3bb5a2febd1a11255224688271",
+      "on": "2026-12-14"
+    }
   },
   {
     "slug": "owo-ui",
@@ -510,13 +522,13 @@
       "type": "branch",
       "repo": "https://github.com/rowoldtw/owo-ui",
       "branch": "owo-ui",
-      "commits": 42,
-      "commit": "c3ab8ba6cbb21e0a612b52995183c17082eecfb8",
-      "range": "c3f945a901735bfe5ac7060e6675bab1b9cc4126..c3ab8ba6cbb21e0a612b52995183c17082eecfb8"
+      "commits": 58,
+      "commit": "0547918897db7c9a60209a665bf8d2e9f375bb67",
+      "range": "64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff..0547918897db7c9a60209a665bf8d2e9f375bb67"
     },
-    "baseVersion": "0.1.16-nightly.20261209.5980",
-    "lastUpdated": "2026-12-09",
-    "files": 44,
+    "baseVersion": "0.1.16-nightly.20261212.6106",
+    "lastUpdated": "2026-12-13",
+    "files": 59,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -534,7 +546,9 @@
       "This installs the frontend-only mode. The window glass and other native touches need the author's patched app, which this listing does not install.",
       "Do not run scripts/owo-patch.sh: it builds a re-signed copy of T3 Code in /Applications."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 42 commits by the author on top of the v0.1.16-nightly.20261209.5980 tag, pinned to commit c3ab8ba6cb. 35 files in apps/web; outside it, owo-shell/ (a native shell for the patched app, not used by a custom frontend), scripts/owo-ui.sh, scripts/owo-patch.sh, OWO.md and .github/README.md. Its only network calls are in owo-shell and owo-patch.sh. No server or desktop changes. Not built or run by T3 Swap."
+    "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 0547918897. 58 commits by rowoldtw on top of T3 Code (from 64fe9a63cd); outside apps/web it changes .github/README.md, OWO.md, owo-shell/icon.png, owo-shell/main.cjs, owo-shell/native.m, owo-shell/patch-boot.cjs and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit c3ab8ba6cb, an earlier version. Not built or run by T3 Swap.",
+    "reviewedCommit": "c3ab8ba6cbb21e0a612b52995183c17082eecfb8",
+    "autoUpdated": "2026-12-14"
   },
   {
     "slug": "bubble-screenshot",
@@ -582,6 +596,10 @@
       "src": "/shots/bubble-screenshot.png",
       "alt": "Export preview of selected chat messages as a long screenshot, with width and theme options",
       "credit": "Screenshot from the t3code-bubble-screenshot README"
+    },
+    "newer": {
+      "commit": "92787e14d160913717bf14e6af251fcdc14ce622",
+      "on": "2026-12-14"
     }
   },
   {
@@ -892,6 +910,10 @@
       "src": "/shots/t3-grid.jpg",
       "alt": "Fleet canvas with two machine cards showing CPU and RAM meters and their running threads as cards below",
       "credit": "Screenshot from the t3-grid README (simulated data)"
+    },
+    "newer": {
+      "commit": "81cec8761a985c6b16a689665a1e729e0482a973",
+      "on": "2026-12-14"
     }
   },
   {

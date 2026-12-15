@@ -1148,5 +1148,68 @@
       "alt": "A ring of actions open beside a selected paragraph of an assistant reply in T3 Code",
       "credit": "Frame from Roland Sherwin's video on X"
     }
+  },
+  {
+    "slug": "g3code-realms",
+    "title": "Realms and virtual folders for the sidebar",
+    "author": "gsemet",
+    "kind": "component",
+    "summary": "Realms filter which projects the sidebar shows, and virtual folders let you nest projects and threads in your own structure. Both are switches in Settings → Labs, and the layout is kept on your device.",
+    "features": [
+      "Realms: named sets of projects with a switcher at the top of the sidebar, to keep work, open source and other areas apart",
+      "Virtual folders: nest projects and threads in your own tree, with colors and icons, and drag to reorder or nest",
+      "Move a single thread to a folder from its right-click menu",
+      "Two separate switches in Settings → Labs, with a live preview of the sidebar",
+      "A G3code wordmark replaces the T3 Code name in the titlebar"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/gsemet/g3code",
+      "commit": "166c31145230055f99664890519895c477c5237f",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, fetch the commit T3 Swap reviewed and apply only the apps/web part. If the fetch fails, stop and tell me:",
+        "   git fetch https://github.com/gsemet/g3code.git 166c31145230055f99664890519895c477c5237f",
+        "   git diff --binary c3f945a901735bfe5ac7060e6675bab1b9cc4126 166c31145230055f99664890519895c477c5237f -- apps/web > g3code-realms.diff",
+        "   git apply --3way g3code-realms.diff",
+        "Leave out GSEMET_FORK.md and the change to AGENTS.md: they are notes for his fork, not part of the UI.",
+        "It was written on an upstream nightly from 2026-12-09, so on another release some files can conflict, Sidebar.tsx most likely. Tell me which files conflict before you resolve anything, and stop if a conflict is more than a few lines.",
+        "Run vp i, then in apps/web run vp run typecheck, build with vp build, and copy apps/web/dist to ~/.t3/frontends/g3code-realms so later rebuilds don't touch the folder T3 Code is using.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, pick ~/.t3/frontends/g3code-realms and choose Trust and Use. To go back, use the same menu to switch to the built-in frontend."
+      ]
+    },
+    "baseVersion": "upstream nightly (2026-12-09)",
+    "lastUpdated": "2026-12-10",
+    "files": 32,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT (inherited from pingdotgg/t3code)",
+    "autoUpdate": false,
+    "links": [
+      {
+        "label": "Branch custom-ui on GitHub",
+        "url": "https://github.com/gsemet/g3code/tree/custom-ui"
+      },
+      {
+        "label": "Fork guide",
+        "url": "https://github.com/gsemet/g3code/blob/166c31145230055f99664890519895c477c5237f/GSEMET_FORK.md"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/gsemetfr/status/2132148277017542962"
+      }
+    ],
+    "notes": [
+      "The author keeps the realms, folders and icons in the browser's local storage, not on a server, so the setup does not follow you to another computer. He says he is updating the branch and will have to redo his own setup on each of his laptops.",
+      "It is built on an upstream nightly from 2026-12-09 (c3f945a901), 937 commits before the v0.1.16 release, so on a newer T3 Code expect to merge some files by hand. Not tested by T3 Swap.",
+      "It replaces the thread groups feature with virtual folders in the Project menu, according to the author's own commit message.",
+      "The picture is from his post on 2026-12-13 and shows his own build, which has had changes since this branch (the fork's main branch has since added more), so the branch may look a little different.",
+      "The author says he is updating this branch, so auto-update is off here and the pinned commit is the one T3 Swap reviewed."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: gsemet/g3code (a fork of pingdotgg/t3code, MIT), branch custom-ui at commit 166c311452 (2026-12-09), 5 commits on top of upstream nightly c3f945a901 (2026-12-09). 32 files in apps/web plus his fork guide and a pointer in AGENTS.md; nothing in the server, desktop, contracts or client-runtime, and no dependency files. A pattern scan of the added lines found no fetch, WebSocket, beacon, eval or external URLs; layout data goes to localStorage. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/g3code-realms.jpg",
+      "alt": "The sidebar with a realm switcher, nested virtual folders with colors and an inbox below",
+      "credit": "Screenshot from gsemet's post on X (13 Dec)"
+    }
   }
 ]

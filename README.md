@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-The 22 listings below were added by hand, from 21 authors, as of 2026-12-15. New ones arrive through
+The 23 listings below were added by hand, from 22 authors, as of 2026-12-15. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -70,6 +70,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [Arabic, right to left](https://t3swap.vercel.app/f/arabic-rtl/) | Whole UI | [@3ssiri](https://github.com/3ssiri) |
 | [Luna: a quieter T3 Code](https://t3swap.vercel.app/f/luna/) | Whole UI | [@masonxxyz](https://github.com/masonxxyz) |
 | [Redesign, layer 1: shell, menus and dialogs](https://t3swap.vercel.app/f/redesign-shell/) | Whole UI | [@maria-rcks](https://github.com/maria-rcks) |
+| [Aperture: edit a passage of a reply in place](https://t3swap.vercel.app/f/aperture/) | Component | [@RolandSherwin](https://github.com/RolandSherwin) |
 
 ## Spotted in the wild
 

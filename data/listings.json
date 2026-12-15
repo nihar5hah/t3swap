@@ -1087,5 +1087,66 @@
       "alt": "Layer 1 app shell in dark mode: the sidebar has no brand header, the titlebar has back and forward arrows and the open thread as a tab, and a chat with a results table is open",
       "credit": "Screenshot from pull request #28839 by maria-rcks (layer 1, sample data)"
     }
+  },
+  {
+    "slug": "aperture",
+    "title": "Aperture: edit a passage of a reply in place",
+    "author": "RolandSherwin",
+    "kind": "component",
+    "summary": "Select text in an assistant reply and a ring of actions opens beside it. Pick one and only that passage is rewritten, inside the original reply. The rest of T3 Code stays as it is.",
+    "features": [
+      "Select text in a reply and a ring of actions opens next to it; click the small handle or press Alt+A",
+      "Actions like zoom in, condense and diagram, plus your own with your own prompts",
+      "The edit goes out as a normal message and the answer replaces the passage inside the same reply",
+      "Three ring looks: Machined Lens, Liquid Optics and Hairline Frost",
+      "Sidebar, composer, settings and theme stay stock T3 Code"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/RolandSherwin/aperture",
+      "commit": "bf8c9aa5a176383ef064d347389d653e24870a0d",
+      "steps": [
+        "Open About T3 Code first. This only builds for T3 Code v0.1.16 (it fetches that exact release); if my version is different, stop and tell me.",
+        "Clone https://github.com/RolandSherwin/aperture to ~/.t3/frontend-src/aperture and check out commit bf8c9aa5a176383ef064d347389d653e24870a0d (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "From that folder run npm install, then npm run build:t3. It downloads T3 Code v0.1.16 and its dependencies (about 2.5 GB, a few minutes), applies a small patch to two web files and builds the web app into build/t3-frontend. Do not build the desktop or server apps.",
+        "Copy build/t3-frontend to ~/.t3/frontends/aperture so later rebuilds don't touch the folder T3 Code is using.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, pick ~/.t3/frontends/aperture and choose Trust and Use. To go back, use View → Restore Bundled Frontend."
+      ]
+    },
+    "baseVersion": "T3 Code v0.1.16",
+    "lastUpdated": "2026-12-15",
+    "files": 3,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "autoUpdate": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/RolandSherwin/aperture"
+      },
+      {
+        "label": "T3 Code adapter README",
+        "url": "https://github.com/RolandSherwin/aperture/tree/bf8c9aa5a176383ef064d347389d653e24870a0d/adapters/t3-custom-frontend"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/RolandSherwin/status/2132495916737421648"
+      }
+    ],
+    "notes": [
+      "The ring takes over text selection on replies, so T3 Code's cite, side-chat and read-from-here actions on selected reply text are not available while it is on. The author says so in his README.",
+      "It is built from T3 Code's source at the release tag v0.1.16, so it suits an install on that version. Another version means redoing the patch.",
+      "It patches two web files (about 13 lines added and 16 removed), adds one glue file and one self-contained bundle. Edits are sent through T3 Code's own send path as ordinary messages; one asked while the agent is busy runs in its own side chat and is merged back, as the README describes. Not tested by T3 Swap.",
+      "A few ring settings are kept in the browser's local storage under the prefix aperture-t3.",
+      "Pinned to commit bf8c9aa5a1 from 2026-12-15. The author is still pushing changes most days and newer commits are not reviewed here, so auto-update is off.",
+      "The author's own check (npm run check:t3) is the only proof he offers that it works inside T3 Code, and it does not cover the desktop app window or a real model's replies."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: RolandSherwin/aperture at commit bf8c9aa5a1 (2026-12-15), MIT, 158 files, not a fork. The T3 adapter patches only apps/web/src/components/chat/MessagesTimeline.tsx and TimelineAssistantRows.tsx at T3 Code v0.1.16 (commit 64fe9a63cd); the build script checks that commit before applying the patch. A pattern scan of the runtime code (core, ui, the adapter and the glue file) found no fetch, WebSocket, EventSource, beacon or external URLs, and Mermaid runs at its strict security level. Its dependencies are React, Mermaid and lucide-react. The build clones T3 Code from github.com/pingdotgg/t3code and installs its dependencies from the frozen lockfile. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/aperture.jpg",
+      "alt": "A ring of actions open beside a selected paragraph of an assistant reply in T3 Code",
+      "credit": "Frame from Roland Sherwin's video on X"
+    }
   }
 ]

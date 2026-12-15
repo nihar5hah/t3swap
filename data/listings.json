@@ -1275,5 +1275,52 @@
       "alt": "The bot2bot message view in T3 Code with Reply, Mark as read and Put into current thread buttons",
       "credit": "Frame from Dusan Zabrodsky's demo video on X"
     }
+  },
+  {
+    "slug": "agent-throughput",
+    "title": "Live agent tokens per second chart in the sidebar",
+    "author": "paukraft",
+    "kind": "component",
+    "summary": "A live chart in the T3 Code sidebar of how fast your agents are writing, one line per harness, with the current tokens per second for each and the total over the last minute.",
+    "features": [
+      "One line per harness on a live chart, with the harness logo at the end of its line",
+      "The current tokens per second for each harness, and the total for the last 60 seconds in the header",
+      "The header collapses the chart, and it remembers whether you left it open",
+      "It sits just above the sidebar footer, and everything else stays stock T3 Code"
+    ],
+    "install": {
+      "type": "patch",
+      "patch": "agent-throughput.patch"
+    },
+    "baseVersion": "T3 Code 0.1.16 and newer",
+    "lastUpdated": "2026-12-16",
+    "files": 8,
+    "webOnly": true,
+    "needsServer": false,
+    "links": [
+      {
+        "label": "The author's gist, with his install notes",
+        "url": "https://gist.github.com/paukraft/6132c073e59478c64cca19268abfd01a"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/paukraft/status/2132926323827851519"
+      }
+    ],
+    "notes": [
+      "One more edit after the patch applies, which the patch leaves to you: in apps/web/src/components/Sidebar.tsx import SidebarAgentThroughput from ./sidebar/SidebarAgentThroughput and render that component with its providerEntries prop set to providerEntriesByEnvironment, directly above SidebarChromeFooter in the same file.",
+      "It adds one npm package, liveline 0.0.7 (MIT, by benjitaylor), plus a small patch to that package kept in the patch's patches folder. The install updates pnpm-lock.yaml, so an install with a frozen lockfile will refuse.",
+      "The speeds are an estimate: it counts the characters agents write in T3 Code and divides by 4 for tokens, so they are not what a provider reports.",
+      "The author states no licence. He said yes to being listed here. T3 Swap hosts a pinned copy of his patch and links his gist; ask him before reusing it elsewhere.",
+      "Pinned to gist revision 7fee77b257 from 2026-12-15. The author changed the gist several times in the first half hour, so later versions are not reviewed here.",
+      "The author says it works on 0.1.16 or newer. Not built or run by T3 Swap."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-16 against the author's gist paukraft/6132c073e5 at revision 7fee77b257 (2026-12-15, no licence stated). The patch has 8 files: 6 new (the sidebar chart, the throughput logic and its tests, and a patch to liveline) and edits to apps/web/package.json and pnpm-workspace.yaml. It reads T3 Code's own thread state in the browser and keeps one setting, whether the chart is open, in local storage. A pattern scan of everything the patch adds found no fetch, WebSocket, external URL, eval or HTML injection. liveline is MIT by benjitaylor, with about 270,000 downloads a week on npm, no install scripts and no dependencies of its own. The patch's edits to existing files apply cleanly to T3 Code v0.1.16 and to the 2026-12-15 nightly 0.1.17-nightly.20261215.6288 (test-applied); the new files rely on T3 Code internals and were not built.",
+    "shot": {
+      "src": "/shots/agent-throughput.jpg",
+      "alt": "The agent output chart: two lines with a Claude and an OpenAI logo at their ends, 343 tokens per second for one and 0 for the other, and 2.3K tokens in 60s",
+      "credit": "Frame from Pau Kraft's demo video on X"
+    },
+    "license": "No licence stated"
   }
 ]

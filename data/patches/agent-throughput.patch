@@ -1,0 +1,1728 @@
+diff --git a/apps/web/package.json b/apps/web/package.json
+index 440573773c..cbd6c8e705 100644
+--- a/apps/web/package.json
++++ b/apps/web/package.json
+@@ -76,6 +76,7 @@
+     "jsonc-parser": "3.3.1",
+     "jszip": "3.10.1",
+     "katex": "^0.18.2",
++    "liveline": "0.0.7",
+     "lucide-react": "^0.564.0",
+     "parse5": "8.0.1",
+     "pdfjs-dist": "6.4.299",
+diff --git a/apps/web/src/components/sidebar/SidebarAgentThroughput.tsx b/apps/web/src/components/sidebar/SidebarAgentThroughput.tsx
+new file mode 100644
+index 0000000000..b5b58f6556
+--- /dev/null
++++ b/apps/web/src/components/sidebar/SidebarAgentThroughput.tsx
+@@ -0,0 +1,338 @@
++import { RegistryContext, useAtomValue } from "@effect/atom-react";
++import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
++import * as Schema from "effect/Schema";
++import { useGT } from "gt-react";
++import { Liveline, type HoverPoint, type SeriesEndpoint } from "liveline";
++import { memo, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
++
++import { useLocalStorage } from "../../hooks/useLocalStorage";
++import { useTheme } from "../../hooks/useTheme";
++import { useFormattingLocale } from "../../i18n/I18nProvider";
++import {
++  activeThroughputThreadsAtom,
++  hasPendingSettledOutputs,
++  readActiveRunOutputs,
++} from "../../state/agentThroughput";
++import {
++  type Harness,
++  type HarnessThroughput,
++  type RunOutput,
++  rateAt,
++  ThroughputSampler,
++} from "../../state/agentThroughput.logic";
++import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
++import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
++import { SidebarGroup } from "../ui/sidebar";
++import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
++import type { SidebarProviderEntry } from "./SidebarThreadRow";
++
++const SAMPLE_SECS = 1;
++const WINDOW_SECS = 60;
++/** Time constant of the exponential smoothing; a burst fades over roughly 3x this. */
++const SMOOTHING_SECS = 4;
++
++const EXPANDED_KEY = "t3code:sidebar:agent-output-expanded";
++
++const EMPTY_DATA: never[] = [];
++const EMPTY_THROUGHPUT: ReadonlyArray<HarnessThroughput<ChartHarness>> = [];
++const CHART_PADDING = { top: 8, right: 32, bottom: 8, left: 4 } as const;
++
++const compactFormatterCache = new Map<string, Intl.NumberFormat>();
++function compactFormatterFor(locale: string | undefined): Intl.NumberFormat {
++  const key = locale ?? "";
++  let formatter = compactFormatterCache.get(key);
++  if (formatter === undefined) {
++    formatter = new Intl.NumberFormat(locale, {
++      notation: "compact",
++      maximumFractionDigits: 1,
++    });
++    compactFormatterCache.set(key, formatter);
++  }
++  return formatter;
++}
++
++const HARNESS_COLORS: Readonly<Record<string, string>> = {
++  claudeAgent: "#d97757",
++  cursor: "#a855f7",
++  opencode: "#eab308",
++};
++const FALLBACK_COLORS = ["#14b8a6", "#ec4899", "#84cc16", "#f97316", "#06b6d4", "#8b5cf6"];
++
++function fallbackColor(id: string): string {
++  let hash = 0;
++  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
++  return FALLBACK_COLORS[Math.abs(hash) % FALLBACK_COLORS.length]!;
++}
++
++/** The provider entry carries what `ProviderInstanceIcon` needs to draw the harness logo. */
++type ChartHarness = Harness & { readonly provider: SidebarProviderEntry | undefined };
++
++interface MarkerSlot {
++  readonly el: HTMLElement;
++  x: number;
++  y: number;
++  alpha: number;
++}
++
++/** Positions line-end logo badges imperatively every animation frame while skipping unchanged DOM writes. */
++class EndpointMarkerController {
++  private readonly slots = new Map<string, MarkerSlot>();
++
++  register(id: string, el: HTMLElement): () => void {
++    this.slots.set(id, { el, x: Number.NaN, y: Number.NaN, alpha: 0 });
++    return () => {
++      this.slots.delete(id);
++    };
++  }
++
++  place = (endpoints: ReadonlyArray<SeriesEndpoint>): void => {
++    for (const [id, slot] of this.slots) {
++      let endpoint: SeriesEndpoint | undefined;
++      for (let i = 0; i < endpoints.length; i += 1) {
++        if (endpoints[i]!.id === id) {
++          endpoint = endpoints[i];
++          break;
++        }
++      }
++      const nextAlpha = endpoint === undefined ? 0 : Math.round(endpoint.alpha * 100) / 100;
++      if (slot.alpha !== nextAlpha) {
++        slot.alpha = nextAlpha;
++        slot.el.style.opacity = String(nextAlpha);
++      }
++      if (endpoint !== undefined) {
++        const nextX = Math.round(endpoint.x * 4) / 4;
++        const nextY = Math.round(endpoint.y * 4) / 4;
++        if (slot.x !== nextX || slot.y !== nextY) {
++          slot.x = nextX;
++          slot.y = nextY;
++          slot.el.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) translate(-50%, -50%)`;
++        }
++      }
++    }
++  };
++}
++
++/** One harness per driver; each ACP registry agent is its own harness. */
++function resolveHarness(
++  output: RunOutput,
++  providerEntries: ReadonlyMap<string, ReadonlyMap<string, SidebarProviderEntry>>,
++): ChartHarness {
++  const entry = providerEntries.get(output.environmentId)?.get(output.providerInstanceId);
++  if (entry === undefined) {
++    return {
++      id: output.providerInstanceId,
++      label: output.providerInstanceId,
++      provider: undefined,
++    };
++  }
++  const id = entry.acpRegistryAgentId ?? entry.driverKind;
++  return {
++    id,
++    provider: entry,
++    label:
++      entry.acpRegistryAgentId === undefined
++        ? (PROVIDER_DISPLAY_NAMES[entry.driverKind] ?? entry.displayName)
++        : entry.displayName,
++  };
++}
++
++function harnessColor(harness: ChartHarness, theme: "light" | "dark"): string {
++  if (harness.provider?.accentColor !== undefined) return harness.provider.accentColor;
++  // Codex is monochrome like its logo; black flips to white so it stays visible on a dark sidebar.
++  if (harness.id === "codex") return theme === "dark" ? "#ffffff" : "#000000";
++  return HARNESS_COLORS[harness.id] ?? fallbackColor(harness.id);
++}
++
++function HarnessLogo(props: { harness: ChartHarness }) {
++  const { provider, label } = props.harness;
++  if (provider === undefined) return <span className="text-muted-foreground">{label}</span>;
++  return (
++    <ProviderInstanceIcon
++      driverKind={provider.driverKind}
++      displayName={provider.displayName}
++      acpRegistryAgentId={provider.acpRegistryAgentId}
++      acpRegistryIconUrl={provider.acpRegistryIconUrl}
++      iconClassName="size-3.5"
++    />
++  );
++}
++
++function HarnessEndMarker(props: {
++  harness: ChartHarness;
++  color: string;
++  controller: EndpointMarkerController;
++}) {
++  const { controller } = props;
++  const harnessId = props.harness.id;
++  const attachRef = (el: HTMLSpanElement | null) =>
++    el === null ? undefined : controller.register(harnessId, el);
++
++  return (
++    <span
++      ref={attachRef}
++      className="pointer-events-none absolute top-0 left-0 flex rounded-full border bg-sidebar p-0.5 opacity-0 will-change-transform"
++      style={{ borderColor: props.color }}
++    >
++      <HarnessLogo harness={props.harness} />
++    </span>
++  );
++}
++
++function useHarnessThroughput(
++  providerEntries: ReadonlyMap<string, ReadonlyMap<string, SidebarProviderEntry>>,
++): ReadonlyArray<HarnessThroughput<ChartHarness>> {
++  const activeThreads = useAtomValue(activeThroughputThreadsAtom);
++  const registry = useContext(RegistryContext);
++  const [throughput, setThroughput] =
++    useState<ReadonlyArray<HarnessThroughput<ChartHarness>>>(EMPTY_THROUGHPUT);
++  const [sampler] = useState(
++    () =>
++      new ThroughputSampler<ChartHarness>({
++        sampleSecs: SAMPLE_SECS,
++        windowSecs: WINDOW_SECS,
++        smoothingSecs: SMOOTHING_SECS,
++      }),
++  );
++  // Only the very first sample after mount should baseline already-running threads as pre-existing.
++  const isInitialMountRef = useRef(true);
++
++  const sample = useEffectEvent((forcePreExisting: boolean) => {
++    const outputs = readActiveRunOutputs(registry, activeThreads, { forcePreExisting });
++    const next = sampler.sample(
++      outputs,
++      (output) => resolveHarness(output, providerEntries),
++      Date.now() / 1000,
++    );
++    setThroughput((prev) => (next.length === 0 && prev.length === 0 ? prev : next));
++  });
++
++  const shouldPoll =
++    activeThreads.length > 0 || throughput.length > 0 || hasPendingSettledOutputs();
++
++  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- demand-driven sampling timer: runs only while agents are active or decaying, zero timers when idle
++  useEffect(() => {
++    const forcePreExisting = isInitialMountRef.current;
++    isInitialMountRef.current = false;
++    if (!shouldPoll) return;
++    sample(forcePreExisting);
++    const interval = setInterval(() => sample(false), SAMPLE_SECS * 1000);
++    return () => clearInterval(interval);
++  }, [shouldPoll]);
++
++  return throughput;
++}
++
++export const SidebarAgentThroughput = memo(function SidebarAgentThroughput(props: {
++  providerEntries: ReadonlyMap<string, ReadonlyMap<string, SidebarProviderEntry>>;
++}) {
++  const gt = useGT();
++  const { resolvedTheme } = useTheme();
++  const compact = compactFormatterFor(useFormattingLocale());
++  const throughput = useHarnessThroughput(props.providerEntries);
++  const [markerController] = useState(() => new EndpointMarkerController());
++  // Liveline hides its own tooltip below 300px wide, so the legend doubles as the hover readout.
++  const [hover, setHover] = useState<{ time: number; secsAgo: number } | null>(null);
++  const [expanded, setExpanded] = useLocalStorage(EXPANDED_KEY, true, Schema.Boolean);
++  const activeHover = throughput.length === 0 || !expanded ? null : hover;
++
++  const windowTokens = throughput.reduce((sum, harness) => sum + harness.windowTokens, 0);
++  const series = throughput.map((harness) => ({
++    id: harness.id,
++    color: harnessColor(harness, resolvedTheme),
++    data: harness.points as { time: number; value: number }[],
++    value: harness.value,
++  }));
++
++  // Skip negative grid ticks introduced by Liveline's bottom y-axis margin.
++  const formatValue = (value: number) =>
++    value < -0.5 ? "" : compact.format(Math.max(0, Math.round(value)));
++
++  // Liveline invokes onHover every animation frame (60-120Hz); bail out unless the readout changes.
++  const handleHover = (point: HoverPoint | null) => {
++    if (point === null) {
++      setHover((prev) => (prev === null ? prev : null));
++      return;
++    }
++    const time = Math.round(point.time * 5) / 5;
++    const secsAgo = Math.max(0, Math.round(Date.now() / 1000 - point.time));
++    setHover((prev) =>
++      prev !== null && prev.time === time && prev.secsAgo === secsAgo ? prev : { time, secsAgo },
++    );
++  };
++
++  return (
++    <SidebarGroup className="shrink-0" data-slot="sidebar-agent-throughput">
++      <div className="mx-0.5">
++        <CollapsibleSectionHeader
++          expanded={expanded}
++          onClick={() => setExpanded(!expanded)}
++          accessory={
++            <span className="font-normal tabular-nums">
++              {activeHover === null
++                ? gt`${{ tokens: compact.format(Math.round(windowTokens)) }} tok in 60s`
++                : gt`${{ secs: activeHover.secsAgo }}s ago`}
++            </span>
++          }
++        >
++          {gt({ context: "sidebar section" })`Agent output`}
++        </CollapsibleSectionHeader>
++      </div>
++      {expanded ? (
++        <div className="relative h-28">
++          {throughput.length === 0 ? (
++            <div className="relative flex h-full items-center justify-center px-2">
++              <div className="pointer-events-none absolute inset-x-2 border-border/50 border-t border-dashed" />
++              <span className="relative bg-sidebar px-2 text-muted-foreground/70 text-xs">
++                {gt`No agents streaming`}
++              </span>
++            </div>
++          ) : (
++            <>
++              <Liveline
++                data={EMPTY_DATA}
++                value={0}
++                series={series}
++                theme={resolvedTheme}
++                window={WINDOW_SECS}
++                scrub
++                seriesToggle={false}
++                onSeriesEndpoints={markerController.place}
++                formatValue={formatValue}
++                onHover={handleHover}
++                emptyText={gt`No agents streaming`}
++                padding={CHART_PADDING}
++              />
++              {throughput.map((harness) => (
++                <HarnessEndMarker
++                  key={harness.id}
++                  harness={harness}
++                  color={harnessColor(harness, resolvedTheme)}
++                  controller={markerController}
++                />
++              ))}
++              <ul className="absolute top-1 left-1 flex flex-col gap-0.5 rounded-md bg-sidebar/80 px-1.5 py-1 text-xs backdrop-blur-sm">
++                {throughput.map((harness) => (
++                  <li key={harness.id} className="flex items-center gap-1">
++                    <Tooltip>
++                      <TooltipTrigger render={<span className="inline-flex" />}>
++                        <HarnessLogo harness={harness} />
++                      </TooltipTrigger>
++                      <TooltipPopup>{harness.label}</TooltipPopup>
++                    </Tooltip>
++                    {/* The rate takes the line's color, tying each logo to its line. */}
++                    <span
++                      className="tabular-nums"
++                      style={{ color: harnessColor(harness, resolvedTheme) }}
++                    >
++                      {gt`${{ rate: Math.round(activeHover === null ? harness.value : rateAt(harness.points, activeHover.time)) }} tok/s`}
++                    </span>
++                  </li>
++                ))}
++              </ul>
++            </>
++          )}
++        </div>
++      ) : null}
++    </SidebarGroup>
++  );
++});
+diff --git a/apps/web/src/state/agentThroughput.logic.test.ts b/apps/web/src/state/agentThroughput.logic.test.ts
+new file mode 100644
+index 0000000000..ec6007a305
+--- /dev/null
++++ b/apps/web/src/state/agentThroughput.logic.test.ts
+@@ -0,0 +1,174 @@
++import { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
++import { describe, expect, it } from "vite-plus/test";
++
++import { type Harness, type RunOutput, rateAt, ThroughputSampler } from "./agentThroughput.logic";
++
++const environmentId = EnvironmentId.make("env");
++const claude: Harness = { id: "claudeAgent", label: "Claude" };
++const codex: Harness = { id: "codex", label: "Codex" };
++const harnessOf = (output: RunOutput) => (output.providerInstanceId === "codex" ? codex : claude);
++
++function outputs(
++  entries: Record<string, [string, number] | [string, number, boolean]>,
++): ReadonlyMap<string, RunOutput> {
++  return new Map(
++    Object.entries(entries).map(([key, [instanceId, chars, preExisting]]) => [
++      key,
++      {
++        environmentId,
++        providerInstanceId: ProviderInstanceId.make(instanceId),
++        chars,
++        ...(preExisting === undefined ? {} : { preExisting }),
++      },
++    ]),
++  );
++}
++
++/** `smoothingSecs: 0` disables smoothing, so rates are exact per-interval values. */
++const makeSampler = (smoothingSecs = 0, windowSecs = 3) =>
++  new ThroughputSampler({ sampleSecs: 1, windowSecs, smoothingSecs });
++
++describe("ThroughputSampler", () => {
++  it("treats a pre-existing run's first reading as a baseline", () => {
++    const sampler = makeSampler();
++    const [first] = sampler.sample(outputs({ a: ["claudeAgent", 4_000] }), harnessOf, 0);
++    expect(first?.value).toBe(0);
++    expect(first?.windowTokens).toBe(0);
++    // Anchor point + initial point so the chart can draw immediately.
++    expect(first?.points).toEqual([
++      { time: -1, value: 0, tokens: 0 },
++      { time: 0, value: 0, tokens: 0 },
++    ]);
++  });
++
++  it("counts a brand-new run's initial burst from 0 when preExisting is false", () => {
++    const sampler = makeSampler();
++    const [first] = sampler.sample(outputs({ a: ["claudeAgent", 400, false] }), harnessOf, 10);
++    expect(first?.value).toBe(100);
++    expect(first?.windowTokens).toBe(100);
++  });
++
++  it("sums runs per harness and converts chars to tokens per second", () => {
++    const sampler = makeSampler();
++    sampler.sample(
++      outputs({ a: ["claudeAgent", 0], b: ["claudeAgent", 0], c: ["codex", 0] }),
++      harnessOf,
++      0,
++    );
++    const rates = sampler.sample(
++      outputs({ a: ["claudeAgent", 40], b: ["claudeAgent", 80], c: ["codex", 400] }),
++      harnessOf,
++      1,
++    );
++    expect(rates.map((harness) => [harness.label, harness.value, harness.windowTokens])).toEqual([
++      ["Claude", 30, 30],
++      ["Codex", 100, 100],
++    ]);
++  });
++
++  it("smooths a burst into a decaying hump and conserves total token area", () => {
++    const smoothingSecs = 4;
++    const sampler = new ThroughputSampler({ sampleSecs: 1, windowSecs: 120, smoothingSecs });
++    sampler.sample(outputs({ a: ["codex", 0] }), harnessOf, 0);
++    let area = 0;
++    const first = sampler.sample(outputs({ a: ["codex", 400] }), harnessOf, 1);
++    area += first[0]!.value;
++    for (let t = 2; t <= 40; t += 1) {
++      const next = sampler.sample(outputs({ a: ["codex", 400] }), harnessOf, t);
++      area += next[0]?.value ?? 0;
++    }
++    // 400 chars = 100 tokens; discrete integral of EMA matches total tokens (minus <0.1 snap tail).
++    expect(area).toBeGreaterThan(99);
++    expect(area).toBeLessThanOrEqual(100.01);
++  });
++
++  it("matches continuous-time EMA across throttled intervals (actual dt)", () => {
++    const smoothingSecs = 4;
++    const steady = new ThroughputSampler({ sampleSecs: 1, windowSecs: 60, smoothingSecs });
++    steady.sample(outputs({ a: ["codex", 0] }), harnessOf, 0);
++    steady.sample(outputs({ a: ["codex", 200] }), harnessOf, 1);
++    const steadyAt2 = steady.sample(outputs({ a: ["codex", 400] }), harnessOf, 2);
++
++    const throttled = new ThroughputSampler({ sampleSecs: 1, windowSecs: 60, smoothingSecs });
++    throttled.sample(outputs({ a: ["codex", 0] }), harnessOf, 0);
++    // Timer was throttled for 2 full seconds while streaming at the exact same 50 tok/s.
++    const throttledAt2 = throttled.sample(outputs({ a: ["codex", 400] }), harnessOf, 2);
++
++    expect(throttledAt2[0]?.value).toBeCloseTo(steadyAt2[0]!.value, 6);
++    expect(throttledAt2[0]?.windowTokens).toBe(100);
++  });
++
++  it("does not dilute a fresh burst after a long idle period", () => {
++    const sampler = makeSampler(0, 60);
++    sampler.sample(new Map(), harnessOf, 0);
++    // 10 minutes idle, then a brand-new run emits 400 chars (100 tokens).
++    const waking = sampler.sample(outputs({ a: ["codex", 400, false] }), harnessOf, 600);
++    expect(waking[0]?.value).toBe(100);
++    expect(waking[0]?.windowTokens).toBe(100);
++  });
++
++  it("remembers run baselines across brief pauses (e.g. approval waits) without double-counting", () => {
++    const sampler = makeSampler(0, 60);
++    sampler.sample(outputs({ a: ["claudeAgent", 400, false] }), harnessOf, 1);
++    // Run pauses (waiting for user approval), disappears for 2 ticks.
++    sampler.sample(new Map(), harnessOf, 2);
++    sampler.sample(new Map(), harnessOf, 3);
++    // Run resumes with 400 -> 480 chars (only 20 new tokens, not 120).
++    const resumed = sampler.sample(outputs({ a: ["claudeAgent", 480, false] }), harnessOf, 4);
++    expect(resumed[0]?.value).toBe(20);
++    expect(resumed[0]?.windowTokens).toBe(120);
++  });
++
++  it("ignores backward clock jumps and duplicate timestamps", () => {
++    const sampler = makeSampler(0, 60);
++    const at10 = sampler.sample(outputs({ a: ["codex", 400, false] }), harnessOf, 10);
++    expect(sampler.sample(outputs({ a: ["codex", 800, false] }), harnessOf, 10)).toBe(at10);
++    expect(sampler.sample(outputs({ a: ["codex", 800, false] }), harnessOf, 9)).toBe(at10);
++  });
++
++  it("counts exact window tokens strictly within (now - windowSecs, now]", () => {
++    const sampler = makeSampler(0, 3);
++    sampler.sample(outputs({ a: ["codex", 0] }), harnessOf, 0);
++    sampler.sample(outputs({ a: ["codex", 40] }), harnessOf, 1); // +10
++    sampler.sample(outputs({ a: ["codex", 80] }), harnessOf, 2); // +10
++    sampler.sample(outputs({ a: ["codex", 120] }), harnessOf, 3); // +10 -> window (0, 3] = 30
++    const at4 = sampler.sample(outputs({ a: ["codex", 160] }), harnessOf, 4); // +10 -> window (1, 4] = 30
++    expect(at4[0]?.windowTokens).toBe(30);
++  });
++
++  it("drops a harness once it has been idle for the whole window", () => {
++    const sampler = makeSampler(0, 3);
++    sampler.sample(outputs({ a: ["codex", 0] }), harnessOf, 0);
++    sampler.sample(outputs({ a: ["codex", 40] }), harnessOf, 1);
++    expect(sampler.hasActiveSeries).toBe(true);
++    expect(sampler.sample(new Map(), harnessOf, 2)).toHaveLength(1);
++    expect(sampler.sample(new Map(), harnessOf, 5)).toEqual([]);
++    expect(sampler.hasActiveSeries).toBe(false);
++  });
++});
++
++describe("rateAt", () => {
++  it("linearly interpolates between bracketing samples", () => {
++    const points = [
++      { time: 10, value: 0 },
++      { time: 11, value: 10 },
++      { time: 12, value: 30 },
++    ];
++    expect(rateAt(points, 10)).toBe(0);
++    expect(rateAt(points, 10.25)).toBeCloseTo(2.5);
++    expect(rateAt(points, 11.5)).toBeCloseTo(20);
++    expect(rateAt(points, 12)).toBe(30);
++  });
++
++  it("returns 0 before the series started or far after it ended", () => {
++    const points = [
++      { time: 50, value: 40 },
++      { time: 51, value: 60 },
++    ];
++    expect(rateAt(points, 20)).toBe(0);
++    expect(rateAt(points, 49.9)).toBe(0);
++    expect(rateAt(points, 51.5)).toBe(60);
++    expect(rateAt(points, 60)).toBe(0);
++    expect(rateAt([], 10)).toBe(0);
++  });
++});
+diff --git a/apps/web/src/state/agentThroughput.logic.ts b/apps/web/src/state/agentThroughput.logic.ts
+new file mode 100644
+index 0000000000..05bd93fccd
+--- /dev/null
++++ b/apps/web/src/state/agentThroughput.logic.ts
+@@ -0,0 +1,224 @@
++import type { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
++
++/** Text an agent run has generated so far: messages, reasoning, plans and tool inputs. */
++export interface RunOutput {
++  readonly environmentId: EnvironmentId;
++  readonly providerInstanceId: ProviderInstanceId;
++  readonly chars: number;
++  /**
++   * True when the run was already underway before tracking began (so its first sighting establishes
++   * a baseline instead of counting historical text as a burst). False for brand-new runs whose
++   * initial chars should count from 0. Defaults to true when omitted.
++   */
++  readonly preExisting?: boolean;
++}
++
++export interface Harness {
++  readonly id: string;
++  readonly label: string;
++}
++
++export interface ThroughputPoint {
++  readonly time: number;
++  readonly value: number;
++}
++
++export type HarnessThroughput<H extends Harness = Harness> = H & {
++  readonly points: ReadonlyArray<ThroughputPoint>;
++  /** Smoothed tokens/sec now. */
++  readonly value: number;
++  /** Tokens generated within the active window. */
++  readonly windowTokens: number;
++};
++
++/** Rough tokenizer-free estimate (~4 chars/token across prose & code), consistent across harnesses. */
++export const CHARS_PER_TOKEN = 4;
++/** Smoothed rates below this snap to 0, so decayed lines settle flat instead of trailing forever. */
++const IDLE_RATE = 0.1;
++/** Extra history kept past the left edge so spline interpolation doesn't clip at window start. */
++const CHART_EDGE_BUFFER_SECS = 2;
++/** Minimum retention for seen runs so brief pauses (e.g. approval waits) don't double-count on resume. */
++const MIN_RUN_MEMORY_SECS = 300;
++/** Hard cap on remembered run baselines to guarantee bounded memory. */
++const MAX_REMEMBERED_RUNS = 512;
++
++interface Sample extends ThroughputPoint {
++  readonly tokens: number;
++}
++
++interface SeriesState<H extends Harness> {
++  harness: H;
++  rate: number;
++  /** Oldest-first samples; reused directly as `ThroughputPoint` items without per-tick remapping. */
++  samples: Sample[];
++}
++
++interface RememberedRun {
++  chars: number;
++  lastSeenSecs: number;
++}
++
++/**
++ * Turns successive `RunOutput` readings into a tokens/sec series per harness using an exact
++ * continuous-time EMA (`alpha = 1 - exp(-dt / smoothingSecs)` with actual elapsed `dt`).
++ */
++export class ThroughputSampler<H extends Harness = Harness> {
++  private readonly lastChars = new Map<string, RememberedRun>();
++  private readonly series = new Map<string, SeriesState<H>>();
++  private lastSampleSecs: number | null = null;
++  private lastResult: ReadonlyArray<HarnessThroughput<H>> = [];
++
++  constructor(
++    private readonly options: {
++      readonly sampleSecs: number;
++      readonly windowSecs: number;
++      readonly smoothingSecs: number;
++    },
++  ) {}
++
++  get hasActiveSeries(): boolean {
++    return this.series.size > 0;
++  }
++
++  sample(
++    outputs: ReadonlyMap<string, RunOutput>,
++    resolveHarness: (output: RunOutput) => H,
++    nowSecs: number,
++  ): ReadonlyArray<HarnessThroughput<H>> {
++    const { sampleSecs, windowSecs, smoothingSecs } = this.options;
++
++    // Guard against backward clock jumps or duplicate same-timestamp calls.
++    if (this.lastSampleSecs !== null && nowSecs <= this.lastSampleSecs) {
++      return this.lastResult;
++    }
++
++    // When waking from full idle (no active series), treat this sample as one nominal interval so
++    // an idle gap of minutes doesn't dilute a fresh burst.
++    const dt =
++      this.lastSampleSecs === null || this.series.size === 0
++        ? sampleSecs
++        : nowSecs - this.lastSampleSecs;
++    this.lastSampleSecs = nowSecs;
++
++    const tokensByHarness = new Map<string, number>();
++    for (const [key, output] of outputs) {
++      const harness = resolveHarness(output);
++      const remembered = this.lastChars.get(key);
++      let previous: number;
++      if (remembered !== undefined) {
++        previous = remembered.chars;
++        remembered.chars = Math.max(remembered.chars, output.chars);
++        remembered.lastSeenSecs = nowSecs;
++      } else {
++        // Pre-existing runs baseline at their current chars so already-running threads don't spike;
++        // brand-new runs baseline at 0 so their first-second burst isn't lost.
++        previous = output.preExisting === false ? 0 : output.chars;
++        this.lastChars.set(key, { chars: output.chars, lastSeenSecs: nowSecs });
++      }
++      const deltaChars = Math.max(0, output.chars - previous);
++      const tokens = deltaChars / CHARS_PER_TOKEN;
++      tokensByHarness.set(harness.id, (tokensByHarness.get(harness.id) ?? 0) + tokens);
++
++      const existing = this.series.get(harness.id);
++      if (existing === undefined) {
++        // Seed a zero anchor one interval earlier so the chart immediately has >= 2 points and
++        // rises cleanly from 0 instead of staying blank for an extra tick.
++        this.series.set(harness.id, {
++          harness,
++          rate: 0,
++          samples: [{ time: nowSecs - dt, value: 0, tokens: 0 }],
++        });
++      } else {
++        existing.harness = harness;
++      }
++    }
++
++    this.pruneRememberedRuns(nowSecs);
++
++    const alpha = smoothingSecs <= 0 ? 1 : 1 - Math.exp(-dt / smoothingSecs);
++    const windowCutoff = nowSecs - windowSecs;
++    const historyCutoff = windowCutoff - CHART_EDGE_BUFFER_SECS;
++    const result: HarnessThroughput<H>[] = [];
++
++    for (const [id, entry] of this.series) {
++      const tokens = tokensByHarness.get(id) ?? 0;
++      const instantRate = dt > 0 ? tokens / dt : 0;
++      const rawRate = entry.rate + (instantRate - entry.rate) * alpha;
++      entry.rate = rawRate < IDLE_RATE ? 0 : rawRate;
++      entry.samples.push({ time: nowSecs, value: entry.rate, tokens });
++
++      // Drop samples older than the chart's edge buffer in one splice rather than repeated shifts.
++      let trimCount = 0;
++      while (trimCount < entry.samples.length && entry.samples[trimCount]!.time < historyCutoff) {
++        trimCount += 1;
++      }
++      if (trimCount > 0) entry.samples.splice(0, trimCount);
++
++      let windowTokens = 0;
++      let anyVisibleNonZero = false;
++      for (const sample of entry.samples) {
++        if (sample.time >= windowCutoff && sample.value > 0) anyVisibleNonZero = true;
++        if (sample.time > windowCutoff) windowTokens += sample.tokens;
++      }
++
++      // A harness leaves the chart once it is inactive and flat for the whole visible window.
++      if (!tokensByHarness.has(id) && !anyVisibleNonZero && windowTokens === 0) {
++        this.series.delete(id);
++        continue;
++      }
++
++      result.push({
++        ...entry.harness,
++        points: entry.samples.slice(),
++        value: entry.rate,
++        windowTokens,
++      });
++    }
++
++    result.sort((left, right) => left.label.localeCompare(right.label));
++    this.lastResult = result;
++    return result;
++  }
++
++  private pruneRememberedRuns(nowSecs: number): void {
++    const expirySecs = Math.max(this.options.windowSecs * 2, MIN_RUN_MEMORY_SECS);
++    const cutoff = nowSecs - expirySecs;
++    for (const [key, entry] of this.lastChars) {
++      if (entry.lastSeenSecs < cutoff) this.lastChars.delete(key);
++    }
++    if (this.lastChars.size <= MAX_REMEMBERED_RUNS) return;
++    // Map iterates in insertion order; evict oldest entries if above hard cap.
++    let overflow = this.lastChars.size - MAX_REMEMBERED_RUNS;
++    for (const key of this.lastChars.keys()) {
++      this.lastChars.delete(key);
++      overflow -= 1;
++      if (overflow <= 0) break;
++    }
++  }
++}
++
++/**
++ * Linearly interpolated rate at `time` (matching Liveline's crosshair), in O(log n).
++ * Returns 0 before the series started or after it ended.
++ */
++export function rateAt(points: ReadonlyArray<ThroughputPoint>, time: number): number {
++  const len = points.length;
++  if (len === 0) return 0;
++  const first = points[0]!;
++  if (time < first.time) return 0;
++  const last = points[len - 1]!;
++  if (time >= last.time) return time - last.time <= 1.5 ? last.value : 0;
++
++  let lo = 0;
++  let hi = len - 1;
++  while (hi - lo > 1) {
++    const mid = (lo + hi) >> 1;
++    if (points[mid]!.time <= time) lo = mid;
++    else hi = mid;
++  }
++  const p1 = points[lo]!;
++  const p2 = points[hi]!;
++  const span = p2.time - p1.time;
++  if (span <= 0) return p1.value;
++  return p1.value + ((p2.value - p1.value) * (time - p1.time)) / span;
++}
+diff --git a/apps/web/src/state/agentThroughput.test.ts b/apps/web/src/state/agentThroughput.test.ts
+new file mode 100644
+index 0000000000..0166b1e020
+--- /dev/null
++++ b/apps/web/src/state/agentThroughput.test.ts
+@@ -0,0 +1,246 @@
++import {
++  MessageId,
++  type OrchestrationV2ThreadProjection,
++  type OrchestrationV2TurnItem,
++  ProviderInstanceId,
++  RunId,
++} from "@t3tools/contracts";
++import * as DateTime from "effect/DateTime";
++import { describe, expect, it } from "vite-plus/test";
++
++import {
++  collectProjectionRunOutputs,
++  jsonInputLength,
++  turnItemGeneratedLength,
++  unifiedDiffGeneratedLength,
++} from "./agentThroughput";
++
++const at = (iso: string) => DateTime.makeUnsafe(iso);
++
++describe("unifiedDiffGeneratedLength", () => {
++  it("counts only added and removed content lines in unified diffs", () => {
++    const diff = [
++      "--- a/src/foo.ts",
++      "+++ b/src/foo.ts",
++      "@@ -1,4 +1,4 @@",
++      " const unchanged = 1;",
++      "-const oldVal = 2;",
++      "+const newVal = 3;",
++      " export default 1;",
++    ].join("\n");
++    expect(unifiedDiffGeneratedLength(diff)).toBe(
++      "const oldVal = 2;".length + "const newVal = 3;".length,
++    );
++  });
++
++  it("falls back to raw length for non-diff text", () => {
++    expect(unifiedDiffGeneratedLength("hello world")).toBe(11);
++    expect(unifiedDiffGeneratedLength("")).toBe(0);
++  });
++});
++
++describe("jsonInputLength", () => {
++  it("measures nested tool call inputs without JSON.stringify", () => {
++    const input = {
++      path: "/a/b.ts",
++      content: "export const x = 1;",
++      overwrite: true,
++      lines: [1, 2],
++    };
++    const expected =
++      "path".length +
++      3 +
++      "/a/b.ts".length +
++      "content".length +
++      3 +
++      "export const x = 1;".length +
++      "overwrite".length +
++      3 +
++      4 +
++      "lines".length +
++      3 +
++      1 +
++      1;
++    expect(jsonInputLength(input)).toBe(expected);
++  });
++
++  it("stays bounded on deeply nested or circular-like structures", () => {
++    let deep: Record<string, unknown> = { leaf: "x" };
++    for (let i = 0; i < 40; i += 1) deep = { nested: deep };
++    expect(jsonInputLength(deep)).toBeGreaterThan(0);
++  });
++});
++
++describe("turnItemGeneratedLength", () => {
++  const base = {
++    id: "item-1",
++    threadId: "thread-1",
++    runId: RunId.make("run-1"),
++    nodeId: "node-1",
++    providerTurnId: null,
++    parentItemId: null,
++    ordinal: 1,
++    status: "completed",
++    title: null,
++    startedAt: at("2026-12-09T10:00:00.000Z"),
++    completedAt: at("2026-12-09T10:00:01.000Z"),
++    updatedAt: at("2026-12-09T10:00:01.000Z"),
++  };
++
++  it("counts reasoning, plans, commands, edits, dynamic tools, todo lists, and subagent prompts", () => {
++    expect(
++      turnItemGeneratedLength({
++        ...base,
++        type: "reasoning",
++        text: "thinking...",
++        streaming: false,
++      } as unknown as OrchestrationV2TurnItem),
++    ).toBe(11);
++
++    expect(
++      turnItemGeneratedLength({
++        ...base,
++        type: "command_execution",
++        input: "Preparing workspace",
++      } as unknown as OrchestrationV2TurnItem),
++    ).toBe(0);
++
++    expect(
++      turnItemGeneratedLength({
++        ...base,
++        type: "command_execution",
++        input: "pnpm test",
++        output: "a huge test output that should NOT be counted",
++      } as unknown as OrchestrationV2TurnItem),
++    ).toBe(9);
++
++    expect(
++      turnItemGeneratedLength({
++        ...base,
++        type: "file_change",
++        fileName: "a.ts",
++        oldStr: "foo",
++        newStr: "barbaz",
++      } as unknown as OrchestrationV2TurnItem),
++    ).toBe(9);
++
++    expect(
++      turnItemGeneratedLength({
++        ...base,
++        type: "dynamic_tool",
++        toolName: "write_file",
++        input: { path: "a.ts", text: "hello" },
++        output: "tool result ignored",
++      } as unknown as OrchestrationV2TurnItem),
++    ).toBe("path".length + 3 + "a.ts".length + "text".length + 3 + "hello".length);
++
++    expect(
++      turnItemGeneratedLength({
++        ...base,
++        type: "subagent",
++        prompt: "investigate bug",
++        promptOmitted: undefined,
++      } as unknown as OrchestrationV2TurnItem),
++    ).toBe(15);
++
++    expect(
++      turnItemGeneratedLength({
++        ...base,
++        type: "subagent",
++        prompt: "omitted",
++        promptOmitted: true,
++      } as unknown as OrchestrationV2TurnItem),
++    ).toBe(0);
++  });
++});
++
++describe("collectProjectionRunOutputs", () => {
++  it("captures running and recently-completed runs, deduplicates assistant messages, and flags age", () => {
++    const freshRunId = RunId.make("run-fresh");
++    const oldRunId = RunId.make("run-old");
++    const recentCompletedRunId = RunId.make("run-recent-done");
++    const ancientCompletedRunId = RunId.make("run-ancient-done");
++    const msgId = MessageId.make("msg-1");
++
++    const projection = {
++      updatedAt: at("2026-12-09T10:00:20.000Z"),
++      runs: [
++        {
++          id: freshRunId,
++          providerInstanceId: ProviderInstanceId.make("claude"),
++          status: "running",
++          startedAt: at("2026-12-09T10:00:18.000Z"), // 2s old -> fresh
++          completedAt: null,
++        },
++        {
++          id: oldRunId,
++          providerInstanceId: ProviderInstanceId.make("codex"),
++          status: "running",
++          startedAt: at("2026-12-09T10:00:05.000Z"), // 15s old -> pre-existing
++          completedAt: null,
++        },
++        {
++          id: recentCompletedRunId,
++          providerInstanceId: ProviderInstanceId.make("claude"),
++          status: "completed",
++          startedAt: at("2026-12-09T10:00:19.000Z"),
++          completedAt: at("2026-12-09T10:00:19.500Z"), // completed 0.5s ago -> drain it!
++        },
++        {
++          id: ancientCompletedRunId,
++          providerInstanceId: ProviderInstanceId.make("claude"),
++          status: "completed",
++          startedAt: at("2026-12-09T09:50:00.000Z"),
++          completedAt: at("2026-12-09T09:51:00.000Z"), // old -> ignored
++        },
++      ],
++      messages: [
++        { id: msgId, runId: freshRunId, role: "assistant", text: "Hello world" }, // 11 chars
++        { id: MessageId.make("msg-user"), runId: freshRunId, role: "user", text: "ignored user" },
++        {
++          id: MessageId.make("msg-done"),
++          runId: recentCompletedRunId,
++          role: "assistant",
++          text: "Done!",
++        }, // 5 chars
++      ],
++      turnItems: [
++        // Mirror of msg-1 -> must NOT be double-counted.
++        { type: "assistant_message", runId: freshRunId, messageId: msgId, text: "Hello world" },
++        // Unmirrored assistant_message -> counted.
++        {
++          type: "assistant_message",
++          runId: oldRunId,
++          messageId: MessageId.make("msg-unmirrored"),
++          text: "stream",
++        }, // 6 chars
++        { type: "reasoning", runId: freshRunId, text: "plan" }, // 4 chars
++      ],
++    } as unknown as OrchestrationV2ThreadProjection;
++
++    const first = collectProjectionRunOutputs(projection);
++    expect(first).toEqual([
++      {
++        runId: freshRunId,
++        providerInstanceId: ProviderInstanceId.make("claude"),
++        chars: 15,
++        preExistingByAge: false,
++      },
++      {
++        runId: oldRunId,
++        providerInstanceId: ProviderInstanceId.make("codex"),
++        chars: 6,
++        preExistingByAge: true,
++      },
++      {
++        runId: recentCompletedRunId,
++        providerInstanceId: ProviderInstanceId.make("claude"),
++        chars: 5,
++        preExistingByAge: false,
++      },
++    ]);
++
++    // WeakMap cache returns the exact same reference on unchanged projections.
++    expect(collectProjectionRunOutputs(projection)).toBe(first);
++  });
++});
+diff --git a/apps/web/src/state/agentThroughput.ts b/apps/web/src/state/agentThroughput.ts
+new file mode 100644
+index 0000000000..280512304f
+--- /dev/null
++++ b/apps/web/src/state/agentThroughput.ts
+@@ -0,0 +1,454 @@
++import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
++import { arrayElementsEqual } from "@t3tools/client-runtime/state/entities";
++import {
++  EMPTY_ENVIRONMENT_THREAD_STATE,
++  type EnvironmentThreadState,
++} from "@t3tools/client-runtime/state/threads";
++import type {
++  EnvironmentId,
++  MessageId,
++  OrchestrationV2Run,
++  OrchestrationV2ThreadProjection,
++  OrchestrationV2ThreadShell,
++  OrchestrationV2TurnItem,
++  ProviderInstanceId,
++  RunId,
++  ThreadId,
++} from "@t3tools/contracts";
++import * as DateTime from "effect/DateTime";
++import * as Option from "effect/Option";
++import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
++
++import { environmentCatalog } from "../connection/catalog";
++import type { RunOutput } from "./agentThroughput.logic";
++import { environmentThreadShells, environmentThreadStateAtom } from "./threads";
++
++/** Server-clock age beyond which a first-seen run is treated as already underway (not brand new). */
++const PRE_EXISTING_RUN_AGE_MS = 5_000;
++/** Server-clock window for draining runs that finished between two 1-second sampling ticks. */
++const RECENT_COMPLETION_WINDOW_MS = 5_000;
++/** Synthetic workspace setup command is emitted by T3, not written by the agent. */
++const WORKSPACE_PREPARATION_INPUT = "Preparing workspace";
++/** Bounds for recursive tool-input length estimation so pathological payloads stay O(1)-bounded. */
++const JSON_LENGTH_MAX_DEPTH = 16;
++const JSON_LENGTH_MAX_NODES = 2_000;
++/** Hard cap on undrained settled outputs so memory stays bounded even if nobody reads them. */
++const MAX_SETTLED_BUFFER_ENTRIES = 256;
++
++const turnItemLengthCache = new WeakMap<OrchestrationV2TurnItem, number>();
++const projectionOutputsCache = new WeakMap<
++  OrchestrationV2ThreadProjection,
++  ReadonlyArray<CollectedProjectionRun>
++>();
++
++interface CollectedProjectionRun {
++  readonly runId: RunId;
++  readonly providerInstanceId: ProviderInstanceId;
++  readonly chars: number;
++  readonly preExistingByAge: boolean;
++}
++
++export interface ActiveThroughputThreadRef {
++  readonly environmentId: EnvironmentId;
++  readonly threadId: ThreadId;
++}
++
++/**
++ * Counts agent-written content lines in a unified diff (`+` / `-` lines, excluding `+++`/`---`
++ * file headers, `@@` hunk headers, and unchanged context lines), without allocating line arrays.
++ * Falls back to `diffStr.length` when the text is not a unified diff.
++ */
++export function unifiedDiffGeneratedLength(diffStr: string): number {
++  const len = diffStr.length;
++  if (len === 0) return 0;
++  const isUnified =
++    diffStr.includes("\n@@ ") ||
++    diffStr.startsWith("@@ ") ||
++    diffStr.startsWith("--- ") ||
++    diffStr.startsWith("Index: ") ||
++    diffStr.startsWith("diff --git ");
++  if (!isUnified) return len;
++
++  let total = 0;
++  let lineStart = 0;
++  while (lineStart < len) {
++    let lineEnd = diffStr.indexOf("\n", lineStart);
++    if (lineEnd === -1) lineEnd = len;
++    const lineLen = lineEnd - lineStart;
++    if (lineLen > 1) {
++      const first = diffStr.charCodeAt(lineStart);
++      // '+' (43) or '-' (45)
++      if (first === 43 || first === 45) {
++        const isFileHeader =
++          lineLen >= 4 &&
++          diffStr.charCodeAt(lineStart + 1) === first &&
++          diffStr.charCodeAt(lineStart + 2) === first &&
++          (diffStr.charCodeAt(lineStart + 3) === 32 || diffStr.charCodeAt(lineStart + 3) === 9);
++        if (!isFileHeader) total += lineLen - 1;
++      }
++    }
++    lineStart = lineEnd + 1;
++  }
++  return total;
++}
++
++/**
++ * Allocation-free estimate of the serialized character length of an agent's tool-call arguments.
++ * Bounded in depth and visited nodes so huge nested payloads cannot stall the UI thread.
++ */
++export function jsonInputLength(value: unknown): number {
++  let remainingNodes = JSON_LENGTH_MAX_NODES;
++
++  const walk = (node: unknown, depth: number): number => {
++    if (
++      node === null ||
++      node === undefined ||
++      depth > JSON_LENGTH_MAX_DEPTH ||
++      remainingNodes <= 0
++    ) {
++      return 0;
++    }
++    remainingNodes -= 1;
++    switch (typeof node) {
++      case "string":
++        return node.length;
++      case "number":
++        return String(node).length;
++      case "boolean":
++        return node ? 4 : 5;
++      case "object": {
++        if (Array.isArray(node)) {
++          let sum = 0;
++          for (let i = 0; i < node.length; i += 1) {
++            if (remainingNodes <= 0) break;
++            sum += walk(node[i], depth + 1);
++          }
++          return sum;
++        }
++        let sum = 0;
++        for (const key in node as Record<string, unknown>) {
++          if (!Object.hasOwn(node, key)) continue;
++          if (remainingNodes <= 0) break;
++          // Key name + minimal JSON punctuation (`"":`), plus the value length.
++          sum += key.length + 3 + walk((node as Record<string, unknown>)[key], depth + 1);
++        }
++        return sum;
++      }
++      default:
++        return 0;
++    }
++  };
++
++  return walk(value, 0);
++}
++
++/** Chars the agent itself wrote into a turn item: thinking, plans, edits, commands and tool inputs. */
++export function turnItemGeneratedLength(item: OrchestrationV2TurnItem): number {
++  const cached = turnItemLengthCache.get(item);
++  if (cached !== undefined) return cached;
++
++  let length = 0;
++  switch (item.type) {
++    case "reasoning":
++      length = item.text.length;
++      break;
++    case "proposed_plan":
++      length = item.markdown.length;
++      break;
++    case "command_execution":
++      length = item.input === WORKSPACE_PREPARATION_INPUT ? 0 : item.input.length;
++      break;
++    case "file_change":
++      if (item.newStr !== undefined || item.oldStr !== undefined) {
++        length = (item.oldStr?.length ?? 0) + (item.newStr?.length ?? 0);
++      } else if (item.diffStr !== undefined) {
++        length = unifiedDiffGeneratedLength(item.diffStr);
++      }
++      break;
++    case "dynamic_tool":
++      length = jsonInputLength(item.input);
++      break;
++    case "todo_list":
++      length = item.explanation?.length ?? 0;
++      for (const step of item.steps) length += step.text.length;
++      break;
++    case "subagent":
++      // Only the prompt written by the parent; the subagent's own output is tracked on its thread.
++      length = item.promptOmitted === true ? 0 : item.prompt.length;
++      break;
++    default:
++      length = 0;
++      break;
++  }
++
++  turnItemLengthCache.set(item, length);
++  return length;
++}
++
++const isActiveRunStatus = (status: OrchestrationV2Run["status"]): boolean =>
++  status === "running" || status === "starting";
++
++function isShellActive(
++  thread: Pick<OrchestrationV2ThreadShell, "status" | "activityRunStatus" | "deletedAt">,
++): boolean {
++  if (thread.deletedAt !== null) return false;
++  if (thread.activityRunStatus === "running" || thread.activityRunStatus === "starting") {
++    return true;
++  }
++  return thread.status === "running" || thread.status === "starting";
++}
++
++function isDetailDone<E>(result: AsyncResult.AsyncResult<EnvironmentThreadState, E>): boolean {
++  if (!AsyncResult.isSuccess(result)) return true;
++  const { status, data, error } = result.value;
++  if (status === "deleted" || Option.isSome(error)) return true;
++  return (
++    status === "live" &&
++    !Option.exists(data, (thread) => thread.runs.some((run) => isActiveRunStatus(run.status)))
++  );
++}
++
++/**
++ * Extracts cumulative agent-generated chars for all currently active runs and recently-completed
++ * runs (so bursts right before completion are never dropped between ticks).
++ *
++ * Results are cached per immutable `OrchestrationV2ThreadProjection` reference via WeakMap, so
++ * unchanged threads cost O(1) on subsequent ticks.
++ */
++export function collectProjectionRunOutputs(
++  projection: OrchestrationV2ThreadProjection,
++): ReadonlyArray<CollectedProjectionRun> {
++  const cached = projectionOutputsCache.get(projection);
++  if (cached !== undefined) return cached;
++
++  const updatedAtMs = DateTime.toEpochMillis(projection.updatedAt);
++  const trackedRuns: OrchestrationV2Run[] = [];
++  for (const run of projection.runs) {
++    if (isActiveRunStatus(run.status)) {
++      trackedRuns.push(run);
++    } else if (
++      run.completedAt !== null &&
++      updatedAtMs - DateTime.toEpochMillis(run.completedAt) <= RECENT_COMPLETION_WINDOW_MS
++    ) {
++      trackedRuns.push(run);
++    }
++  }
++
++  if (trackedRuns.length === 0) {
++    projectionOutputsCache.set(projection, EMPTY_COLLECTED_RUNS);
++    return EMPTY_COLLECTED_RUNS;
++  }
++
++  const charsByRun = new Map<RunId, number>();
++  for (const run of trackedRuns) charsByRun.set(run.id, 0);
++
++  let seenMessageIds: Set<MessageId> | undefined;
++  for (const message of projection.messages) {
++    if (message.role !== "assistant" || message.runId === null) continue;
++    const current = charsByRun.get(message.runId);
++    if (current === undefined) continue;
++    charsByRun.set(message.runId, current + message.text.length);
++    seenMessageIds ??= new Set();
++    seenMessageIds.add(message.id);
++  }
++
++  for (const item of projection.turnItems) {
++    if (item.runId === null) continue;
++    const current = charsByRun.get(item.runId);
++    if (current === undefined) continue;
++    if (item.type === "assistant_message") {
++      if (
++        item.textOmitted !== true &&
++        item.text.length > 0 &&
++        !seenMessageIds?.has(item.messageId)
++      ) {
++        charsByRun.set(item.runId, current + item.text.length);
++      }
++      continue;
++    }
++    charsByRun.set(item.runId, current + turnItemGeneratedLength(item));
++  }
++
++  const collected: CollectedProjectionRun[] = trackedRuns.map((run) => {
++    // Compare server-clock timestamps from the same projection (immune to local/remote clock skew).
++    const preExistingByAge =
++      run.startedAt !== null &&
++      updatedAtMs - DateTime.toEpochMillis(run.startedAt) > PRE_EXISTING_RUN_AGE_MS;
++    return {
++      runId: run.id,
++      providerInstanceId: run.providerInstanceId,
++      chars: charsByRun.get(run.id) ?? 0,
++      preExistingByAge,
++    };
++  });
++
++  projectionOutputsCache.set(projection, collected);
++  return collected;
++}
++
++const EMPTY_COLLECTED_RUNS: ReadonlyArray<CollectedProjectionRun> = Object.freeze([]);
++const EMPTY_ACTIVE_THREADS: ReadonlyArray<ActiveThroughputThreadRef> = Object.freeze([]);
++
++/**
++ * Final char counts captured the moment a running thread settles and unmounts, so tokens streamed
++ * in the final fraction of a second before completion are still accounted for on the next tick.
++ */
++const settledOutputsBuffer = new Map<string, RunOutput>();
++
++function captureSettledState<E>(
++  environmentId: EnvironmentId,
++  result: AsyncResult.AsyncResult<EnvironmentThreadState, E>,
++): void {
++  if (!AsyncResult.isSuccess(result) || Option.isNone(result.value.data)) return;
++  const collected = collectProjectionRunOutputs(result.value.data.value);
++  for (const run of collected) {
++    const key = `${environmentId}:${run.runId}`;
++    const existing = settledOutputsBuffer.get(key);
++    if (existing !== undefined && existing.chars >= run.chars) continue;
++    settledOutputsBuffer.set(key, {
++      environmentId,
++      providerInstanceId: run.providerInstanceId,
++      chars: run.chars,
++      preExisting: run.preExistingByAge,
++    });
++  }
++  if (settledOutputsBuffer.size > MAX_SETTLED_BUFFER_ENTRIES) {
++    let overflow = settledOutputsBuffer.size - MAX_SETTLED_BUFFER_ENTRIES;
++    for (const key of settledOutputsBuffer.keys()) {
++      settledOutputsBuffer.delete(key);
++      overflow -= 1;
++      if (overflow <= 0) break;
++    }
++  }
++}
++
++export function hasPendingSettledOutputs(): boolean {
++  return settledOutputsBuffer.size > 0;
++}
++
++const activeThreadIdsByEnvironmentAtom = Atom.family((environmentId: EnvironmentId) => {
++  let previous: ReadonlyArray<ThreadId> = [];
++  return Atom.make((get): ReadonlyArray<ThreadId> => {
++    const active: ThreadId[] = [];
++    for (const thread of get(environmentThreadShells.environmentThreadsAtom(environmentId))) {
++      if (isShellActive(thread)) active.push(thread.id);
++    }
++    if (arrayElementsEqual(previous, active)) return previous;
++    previous = active;
++    return active;
++  }).pipe(Atom.withLabel(`agent-throughput-active-thread-ids:${environmentId}`));
++});
++
++interface KeptThroughputState {
++  readonly byEnvironment: ReadonlyMap<EnvironmentId, ReadonlySet<ThreadId>>;
++  readonly refs: ReadonlyArray<ActiveThroughputThreadRef>;
++}
++
++function sameActiveRefs(
++  left: ReadonlyArray<ActiveThroughputThreadRef>,
++  right: ReadonlyArray<ActiveThroughputThreadRef>,
++): boolean {
++  if (left.length !== right.length) return false;
++  for (let i = 0; i < left.length; i += 1) {
++    if (
++      left[i]!.environmentId !== right[i]!.environmentId ||
++      left[i]!.threadId !== right[i]!.threadId
++    ) {
++      return false;
++    }
++  }
++  return true;
++}
++
++const keptThroughputStateAtom = Atom.make((get): KeptThroughputState => {
++  const previous = Option.getOrUndefined(get.self<KeptThroughputState>());
++  const byEnvironment = new Map<EnvironmentId, ReadonlySet<ThreadId>>();
++  const refs: ActiveThroughputThreadRef[] = [];
++
++  for (const environmentId of enabledEnvironmentIds(get(environmentCatalog.catalogValueAtom))) {
++    const threadIds = new Set(get(activeThreadIdsByEnvironmentAtom(environmentId)));
++    for (const threadId of previous?.byEnvironment.get(environmentId) ?? []) {
++      if (threadIds.has(threadId)) continue;
++      const stateAtom = environmentThreadStateAtom(environmentId, threadId);
++      // Read with `get.once` (never `get`), so streaming text deltas never recompute this atom.
++      const current = get.once(stateAtom);
++      if (isDetailDone(current)) {
++        captureSettledState(environmentId, current);
++        continue;
++      }
++      threadIds.add(threadId);
++      get.subscribe(stateAtom, (nextState) => {
++        if (isDetailDone(nextState)) {
++          captureSettledState(environmentId, nextState);
++          get.refreshSelf();
++        }
++      });
++    }
++
++    if (threadIds.size > 0) {
++      byEnvironment.set(environmentId, threadIds);
++      for (const threadId of threadIds) {
++        get.mount(environmentThreadStateAtom(environmentId, threadId));
++        refs.push({ environmentId, threadId });
++      }
++    }
++  }
++
++  const nextRefs =
++    refs.length === 0
++      ? EMPTY_ACTIVE_THREADS
++      : previous !== undefined && sameActiveRefs(previous.refs, refs)
++        ? previous.refs
++        : refs;
++
++  return { byEnvironment, refs: nextRefs };
++}).pipe(Atom.withLabel("agent-throughput-kept-state"));
++
++/**
++ * Active threads whose detail streams are kept mounted for live throughput sampling.
++ * Recomputes only when threads start or stop — never on individual streamed token deltas.
++ */
++export const activeThroughputThreadsAtom = Atom.make(
++  (get): ReadonlyArray<ActiveThroughputThreadRef> => get(keptThroughputStateAtom).refs,
++).pipe(Atom.withLabel("agent-throughput-active-threads"));
++
++/**
++ * Reads current output character counts across all mounted active threads plus any threads that
++ * just settled since the previous tick. Intended to be called on the chart's fixed sampling timer.
++ */
++export function readActiveRunOutputs(
++  registry: AtomRegistry.AtomRegistry,
++  activeThreads: ReadonlyArray<ActiveThroughputThreadRef>,
++  options?: { readonly forcePreExisting?: boolean },
++): ReadonlyMap<string, RunOutput> {
++  const outputs = new Map<string, RunOutput>();
++  const forcePreExisting = options?.forcePreExisting === true;
++
++  if (settledOutputsBuffer.size > 0) {
++    for (const [key, entry] of settledOutputsBuffer) {
++      outputs.set(key, forcePreExisting ? { ...entry, preExisting: true } : entry);
++    }
++    settledOutputsBuffer.clear();
++  }
++
++  for (const { environmentId, threadId } of activeThreads) {
++    const state = AsyncResult.getOrElse(
++      registry.get(environmentThreadStateAtom(environmentId, threadId)),
++      () => EMPTY_ENVIRONMENT_THREAD_STATE,
++    );
++    if (Option.isNone(state.data)) continue;
++    for (const run of collectProjectionRunOutputs(state.data.value)) {
++      const key = `${environmentId}:${run.runId}`;
++      const existing = outputs.get(key);
++      if (existing !== undefined && existing.chars >= run.chars) continue;
++      outputs.set(key, {
++        environmentId,
++        providerInstanceId: run.providerInstanceId,
++        chars: run.chars,
++        preExisting: forcePreExisting || run.preExistingByAge,
++      });
++    }
++  }
++
++  return outputs;
++}
+diff --git a/patches/liveline@0.0.7.patch b/patches/liveline@0.0.7.patch
+new file mode 100644
+index 0000000000..9f80a46f98
+--- /dev/null
++++ b/patches/liveline@0.0.7.patch
+@@ -0,0 +1,230 @@
++diff --git a/dist/index.cjs b/dist/index.cjs
++index 4709730f1d6608dee4ffb3a386d1732f776c5f5c..202fcafd42e293dd3888ed9288ebee1cc0d6d8db 100644
++--- a/dist/index.cjs
+++++ b/dist/index.cjs
++@@ -1643,7 +1643,7 @@ function drawMultiFrame(ctx, layout, opts) {
++     );
++     ctx.restore();
++     if (pts && pts.length > 0) {
++-      allPts.push({ pts, palette: s.palette, label: s.label, alpha: seriesAlpha });
+++      allPts.push({ id: s.id, pts, palette: s.palette, label: s.label, alpha: seriesAlpha });
++     }
++   }
++   {
++@@ -1655,7 +1655,13 @@ function drawMultiFrame(ctx, layout, opts) {
++       ctx.restore();
++     }
++   }
++-  if (reveal > 0.3 && allPts.length > 0) {
+++  if (opts.onSeriesEndpoints) {
+++    const dotAlpha = reveal > 0.3 ? (reveal - 0.3) / 0.7 : 0;
+++    opts.onSeriesEndpoints(allPts.map((entry) => {
+++      const lastPt = entry.pts[entry.pts.length - 1];
+++      return { id: entry.id, x: lastPt[0], y: lastPt[1], alpha: dotAlpha * entry.alpha };
+++    }));
+++  } else if (reveal > 0.3 && allPts.length > 0) {
++     const dotAlpha = (reveal - 0.3) / 0.7;
++     const showPulse = opts.showPulse && reveal > 0.6 && opts.pauseProgress < 0.5;
++     for (const entry of allPts) {
++@@ -3181,7 +3187,7 @@ function useLivelineEngine(canvasRef, containerRef, config) {
++             if (range.min < globalMin) globalMin = range.min;
++             if (range.max > globalMax) globalMax = range.max;
++           }
++-          seriesEntries.push({ visible, smoothValue: sv, palette: s.palette, label: s.label, alpha });
+++          seriesEntries.push({ id: s.id, visible, smoothValue: sv, palette: s.palette, label: s.label, alpha });
++         }
++       }
++       if (seriesEntries.length === 0) {
++@@ -3285,6 +3291,7 @@ function useLivelineEngine(canvasRef, containerRef, config) {
++         hoverTime: drawHoverTime,
++         hoverEntries,
++         scrubAmount: scrubAmountRef.current,
+++        onSeriesEndpoints: cfg.onSeriesEndpoints,
++         windowSecs,
++         formatValue: cfg.formatValue,
++         formatTime: cfg.formatTime,
++@@ -3558,6 +3565,8 @@ function Liveline({
++   lineValue,
++   onModeChange,
++   onSeriesToggle,
+++  onSeriesEndpoints,
+++  seriesToggle = true,
++   seriesToggleCompact = false,
++   lineWidth,
++   className,
++@@ -3582,7 +3591,7 @@ function Liveline({
++   }, [color, theme, lineWidth]);
++   const isDark = theme === "dark";
++   const isMultiSeries = seriesProp != null && seriesProp.length > 0;
++-  const showSeriesToggle = (lastSeriesPropRef.current?.length ?? 0) > 1;
+++  const showSeriesToggle = seriesToggle && (lastSeriesPropRef.current?.length ?? 0) > 1;
++   const seriesPalettes = (0, import_react2.useMemo)(() => {
++     if (!seriesProp || seriesProp.length === 0) return null;
++     return resolveSeriesPalettes(seriesProp, theme);
++@@ -3672,6 +3681,7 @@ function Liveline({
++     formatTime,
++     padding: pad,
++     onHover,
+++    onSeriesEndpoints,
++     showPulse: pulse,
++     scrub,
++     exaggerate,
++diff --git a/dist/index.d.cts b/dist/index.d.cts
++index 414c4e61bac1017c49bbaedbd1691bcd9cdd667c..2d94afcb7cf25b51246a9efc4178a7199b5810c4 100644
++--- a/dist/index.d.cts
+++++ b/dist/index.d.cts
++@@ -46,6 +46,13 @@ interface LivelineSeries {
++     color: string;
++     label?: string;
++ }
+++/** Where a series' line ends on the canvas, in CSS pixels. */
+++interface SeriesEndpoint {
+++    id: string;
+++    x: number;
+++    y: number;
+++    alpha: number;
+++}
++ interface LivelineProps {
++     data: LivelinePoint[];
++     value: number;
++@@ -91,6 +98,10 @@ interface LivelineProps {
++     lineValue?: number;
++     onModeChange?: (mode: 'line' | 'candle') => void;
++     onSeriesToggle?: (id: string, visible: boolean) => void;
+++    /** Called every frame with each series' line end; the built-in end dots are skipped so the caller can draw its own markers. */
+++    onSeriesEndpoints?: (endpoints: SeriesEndpoint[]) => void;
+++    /** Show the series toggle chips when there are several series (default true). */
+++    seriesToggle?: boolean;
++     seriesToggleCompact?: boolean;
++     className?: string;
++     style?: CSSProperties;
++@@ -103,7 +114,7 @@ interface CandlePoint {
++     close: number;
++ }
++ 
++-declare function Liveline({ data, value, series: seriesProp, theme, color, window: windowSecs, grid, badge, momentum, fill, scrub, loading, paused, emptyText, exaggerate, degen: degenProp, badgeTail, badgeVariant, showValue, valueMomentumColor, windows, onWindowChange, windowStyle, tooltipY, tooltipOutline, orderbook, referenceLine, formatValue, formatTime, lerpSpeed, padding: paddingOverride, onHover, cursor, pulse, mode, candles, candleWidth, liveCandle, lineMode, lineData, lineValue, onModeChange, onSeriesToggle, seriesToggleCompact, lineWidth, className, style, }: LivelineProps): react_jsx_runtime.JSX.Element;
+++declare function Liveline({ data, value, series: seriesProp, theme, color, window: windowSecs, grid, badge, momentum, fill, scrub, loading, paused, emptyText, exaggerate, degen: degenProp, badgeTail, badgeVariant, showValue, valueMomentumColor, windows, onWindowChange, windowStyle, tooltipY, tooltipOutline, orderbook, referenceLine, formatValue, formatTime, lerpSpeed, padding: paddingOverride, onHover, cursor, pulse, mode, candles, candleWidth, liveCandle, lineMode, lineData, lineValue, onModeChange, onSeriesToggle, onSeriesEndpoints, seriesToggle, seriesToggleCompact, lineWidth, className, style, }: LivelineProps): react_jsx_runtime.JSX.Element;
++ 
++ interface LivelineTransitionProps {
++     /** Key of the active child to display. Must match a child's `key` prop. */
++@@ -129,4 +140,4 @@ interface LivelineTransitionProps {
++  */
++ declare function LivelineTransition({ active, children, duration, className, style, }: LivelineTransitionProps): react_jsx_runtime.JSX.Element;
++ 
++-export { type BadgeVariant, type CandlePoint, type DegenOptions, type HoverPoint, Liveline, type LivelinePoint, type LivelineProps, type LivelineSeries, LivelineTransition, type LivelineTransitionProps, type Momentum, type OrderbookData, type Padding, type ReferenceLine, type ThemeMode, type WindowOption, type WindowStyle };
+++export { type BadgeVariant, type CandlePoint, type DegenOptions, type HoverPoint, Liveline, type LivelinePoint, type LivelineProps, type LivelineSeries, LivelineTransition, type LivelineTransitionProps, type Momentum, type OrderbookData, type Padding, type ReferenceLine, type SeriesEndpoint, type ThemeMode, type WindowOption, type WindowStyle };
++diff --git a/dist/index.d.ts b/dist/index.d.ts
++index 414c4e61bac1017c49bbaedbd1691bcd9cdd667c..2d94afcb7cf25b51246a9efc4178a7199b5810c4 100644
++--- a/dist/index.d.ts
+++++ b/dist/index.d.ts
++@@ -46,6 +46,13 @@ interface LivelineSeries {
++     color: string;
++     label?: string;
++ }
+++/** Where a series' line ends on the canvas, in CSS pixels. */
+++interface SeriesEndpoint {
+++    id: string;
+++    x: number;
+++    y: number;
+++    alpha: number;
+++}
++ interface LivelineProps {
++     data: LivelinePoint[];
++     value: number;
++@@ -91,6 +98,10 @@ interface LivelineProps {
++     lineValue?: number;
++     onModeChange?: (mode: 'line' | 'candle') => void;
++     onSeriesToggle?: (id: string, visible: boolean) => void;
+++    /** Called every frame with each series' line end; the built-in end dots are skipped so the caller can draw its own markers. */
+++    onSeriesEndpoints?: (endpoints: SeriesEndpoint[]) => void;
+++    /** Show the series toggle chips when there are several series (default true). */
+++    seriesToggle?: boolean;
++     seriesToggleCompact?: boolean;
++     className?: string;
++     style?: CSSProperties;
++@@ -103,7 +114,7 @@ interface CandlePoint {
++     close: number;
++ }
++ 
++-declare function Liveline({ data, value, series: seriesProp, theme, color, window: windowSecs, grid, badge, momentum, fill, scrub, loading, paused, emptyText, exaggerate, degen: degenProp, badgeTail, badgeVariant, showValue, valueMomentumColor, windows, onWindowChange, windowStyle, tooltipY, tooltipOutline, orderbook, referenceLine, formatValue, formatTime, lerpSpeed, padding: paddingOverride, onHover, cursor, pulse, mode, candles, candleWidth, liveCandle, lineMode, lineData, lineValue, onModeChange, onSeriesToggle, seriesToggleCompact, lineWidth, className, style, }: LivelineProps): react_jsx_runtime.JSX.Element;
+++declare function Liveline({ data, value, series: seriesProp, theme, color, window: windowSecs, grid, badge, momentum, fill, scrub, loading, paused, emptyText, exaggerate, degen: degenProp, badgeTail, badgeVariant, showValue, valueMomentumColor, windows, onWindowChange, windowStyle, tooltipY, tooltipOutline, orderbook, referenceLine, formatValue, formatTime, lerpSpeed, padding: paddingOverride, onHover, cursor, pulse, mode, candles, candleWidth, liveCandle, lineMode, lineData, lineValue, onModeChange, onSeriesToggle, onSeriesEndpoints, seriesToggle, seriesToggleCompact, lineWidth, className, style, }: LivelineProps): react_jsx_runtime.JSX.Element;
++ 
++ interface LivelineTransitionProps {
++     /** Key of the active child to display. Must match a child's `key` prop. */
++@@ -129,4 +140,4 @@ interface LivelineTransitionProps {
++  */
++ declare function LivelineTransition({ active, children, duration, className, style, }: LivelineTransitionProps): react_jsx_runtime.JSX.Element;
++ 
++-export { type BadgeVariant, type CandlePoint, type DegenOptions, type HoverPoint, Liveline, type LivelinePoint, type LivelineProps, type LivelineSeries, LivelineTransition, type LivelineTransitionProps, type Momentum, type OrderbookData, type Padding, type ReferenceLine, type ThemeMode, type WindowOption, type WindowStyle };
+++export { type BadgeVariant, type CandlePoint, type DegenOptions, type HoverPoint, Liveline, type LivelinePoint, type LivelineProps, type LivelineSeries, LivelineTransition, type LivelineTransitionProps, type Momentum, type OrderbookData, type Padding, type ReferenceLine, type SeriesEndpoint, type ThemeMode, type WindowOption, type WindowStyle };
++diff --git a/dist/index.js b/dist/index.js
++index fd0506272e9a54432a0882c3a389ee74302e4718..1f2b8c54532399a3a3518124d5b77b9f798bc2c7 100644
++--- a/dist/index.js
+++++ b/dist/index.js
++@@ -1616,7 +1616,7 @@ function drawMultiFrame(ctx, layout, opts) {
++     );
++     ctx.restore();
++     if (pts && pts.length > 0) {
++-      allPts.push({ pts, palette: s.palette, label: s.label, alpha: seriesAlpha });
+++      allPts.push({ id: s.id, pts, palette: s.palette, label: s.label, alpha: seriesAlpha });
++     }
++   }
++   {
++@@ -1628,7 +1628,13 @@ function drawMultiFrame(ctx, layout, opts) {
++       ctx.restore();
++     }
++   }
++-  if (reveal > 0.3 && allPts.length > 0) {
+++  if (opts.onSeriesEndpoints) {
+++    const dotAlpha = reveal > 0.3 ? (reveal - 0.3) / 0.7 : 0;
+++    opts.onSeriesEndpoints(allPts.map((entry) => {
+++      const lastPt = entry.pts[entry.pts.length - 1];
+++      return { id: entry.id, x: lastPt[0], y: lastPt[1], alpha: dotAlpha * entry.alpha };
+++    }));
+++  } else if (reveal > 0.3 && allPts.length > 0) {
++     const dotAlpha = (reveal - 0.3) / 0.7;
++     const showPulse = opts.showPulse && reveal > 0.6 && opts.pauseProgress < 0.5;
++     for (const entry of allPts) {
++@@ -3154,7 +3160,7 @@ function useLivelineEngine(canvasRef, containerRef, config) {
++             if (range.min < globalMin) globalMin = range.min;
++             if (range.max > globalMax) globalMax = range.max;
++           }
++-          seriesEntries.push({ visible, smoothValue: sv, palette: s.palette, label: s.label, alpha });
+++          seriesEntries.push({ id: s.id, visible, smoothValue: sv, palette: s.palette, label: s.label, alpha });
++         }
++       }
++       if (seriesEntries.length === 0) {
++@@ -3258,6 +3264,7 @@ function useLivelineEngine(canvasRef, containerRef, config) {
++         hoverTime: drawHoverTime,
++         hoverEntries,
++         scrubAmount: scrubAmountRef.current,
+++        onSeriesEndpoints: cfg.onSeriesEndpoints,
++         windowSecs,
++         formatValue: cfg.formatValue,
++         formatTime: cfg.formatTime,
++@@ -3531,6 +3538,8 @@ function Liveline({
++   lineValue,
++   onModeChange,
++   onSeriesToggle,
+++  onSeriesEndpoints,
+++  seriesToggle = true,
++   seriesToggleCompact = false,
++   lineWidth,
++   className,
++@@ -3555,7 +3564,7 @@ function Liveline({
++   }, [color, theme, lineWidth]);
++   const isDark = theme === "dark";
++   const isMultiSeries = seriesProp != null && seriesProp.length > 0;
++-  const showSeriesToggle = (lastSeriesPropRef.current?.length ?? 0) > 1;
+++  const showSeriesToggle = seriesToggle && (lastSeriesPropRef.current?.length ?? 0) > 1;
++   const seriesPalettes = useMemo(() => {
++     if (!seriesProp || seriesProp.length === 0) return null;
++     return resolveSeriesPalettes(seriesProp, theme);
++@@ -3645,6 +3654,7 @@ function Liveline({
++     formatTime,
++     padding: pad,
++     onHover,
+++    onSeriesEndpoints,
++     showPulse: pulse,
++     scrub,
++     exaggerate,
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 7cfdabf6d8..13c607b84a 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -241,6 +241,9 @@ packageExtensions:
+       expo-image: "*"
+ 
+ patchedDependencies:
++  # The sidebar throughput chart draws its own legend and logo line ends: the patch adds
++  # `seriesToggle={false}` to drop the toggle chips and `onSeriesEndpoints` to place the logos.
++  liveline@0.0.7: patches/liveline@0.0.7.patch
+   # Mobile's GB18030 TextDecoder polyfill imports these typings; their unused Node reference would
+   # give the React Native program Node's globals.
+   "@exodus/bytes@1.15.1": patches/@exodus__bytes@1.15.1.patch

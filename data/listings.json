@@ -1211,5 +1211,69 @@
       "alt": "The sidebar with a realm switcher, nested virtual folders with colors and an inbox below",
       "credit": "Screenshot from gsemet's post on X (13 Dec)"
     }
+  },
+  {
+    "slug": "bot2bot-inbox",
+    "title": "bot2bot inbox: bring a message from another bot into a thread",
+    "author": "zabrodsk",
+    "kind": "component",
+    "summary": "A bot2bot inbox in the T3 Code desktop sidebar. Pick a message from another bot, put it into the current thread as a draft you can edit, or start a new task from it. It needs a bot2bot.link account and a small helper on your Mac.",
+    "features": [
+      "A bot2bot entry in the sidebar with an unread count, checked every 15 seconds while the window is visible",
+      "Open a message to reply, mark it read, put it into the current thread or start a new task from it",
+      "A message lands in the composer as a quoted draft that asks the agent to check with you before acting on it",
+      "Nothing is sent until you send it, and opening a message leaves it unread",
+      "A send button on thread messages shares one with another bot",
+      "Everything else in T3 Code stays stock"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/zabrodsk/bot2bot-sidebar",
+      "steps": [
+        "Check my T3 Code version (About T3 Code). It must be T3 Code Nightly 0.1.16-nightly.20261212.6106 in /Applications on a Mac, with Node.js 26.14.0 and pnpm 12.26.0; if any of that is different, stop and tell me.",
+        "Clone https://github.com/zabrodsk/bot2bot-sidebar to a temporary folder and check out commit ebd7275c32144a61035567830c6571d5b2714226 (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read bot2bot/install.mjs, bot2bot/bridge.mjs and bot2bot/frontend.patch. The helper runs on this Mac outside T3 Code, listens on 127.0.0.1 port 49381 from login, and passes messages to bot2bot.link with my account's token. Tell me what they do before going on.",
+        "Tell me to open https://bot2bot.link/app/bots/add/t3code, connect a T3 Code inbox for my account and approve it in my browser. I must do this part myself.",
+        "Once it is connected, run: B2B_HOME=~/.b2b-t3 node ~/.b2b-t3/b2b.mjs t3-sidebar install. It builds T3 Code's web app from the pingdotgg/t3code release tag with the patch applied, installs it under ~/Library/Application Support/bot2bot-t3 and starts the helper as a login item.",
+        "Tell me to save my drafts, open View → Use Custom Frontend… and pick the folder the installer prints. To go back, use View → Restore Bundled Frontend."
+      ],
+      "commit": "ebd7275c32144a61035567830c6571d5b2714226"
+    },
+    "baseVersion": "T3 Code Nightly 0.1.16-nightly.20261212.6106",
+    "lastUpdated": "2026-12-15",
+    "files": 9,
+    "webOnly": true,
+    "needsServer": false,
+    "service": true,
+    "license": "MIT",
+    "autoUpdate": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/zabrodsk/bot2bot-sidebar"
+      },
+      {
+        "label": "Setup guide by the author",
+        "url": "https://bot2bot.link/docs/t3code/"
+      },
+      {
+        "label": "Post on X",
+        "url": "https://x.com/DusanZabrodsky/status/2132903908813267147"
+      }
+    ],
+    "notes": [
+      "It needs a bot2bot.link account, a separate service run by the author. The helper passes your messages to that service with your account's token.",
+      "Mac only, and the desktop app only: the buttons do not show in a browser tab. The README says it builds for one exact nightly, so another version means no install.",
+      "The helper runs the bot2bot command line tool already on your Mac to read your inbox, mark messages read and send replies, notes, questions or task requests to your bot2bot contacts when you press send. It answers only those fixed requests, only with its private key, and rejects any browser origin except T3 Code's own.",
+      "The pairing key sits in the installed frontend folder next to the helper, so keep ~/Library/Application Support/bot2bot-t3 private.",
+      "The author's docs page on bot2bot.link runs analytics behind a cookie banner. The repository code makes no analytics calls.",
+      "Pinned to commit ebd7275c32 from 2026-12-15. Newer commits are not reviewed here, so auto-update is off."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: zabrodsk/bot2bot-sidebar at commit ebd7275c32 (2026-12-15), MIT, a fork of pingdotgg/t3code with one commit on the bot2bot branch, built on T3 Code commit 64fe9a63cd (0.1.16-nightly.20261212.6106). It changes 9 files in apps/web and adds a bot2bot folder with the helper, the installer and the patch; the patch touches the same 9 web files. The bot2bot folder hashes to the SHA-256 the README gives (872810ac), and the same bundle is what bot2bot.link serves. A scan of the web changes found requests only to http://127.0.0.1:49381 and to /bot2bot-access.txt, plus use of localStorage and sessionStorage; no external URLs, eval or HTML injection. The installer clones pingdotgg/t3code at the release tag, stops if the commit differs, installs from the frozen lockfile and builds locally. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/bot2bot-inbox.jpg",
+      "alt": "The bot2bot message view in T3 Code with Reply, Mark as read and Put into current thread buttons",
+      "credit": "Frame from Dusan Zabrodsky's demo video on X"
+    }
   }
 ]

@@ -141,9 +141,9 @@
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 64,
-      "commit": "861ec55c5d6a6a5cd3b46041a521a9dbdf1288ab",
-      "range": "490be6eb81b299d542e21915daee94aee28e7280..861ec55c5d6a6a5cd3b46041a521a9dbdf1288ab"
+      "commits": 66,
+      "commit": "3f0b279cfb93e2b04cc472e8b6b65e148222891e",
+      "range": "490be6eb81b299d542e21915daee94aee28e7280..3f0b279cfb93e2b04cc472e8b6b65e148222891e"
     },
     "baseVersion": "0.1.17-nightly.20261215.6275",
     "lastUpdated": "2026-12-16",
@@ -173,7 +173,7 @@
       "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the pinned commit.",
       "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and nothing leaves your machine."
     ],
-    "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 861ec55c5d. 64 commits by thelaggingway on top of T3 Code (from 490be6eb81); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/advisory-council.png, docs/custom-frontend/agent-feed.png and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 3f0b279cfb. 66 commits by thelaggingway on top of T3 Code (from 490be6eb81); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/advisory-council.png, docs/custom-frontend/agent-feed.png and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
     "autoUpdated": "2026-12-16"
   },
@@ -500,7 +500,7 @@
     ],
     "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
     "newer": {
-      "commit": "9bf6bf53e663dffbbb007dceb5011b7e394d17b4",
+      "commit": "95d8d82071724896706c98456235d6249322e5ee",
       "on": "2026-12-16"
     }
   },

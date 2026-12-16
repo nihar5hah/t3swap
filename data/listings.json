@@ -141,13 +141,13 @@
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 56,
-      "commit": "a29f8f2f11804c340f5dcafa73ce90650576c5e4",
-      "range": "4e413bb4839c93857493776e288ad168bac94407..a29f8f2f11804c340f5dcafa73ce90650576c5e4"
+      "commits": 64,
+      "commit": "861ec55c5d6a6a5cd3b46041a521a9dbdf1288ab",
+      "range": "490be6eb81b299d542e21915daee94aee28e7280..861ec55c5d6a6a5cd3b46041a521a9dbdf1288ab"
     },
-    "baseVersion": "0.1.17-nightly.20261215.6253",
-    "lastUpdated": "2026-12-15",
-    "files": 34,
+    "baseVersion": "0.1.17-nightly.20261215.6275",
+    "lastUpdated": "2026-12-16",
+    "files": 51,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -173,9 +173,9 @@
       "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the pinned commit.",
       "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and nothing leaves your machine."
     ],
-    "verified": "Auto-updated on 2026-12-15 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit a29f8f2f11. 56 commits by thelaggingway on top of T3 Code (from 4e413bb483); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 861ec55c5d. 64 commits by thelaggingway on top of T3 Code (from 490be6eb81); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/advisory-council.png, docs/custom-frontend/agent-feed.png and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
-    "autoUpdated": "2026-12-15"
+    "autoUpdated": "2026-12-16"
   },
   {
     "slug": "custom-frontend-starter",
@@ -368,15 +368,15 @@
       "repo": "https://github.com/mateusfbsoares/quiet-details",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, apply the two patches in order:",
-        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/fb1bd1916e03e4223c07a7bfdd579581a72780d0/patches/0001-thread-details-closed-by-default.patch | git apply --3way",
-        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/fb1bd1916e03e4223c07a7bfdd579581a72780d0/patches/0002-thread-details-open-keeps-focus.patch | git apply --3way",
+        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/cb876cafc2eeeddbd1dd998432a418c5aed2dee0/patches/0001-thread-details-closed-by-default.patch | git apply --3way",
+        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/cb876cafc2eeeddbd1dd998432a418c5aed2dee0/patches/0002-thread-details-open-keeps-focus.patch | git apply --3way",
         "Skip the repo's install.sh unless I ask: it adds systemd user services that rebuild in the background.",
         "Build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
       ],
-      "commit": "fb1bd1916e03e4223c07a7bfdd579581a72780d0"
+      "commit": "cb876cafc2eeeddbd1dd998432a418c5aed2dee0"
     },
     "baseVersion": "upstream main (2026-12-08)",
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-15",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
@@ -396,7 +396,9 @@
       }
     ],
     "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: two patches, pinned to commit fb1bd1916e, that change only apps/web. The repo's install.sh adds background services; the prompt skips it. Not built or run by T3 Swap."
+    "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit cb876cafc2. The 1 new commit since fb1bd1916e changes README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit fb1bd1916e, an earlier version. Not built or run by T3 Swap.",
+    "reviewedCommit": "fb1bd1916e03e4223c07a7bfdd579581a72780d0",
+    "autoUpdated": "2026-12-16"
   },
   {
     "slug": "usage-rings",
@@ -498,8 +500,8 @@
     ],
     "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
     "newer": {
-      "commit": "c01ba5023e6cfc35d21368584973bccdafd4090b",
-      "on": "2026-12-15"
+      "commit": "9bf6bf53e663dffbbb007dceb5011b7e394d17b4",
+      "on": "2026-12-16"
     }
   },
   {
@@ -907,8 +909,8 @@
       "credit": "Screenshot from the t3-grid README (simulated data)"
     },
     "newer": {
-      "commit": "f4a3e2dd7bdac34113be4f8620a4df326d45395c",
-      "on": "2026-12-15"
+      "commit": "09cd5f08f7c828ded7fcea07bc5b9564982f4b0a",
+      "on": "2026-12-16"
     }
   },
   {

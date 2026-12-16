@@ -1322,5 +1322,66 @@
       "credit": "Frame from Pau Kraft's demo video on X"
     },
     "license": "No licence stated"
+  },
+  {
+    "slug": "vim-mode",
+    "title": "Vim mode for the composer, and Vimium keys for the chat",
+    "author": "radiantjade",
+    "kind": "component",
+    "summary": "Vim keys in the T3 Code composer (Normal, Insert and Visual modes) and Vimium style keys for the rest of the chat: scroll, click with letter hints, select and copy text. Two separate switches, both off until you turn them on.",
+    "features": [
+      "Composer Vim mode with Normal, Insert, Visual and Visual Line modes, motions, operators, text objects, yank and put",
+      "Vimium style chat keys: j and k scroll, f clicks a button or link by letter hint, v and V select text, y copies",
+      "Two switches in Settings → Chat, one for the composer and one for the chat, both off by default",
+      "Escape leaves the composer and i brings you back to it",
+      "Everything else in T3 Code stays stock"
+    ],
+    "install": {
+      "type": "branch",
+      "repo": "https://github.com/radiantjade/t3code",
+      "branch": "vim-mode",
+      "commits": 3,
+      "commit": "bedaca86cd4852a0d4c6262b657b43fd5e608e2a",
+      "range": "490be6eb81b299d542e21915daee94aee28e7280..bedaca86cd4852a0d4c6262b657b43fd5e608e2a"
+    },
+    "baseVersion": "0.1.17-nightly.20261215.6275",
+    "lastUpdated": "2026-12-16",
+    "files": 17,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "autoUpdate": false,
+    "tests": [
+      "apps/web/src/composer-vim.test.ts"
+    ],
+    "links": [
+      {
+        "label": "Repository branch",
+        "url": "https://github.com/radiantjade/t3code/tree/vim-mode"
+      },
+      {
+        "label": "The author's guide for users and agents",
+        "url": "https://github.com/radiantjade/t3code/blob/bedaca86cd4852a0d4c6262b657b43fd5e608e2a/VIM_MODE.md"
+      },
+      {
+        "label": "Post on X by @leojeon_",
+        "url": "https://x.com/leojeon_/status/2133034631499042936"
+      }
+    ],
+    "notes": [
+      "Yank, delete and change in the composer replace your system clipboard, as in Vim with clipboard=unnamedplus. The p key reads the clipboard: the desktop app allows it, a browser may ask once.",
+      "With the chat keys on, they take over type to focus in the main window. Side chat panes and pop out windows keep the default keys. Web and desktop only, not the mobile apps.",
+      "The two switches are kept in the browser's local storage (t3code:composer-vim-mode and t3code:page-vim-mode), not in your synced T3 Code settings.",
+      "Built on the nightly 0.1.17-nightly.20261215.6275, so another version means moving the three commits onto it. The author's guide says how and what to expect at the hook points.",
+      "The check for translations can fail because the translation files lack the Vim mode text, which then shows in English. The author's guide says to run the i18n generate step.",
+      "Pinned to commit bedaca86cd from 2026-12-15. The branch is a fork and its author may still push to it, so newer commits are not reviewed here and auto-update is off.",
+      "The author's repository also holds his own install guide for agents. This listing uses T3 Swap's steps, not that guide."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-16 against GitHub: radiantjade/t3code branch vim-mode at commit bedaca86cd (2026-12-15), MIT, a fork of pingdotgg/t3code. Three commits on top of T3 Code commit 490be6eb81, which is the tag v0.1.17-nightly.20261215.6275. They change 17 files in apps/web, 4 of them new (the composer engine, the chat keys, the two switches and a test), and add one guide file. No package or lock file, no .github, AGENTS.md or CLAUDE.md change. A pattern scan of everything added found no fetch, WebSocket, external URL, eval or HTML injection; the only outside access is the system clipboard, on yank and on the p key. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/vim-mode.jpg",
+      "alt": "T3 Code with Vim chat keys on: small letter hints sit in front of each paragraph and bullet of an assistant reply",
+      "credit": "Screenshot from Leo Jeon's post on X"
+    }
   }
 ]

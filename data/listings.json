@@ -177,7 +177,7 @@
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
     "autoUpdated": "2026-12-16",
     "newer": {
-      "commit": "6bcca9788dd07b33a33e851cc5f1e63cb916f2aa",
+      "commit": "e5d1d3890f2455dbf922a8e10c0a2012e6f66611",
       "on": "2026-12-17"
     }
   },
@@ -508,7 +508,7 @@
     ],
     "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
     "newer": {
-      "commit": "172c4e8afc959857ce0713c3ae2944933775b466",
+      "commit": "ce42de337b8c9502c520328af0fb63f35dadc79a",
       "on": "2026-12-17"
     }
   },

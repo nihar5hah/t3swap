@@ -175,7 +175,11 @@
     ],
     "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 3f0b279cfb. 66 commits by thelaggingway on top of T3 Code (from 490be6eb81); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/advisory-council.png, docs/custom-frontend/agent-feed.png and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
-    "autoUpdated": "2026-12-16"
+    "autoUpdated": "2026-12-16",
+    "newer": {
+      "commit": "6bcca9788dd07b33a33e851cc5f1e63cb916f2aa",
+      "on": "2026-12-17"
+    }
   },
   {
     "slug": "custom-frontend-starter",
@@ -398,7 +402,11 @@
     "notes": [],
     "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit cb876cafc2. The 1 new commit since fb1bd1916e changes README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit fb1bd1916e, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "fb1bd1916e03e4223c07a7bfdd579581a72780d0",
-    "autoUpdated": "2026-12-16"
+    "autoUpdated": "2026-12-16",
+    "newer": {
+      "commit": "98016d569b0fff0eee69c5651dd25efcc8afac98",
+      "on": "2026-12-17"
+    }
   },
   {
     "slug": "usage-rings",
@@ -500,8 +508,8 @@
     ],
     "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
     "newer": {
-      "commit": "95d8d82071724896706c98456235d6249322e5ee",
-      "on": "2026-12-16"
+      "commit": "172c4e8afc959857ce0713c3ae2944933775b466",
+      "on": "2026-12-17"
     }
   },
   {

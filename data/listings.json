@@ -177,7 +177,7 @@
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
     "autoUpdated": "2026-12-16",
     "newer": {
-      "commit": "e5d1d3890f2455dbf922a8e10c0a2012e6f66611",
+      "commit": "7520c583b5aaec01958a2a28cd9448c4c63c2d88",
       "on": "2026-12-17"
     }
   },
@@ -508,7 +508,7 @@
     ],
     "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
     "newer": {
-      "commit": "ce42de337b8c9502c520328af0fb63f35dadc79a",
+      "commit": "cf84eff50b4ca55c2e9e0fb8b5bdad548b3f95f7",
       "on": "2026-12-17"
     }
   },
@@ -936,18 +936,18 @@
     "install": {
       "type": "repo",
       "repo": "https://github.com/3ssiri/t3code",
-      "commit": "0a3bc9bf7cf64f05855824eb8a6727fa5e29238b",
+      "commit": "d9ec2113cf71327f80ecff23ffb6c3c987a9dda5",
       "steps": [
-        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit 0a3bc9bf7cf64f05855824eb8a6727fa5e29238b (the one T3 Swap pinned; if it is missing, stop and tell me).",
+        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit d9ec2113cf71327f80ecff23ffb6c3c987a9dda5 (the one T3 Swap pinned; if it is missing, stop and tell me).",
         "It needs Vite+ (the vp command, https://vite.plus) and the node and pnpm versions in package.json. If vp is missing, tell me and ask before installing it.",
         "From the repo root run vp i, then cd apps/web and build it with T3CODE_WEB_SOURCEMAP=false vp build.",
         "Copy apps/web/dist to ~/.t3/frontends/arabic so later rebuilds don't touch the folder T3 Code is using.",
         "Tell me to save my drafts, open View → Use Custom Frontend…, pick ~/.t3/frontends/arabic, choose Trust and Use, then set Settings → General → Language to Arabic."
       ]
     },
-    "baseVersion": "upstream main (2026-12-14)",
-    "lastUpdated": "2026-12-14",
-    "files": 281,
+    "baseVersion": "upstream main (2026-12-17)",
+    "lastUpdated": "2026-12-17",
+    "files": 282,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT (inherited from pingdotgg/t3code)",
@@ -972,14 +972,14 @@
     "notes": [
       "The author's full build also translates the native Electron menus. This web-only install leaves those menus in English; everything inside the window is Arabic."
     ],
-    "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 0a3bc9bf7c. 73 commits by 3ssiri on top of T3 Code (from 9e6570e3cd); outside apps/web it changes .github/README.md, .github/workflows/arabic-frontend.yml, apps/desktop/gt.config.json, apps/desktop/src/i18n/messages.ts, apps/desktop/src/i18n/translations/ar.json, docs/arabic/PROGRESS.md and 19 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 51bcfe2d48, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-17 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit d9ec2113cf. 76 commits by 3ssiri on top of T3 Code (from 727ae1b7be); outside apps/web it changes .github/README.md, .github/workflows/arabic-frontend.yml, apps/desktop/gt.config.json, apps/desktop/src/i18n/messages.ts, apps/desktop/src/i18n/translations/ar.json, docs/arabic/PROGRESS.md and 18 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 51bcfe2d48, an earlier version. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/arabic-rtl.jpg",
       "alt": "Settings → General in the Arabic interface, laid out right to left, with the sidebar on the right and the language picker set to Arabic",
       "credit": "Screenshot by @3li3 from his own build, posted on X on 10 Dec 2026 (app version 0.1.15, before the pinned commit)"
     },
     "reviewedCommit": "51bcfe2d480f97d8e1316b24a641e1ea6de9212e",
-    "autoUpdated": "2026-12-14"
+    "autoUpdated": "2026-12-17"
   },
   {
     "slug": "luna",

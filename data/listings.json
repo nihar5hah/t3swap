@@ -508,8 +508,8 @@
     ],
     "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
     "newer": {
-      "commit": "cf84eff50b4ca55c2e9e0fb8b5bdad548b3f95f7",
-      "on": "2026-12-17"
+      "commit": "7a43b3ed940a514b7cd4cfb88ab24179232ddb23",
+      "on": "2026-12-18"
     }
   },
   {
@@ -858,6 +858,10 @@
       "src": "/shots/repo-pages.jpg",
       "alt": "Repository page in T3 Code listing open threads, pull requests, deployments and issues for one project",
       "credit": "Screenshot from reazndev's post on X"
+    },
+    "newer": {
+      "commit": "f43cd78b70f9df06e80bc9600ae5caa71d5a9196",
+      "on": "2026-12-18"
     }
   },
   {

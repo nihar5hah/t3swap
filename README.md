@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-The 26 listings below were added by hand, from 25 authors, as of 2026-12-16. New ones arrive through
+The 27 listings below were added by hand, from 26 authors, as of 2026-12-16. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -74,6 +74,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [Realms and virtual folders for the sidebar](https://t3swap.vercel.app/f/g3code-realms/) | Component | [@gsemet](https://github.com/gsemet) |
 | [bot2bot inbox: bring a message from another bot into a thread](https://t3swap.vercel.app/f/bot2bot-inbox/) | Component | [@zabrodsk](https://github.com/zabrodsk) |
 | [Live agent tokens per second chart in the sidebar](https://t3swap.vercel.app/f/agent-throughput/) | Component | [@paukraft](https://github.com/paukraft) |
+| [Vim mode for the composer, and Vimium keys for the chat](https://t3swap.vercel.app/f/vim-mode/) | Component | [@radiantjade](https://github.com/radiantjade) |
 
 ## Spotted in the wild
 

@@ -126,16 +126,17 @@
   },
   {
     "slug": "workspace-shell",
-    "title": "Workspace shell with groups, Fleet Canvas and Mission Control",
+    "title": "Workspace shell with Fleet Canvas, Swarm, Council and Model Picker",
     "author": "thelaggingway",
     "kind": "frontend",
-    "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, a pinned tab bar, a Home view, a swipeable agent feed, an infinite Fleet Canvas, a Kanban-style Mission Control board and Zen mode. A Stock mode switch brings back the normal sidebar.",
+    "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, Home, swipeable Agent Feed, infinite Fleet Canvas with Subscriptions island, Advisory Council, multi-provider Agent Swarm, unified Model Picker and Zen mode. Includes a Stock mode switch.",
     "features": [
-      "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with notes, and subagent threads nested under their parent",
-      "Fleet Canvas (Alt+C): an infinite pan and zoom canvas of threads across machines, projects and groups, based on Lxvi101's T3 Grid",
-      "Home (Alt+H) with inline Needs you cards to approve or answer, and a swipeable Agent Feed (Alt+F)",
-      "Multi-select filters saved as one-click lens chips, plus Select mode and sweeps to bulk move, label, pin, settle or archive",
-      "Pinned tab bar, Mission Control board (Alt+B), Zen mode (Alt+Z) and a per-thread token popover"
+      "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with notes, saved filter lenses, bulk sweeps and nested subagent threads",
+      "Fleet Canvas (Alt+C): infinite pan/zoom canvas of threads across machines and groups, District Atlas minimap, Subscriptions quota island and mobile touch UI",
+      "Multi-provider Agent Swarm (Alt+S): delegate-only Orchestrator with cross-machine worktree lanes, 4-tab Companion Deck and pinned @verifier",
+      "Advisory Council (Alt+K): multi-model deliberation backed by real T3 threads with autonomous cross-critique and a Chairman verdict",
+      "Home (Alt+H) with inline Needs you approvals, swipeable Agent Feed (Alt+F), pinned tab bar and Zen mode (Alt+Z)",
+      "Unified redesigned Model Picker across Composer, Council and Swarm with cross-provider search, hover effort pills and effort/permissions sliders"
     ],
     "install": {
       "type": "branch",
@@ -155,6 +156,10 @@
       {
         "label": "Branch on GitHub",
         "url": "https://github.com/thelaggingway/t3code/tree/custom-frontend"
+      },
+      {
+        "label": "Visual tour (Canvas, Swarm, Council, Feed, Model Picker) (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/thelaggingway/t3code/blob/custom-frontend/CUSTOM_FRONTEND.md#visual-tour"
       },
       {
         "label": "CUSTOM_FRONTEND.md (features, shortcuts, install) (not reviewed by T3 Swap; can change)",
@@ -179,6 +184,11 @@
     "newer": {
       "commit": "784d15874bcd11e3db0b64459a151ea3f88c7497",
       "on": "2026-12-18"
+    },
+    "shot": {
+      "src": "/shots/workspace-shell.png",
+      "alt": "Fleet Canvas with color-coded project districts, context links, off-canvas shelf, District Atlas minimap, and Subscriptions quota island",
+      "credit": "Screenshot from @thelaggingway's custom-frontend fork (anonymized public preview)"
     }
   },
   {

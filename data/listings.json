@@ -940,9 +940,9 @@
     "install": {
       "type": "repo",
       "repo": "https://github.com/3ssiri/t3code",
-      "commit": "289c5293ab3e260f793151acac660b6b09d64676",
+      "commit": "a41a16a5e6539f0ab320ed0434924c361b21abf1",
       "steps": [
-        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit 289c5293ab3e260f793151acac660b6b09d64676 (the one T3 Swap pinned; if it is missing, stop and tell me).",
+        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit a41a16a5e6539f0ab320ed0434924c361b21abf1 (the one T3 Swap pinned; if it is missing, stop and tell me).",
         "It needs Vite+ (the vp command, https://vite.plus) and the node and pnpm versions in package.json. If vp is missing, tell me and ask before installing it.",
         "From the repo root run vp i, then cd apps/web and build it with T3CODE_WEB_SOURCEMAP=false vp build.",
         "Copy apps/web/dist to ~/.t3/frontends/arabic so later rebuilds don't touch the folder T3 Code is using.",
@@ -951,7 +951,7 @@
     },
     "baseVersion": "upstream main (2026-12-20)",
     "lastUpdated": "2026-12-20",
-    "files": 284,
+    "files": 285,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT (inherited from pingdotgg/t3code)",
@@ -976,7 +976,7 @@
     "notes": [
       "The author's full build also translates the native Electron menus. This web-only install leaves those menus in English; everything inside the window is Arabic."
     ],
-    "verified": "Auto-updated on 2026-12-20 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 289c5293ab. 80 commits by 3ssiri on top of T3 Code (from 6bdb7f014a); outside apps/web it changes .github/README.md, .github/workflows/arabic-frontend.yml, apps/desktop/gt.config.json, apps/desktop/src/i18n/messages.ts, apps/desktop/src/i18n/translations/ar.json, docs/arabic/PROGRESS.md and 18 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 51bcfe2d48, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-20 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit a41a16a5e6. 81 commits by 3ssiri on top of T3 Code (from 6bdb7f014a); outside apps/web it changes .github/README.md, .github/workflows/arabic-frontend.yml, apps/desktop/gt.config.json, apps/desktop/src/i18n/messages.ts, apps/desktop/src/i18n/translations/ar.json, docs/arabic/PROGRESS.md and 18 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 51bcfe2d48, an earlier version. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/arabic-rtl.jpg",
       "alt": "Settings → General in the Arabic interface, laid out right to left, with the sidebar on the right and the language picker set to Arabic",

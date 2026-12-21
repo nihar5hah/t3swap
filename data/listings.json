@@ -353,6 +353,10 @@
       "src": "/shots/dio-mode.png",
       "alt": "T3 Code thread with Dio Mode on: tool steps hidden and a Dio Mode menu in the header",
       "credit": "Screenshot from the t3code-dio README"
+    },
+    "newer": {
+      "commit": "d14fea1771fabbfeb7e411bb35100b0dcda67706",
+      "on": "2026-12-21"
     }
   },
   {

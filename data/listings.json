@@ -126,29 +126,30 @@
   },
   {
     "slug": "workspace-shell",
-    "title": "Workspace shell with Fleet Canvas, Swarm, Council and Model Picker",
+    "title": "Summit: run every agent from one workspace",
     "author": "thelaggingway",
     "kind": "frontend",
-    "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, Home, swipeable Agent Feed, infinite Fleet Canvas with Subscriptions island, Advisory Council, multi-provider Agent Swarm, unified Model Picker and Zen mode. Includes a Stock mode switch.",
+    "summary": "A full redesign of T3 Code's web UI for people running many agents at once. Threads are organized into groups, with a Home that shows what needs you, a pan-and-zoom canvas of every thread, agent swarms and multi-model councils. Comes with five layouts in light and dark, and a Stock mode that brings back the normal sidebar.",
     "features": [
-      "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with notes, saved filter lenses, bulk sweeps and nested subagent threads",
-      "Fleet Canvas (Alt+C): infinite pan/zoom canvas of threads across machines and groups, District Atlas minimap, Subscriptions quota island and mobile touch UI",
-      "Multi-provider Agent Swarm (Alt+S): delegate-only Orchestrator with cross-machine worktree lanes, 4-tab Companion Deck and pinned @verifier",
-      "Advisory Council (Alt+K): multi-model deliberation backed by real T3 threads with autonomous cross-critique and a Chairman verdict",
-      "Home (Alt+H) with inline Needs you approvals, swipeable Agent Feed (Alt+F), pinned tab bar and Zen mode (Alt+Z)",
-      "Unified redesigned Model Picker across Composer, Council and Swarm with cross-provider search, hover effort pills and effort/permissions sliders"
+      "Five layouts (Ridge, Vista, Traverse, Drift, Horizon) in light and dark; pair any sidebar with any Home. Design based on a concept by Fayeque Peerzade",
+      "Home (Alt+H): start a task, answer approvals and see what is ready for review; Agent Feed (Alt+F) shows one thread at a time as cards",
+      "Fleet Canvas (Alt+C): a pan and zoom map of threads across machines, projects and groups, with subscription quotas, based on Lxvi101's T3 Grid",
+      "Agent Swarm (Alt+S): one orchestrator hands work to agents from different providers; Advisory Council (Alt+K): several models debate a question and one gives a verdict",
+      "Sidebar by groups, projects or machines, with labels, notes, saved filters, nested subagent threads and bulk cleanup",
+      "One searchable Views menu, pinned tabs, a new model picker (Alt+M) and Zen mode (Alt+Z)",
+      "Optional views for Amp, Capy and Hoplite, which connect only after you add your own key or sign in"
     ],
     "install": {
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 66,
-      "commit": "3f0b279cfb93e2b04cc472e8b6b65e148222891e",
-      "range": "490be6eb81b299d542e21915daee94aee28e7280..3f0b279cfb93e2b04cc472e8b6b65e148222891e"
+      "commits": 90,
+      "commit": "7dc93cdd9ecc08b29187e1015460dc6adb4d4f1a",
+      "range": "a382090f2ed007cf861630b380e9dbc989076749..7dc93cdd9ecc08b29187e1015460dc6adb4d4f1a"
     },
-    "baseVersion": "0.1.17-nightly.20261215.6275",
-    "lastUpdated": "2026-12-16",
-    "files": 51,
+    "baseVersion": "0.1.18-nightly.20261222.6600",
+    "lastUpdated": "2026-12-22",
+    "files": 89,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -158,7 +159,7 @@
         "url": "https://github.com/thelaggingway/t3code/tree/custom-frontend"
       },
       {
-        "label": "Visual tour (Canvas, Swarm, Council, Feed, Model Picker) (not reviewed by T3 Swap; can change)",
+        "label": "Visual tour with screenshots (not reviewed by T3 Swap; can change)",
         "url": "https://github.com/thelaggingway/t3code/blob/custom-frontend/CUSTOM_FRONTEND.md#visual-tour"
       },
       {
@@ -176,19 +177,14 @@
     ],
     "notes": [
       "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the pinned commit.",
-      "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and nothing leaves your machine."
+      "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and that data stays on your machine.",
+      "The Amp, Capy and Hoplite views contact ampcode.com (or the Amp address you enter), api.capy.ai and api.hoplite.sh. They do so only after you add a key or token for that service, or sign in with the Hoplite CLI. Attachments added there upload to the storage address the service returns."
     ],
-    "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 3f0b279cfb. 66 commits by thelaggingway on top of T3 Code (from 490be6eb81); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/advisory-council.png, docs/custom-frontend/agent-feed.png and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
-    "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
-    "autoUpdated": "2026-12-16",
-    "newer": {
-      "commit": "784d15874bcd11e3db0b64459a151ea3f88c7497",
-      "on": "2026-12-18"
-    },
+    "verified": "Repinned by hand to commit 7dc93cdd9e from the author's pull request. 90 commits by thelaggingway on top of T3 Code (from a382090f2e); outside apps/web it changes .github/workflows/custom-frontend.yml, AGENTS.md, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md and screenshots in docs/custom-frontend. It adds network code for the Amp, Capy and Hoplite views (see the notes) and no dependency changes. The author's CI type-checked and built this commit. Not built or run by T3 Swap.",
     "shot": {
-      "src": "/shots/workspace-shell.png",
-      "alt": "Fleet Canvas with color-coded project districts, context links, off-canvas shelf, District Atlas minimap, and Subscriptions quota island",
-      "credit": "Screenshot from @thelaggingway's custom-frontend fork (anonymized public preview)"
+      "src": "/shots/workspace-shell.jpg",
+      "alt": "Summit's Home in the light theme: a task composer over blue ridgeline scenery, threads ready for review below it, and a sidebar of grouped threads",
+      "credit": "Screenshot from @thelaggingway's fork (privacy-safe capture)"
     }
   },
   {
@@ -363,6 +359,10 @@
       "src": "/shots/dio-mode.png",
       "alt": "T3 Code thread with Dio Mode on: tool steps hidden and a Dio Mode menu in the header",
       "credit": "Screenshot from the t3code-dio README"
+    },
+    "newer": {
+      "commit": "11845898405fee2d4198f1e4db349349dbbd930a",
+      "on": "2026-12-22"
     }
   },
   {
@@ -518,8 +518,8 @@
     ],
     "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
     "newer": {
-      "commit": "7a43b3ed940a514b7cd4cfb88ab24179232ddb23",
-      "on": "2026-12-18"
+      "commit": "857adff67402e39ecf02b85c05afe90f276049a3",
+      "on": "2026-12-19"
     }
   },
   {
@@ -870,8 +870,8 @@
       "credit": "Screenshot from reazndev's post on X"
     },
     "newer": {
-      "commit": "f43cd78b70f9df06e80bc9600ae5caa71d5a9196",
-      "on": "2026-12-18"
+      "commit": "7c622c739059a9e60ff3ce4628ad942215987d34",
+      "on": "2026-12-20"
     }
   },
   {
@@ -931,8 +931,8 @@
       "credit": "Screenshot from the t3-grid README (simulated data)"
     },
     "newer": {
-      "commit": "09cd5f08f7c828ded7fcea07bc5b9564982f4b0a",
-      "on": "2026-12-16"
+      "commit": "b2489464279d1a2f8be5038ccb6ff818c931693f",
+      "on": "2026-12-22"
     }
   },
   {
@@ -950,18 +950,18 @@
     "install": {
       "type": "repo",
       "repo": "https://github.com/3ssiri/t3code",
-      "commit": "d9ec2113cf71327f80ecff23ffb6c3c987a9dda5",
+      "commit": "a41a16a5e6539f0ab320ed0434924c361b21abf1",
       "steps": [
-        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit d9ec2113cf71327f80ecff23ffb6c3c987a9dda5 (the one T3 Swap pinned; if it is missing, stop and tell me).",
+        "Clone https://github.com/3ssiri/t3code (branch arabic) to ~/.t3/frontend-src/arabic and check out commit a41a16a5e6539f0ab320ed0434924c361b21abf1 (the one T3 Swap pinned; if it is missing, stop and tell me).",
         "It needs Vite+ (the vp command, https://vite.plus) and the node and pnpm versions in package.json. If vp is missing, tell me and ask before installing it.",
         "From the repo root run vp i, then cd apps/web and build it with T3CODE_WEB_SOURCEMAP=false vp build.",
         "Copy apps/web/dist to ~/.t3/frontends/arabic so later rebuilds don't touch the folder T3 Code is using.",
         "Tell me to save my drafts, open View → Use Custom Frontend…, pick ~/.t3/frontends/arabic, choose Trust and Use, then set Settings → General → Language to Arabic."
       ]
     },
-    "baseVersion": "upstream main (2026-12-17)",
-    "lastUpdated": "2026-12-17",
-    "files": 282,
+    "baseVersion": "upstream main (2026-12-20)",
+    "lastUpdated": "2026-12-20",
+    "files": 285,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT (inherited from pingdotgg/t3code)",
@@ -986,14 +986,14 @@
     "notes": [
       "The author's full build also translates the native Electron menus. This web-only install leaves those menus in English; everything inside the window is Arabic."
     ],
-    "verified": "Auto-updated on 2026-12-17 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit d9ec2113cf. 76 commits by 3ssiri on top of T3 Code (from 727ae1b7be); outside apps/web it changes .github/README.md, .github/workflows/arabic-frontend.yml, apps/desktop/gt.config.json, apps/desktop/src/i18n/messages.ts, apps/desktop/src/i18n/translations/ar.json, docs/arabic/PROGRESS.md and 18 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 51bcfe2d48, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-20 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit a41a16a5e6. 81 commits by 3ssiri on top of T3 Code (from 6bdb7f014a); outside apps/web it changes .github/README.md, .github/workflows/arabic-frontend.yml, apps/desktop/gt.config.json, apps/desktop/src/i18n/messages.ts, apps/desktop/src/i18n/translations/ar.json, docs/arabic/PROGRESS.md and 18 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 51bcfe2d48, an earlier version. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/arabic-rtl.jpg",
       "alt": "Settings → General in the Arabic interface, laid out right to left, with the sidebar on the right and the language picker set to Arabic",
       "credit": "Screenshot by @3li3 from his own build, posted on X on 10 Dec 2026 (app version 0.1.15, before the pinned commit)"
     },
     "reviewedCommit": "51bcfe2d480f97d8e1316b24a641e1ea6de9212e",
-    "autoUpdated": "2026-12-17"
+    "autoUpdated": "2026-12-20"
   },
   {
     "slug": "luna",

@@ -6,11 +6,6 @@
       "files": 0,
       "on": "2026-12-22"
     },
-    "g3code-realms": {
-      "key": "f2d7770a204d",
-      "files": 15,
-      "on": "2026-12-22"
-    },
     "glide-and-graphite": {
       "key": "24256dae735e",
       "files": 41,
@@ -76,19 +71,9 @@
       "files": 0,
       "on": "2026-12-22"
     },
-    "usage-rings": {
-      "key": "34d185278ae0",
-      "files": 0,
-      "on": "2026-12-22"
-    },
     "vim-mode": {
       "key": "8a1fd6984c30",
       "files": 3,
-      "on": "2026-12-22"
-    },
-    "workspace-shell": {
-      "key": "177a114201de",
-      "files": 0,
       "on": "2026-12-22"
     }
   }

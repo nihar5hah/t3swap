@@ -178,7 +178,7 @@
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
     "autoUpdated": "2026-12-16",
     "newer": {
-      "commit": "8f73a4e3956fcdd103f76bb4a6aaad953caf0d2b",
+      "commit": "69ba6c1615f533c7a0600b8b15d68aacdba91d29",
       "on": "2026-12-22"
     },
     "staleText": true
@@ -763,6 +763,10 @@
       "src": "/shots/t3plus.jpg",
       "alt": "T3 Code new thread page with t3+: a dithered blue glow behind the composer, Codex and Claude pool widgets, an activity heatmap and bots in the sidebar",
       "credit": "Frame from the demo in the t3plus README"
+    },
+    "newer": {
+      "commit": "17933e58ea637801bed2f5d02567600446999e71",
+      "on": "2026-12-22"
     }
   },
   {

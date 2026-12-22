@@ -168,6 +168,7 @@ const held = [{ number: 7, title: "Auto-update held: luna" }];
 const lost = await planWith(luna, { [repoOf]: [404, {}] }, held);
 auto("takes a listing off the site when its repo is gone, and closes its issue", lost.listings[0].gone === "2026-12-22" && lost.actions.length === 1 && lost.actions[0].close === 7);
 auto("brings it back when the repo is back", !("gone" in (await planWith({ ...luna, gone: "2026-12-20" }, there)).listings[0]));
+auto("closes the issue of a listing that was removed", (await planWith(luna, there, [{ number: 9, title: "Auto-update held: some-old-listing" }])).actions[0]?.close === 9);
 const { "/branches/main": _, ...noBranch } = there;
 const commitUrl = `/commits/${luna.install.commit}`;
 auto("keeps a listing whose branch is gone while its commit is still there", !("gone" in (await planWith(luna, { ...noBranch, "/branches/main": [404, {}], [commitUrl]: [200, { sha: "x" }] })).listings[0]));

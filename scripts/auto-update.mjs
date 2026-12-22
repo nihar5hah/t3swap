@@ -382,6 +382,9 @@ export async function plan(listings, { today, issues = [] }) {
       log.push(`${l.slug}: back on the shelf`);
     }
   }
+  for (const x of issues) {
+    if (x.title.startsWith(HELD) && !listings.some((l) => HELD + l.slug === x.title)) actions.push({ close: x.number, body: "This listing is no longer on the site." });
+  }
   return { listings: next, log, actions };
 }
 

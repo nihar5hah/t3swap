@@ -741,30 +741,31 @@
     "title": "t3+: pixel-art bots, dithered glow and usage widgets",
     "author": "arjundgupta",
     "kind": "frontend",
-    "summary": "Pixel-art bots and profiles in the sidebar, a dithered glow behind a glass composer, and usage widgets under it. On T3 Code 0.1.16-nightly.20261208.5927 and newer it loads as a custom frontend, fed by a small t3+ service on your Mac.",
+    "summary": "Pixel-art bots and profiles in the sidebar, a dithered glow behind a glass composer, usage widgets under it, and a search of your settled threads. On T3 Code 0.1.16-nightly.20261208.5927 and newer it loads as a custom frontend, fed by a small t3+ service on your Mac.",
     "features": [
       "A dithered glow behind a glass composer: Bayer, Grain, Spectrum or smooth, in your theme color or your own image",
       "Bots in the sidebar with animated faces, latest messages and a subagent strip, plus profiles and a status view",
+      "A search under Settled in the sidebar finds settled threads by title, project or what was said",
       "Under the new thread composer: Codex and Claude pools, a tokens-per-day heatmap and this month's spend",
       "Thread details show the provider pool and what the thread has cost",
-      "Settings → t3+ with previews, per profile and device"
+      "Settings → t3+ with previews, per profile and device, and a Profiles only switch that turns the rest off"
     ],
     "install": {
       "type": "repo",
       "repo": "https://github.com/arjundgupta/t3plus",
       "steps": [
         "Check my T3 Code version (About T3 Code). It must be 0.1.16-nightly.20261208.5927 or newer; if not, stop and tell me.",
-        "Clone https://github.com/arjundgupta/t3plus to ~/.t3plus and check out commit f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac (the one T3 Swap reviewed; if it is missing, stop and tell me).",
-        "Read build.sh, t3plus.mjs, inject/frontend.mjs, inject/service.mjs and inject/feeds-worker.js. The service runs on this Mac, outside T3 Code.",
-        "With Node 22.2 or newer, run: sh ~/.t3plus/build.sh",
+        "Clone https://github.com/arjundgupta/t3plus to ~/.t3plus and check out commit 17933e58ea637801bed2f5d02567600446999e71 (release v0.26.0, the one T3 Swap pinned; if it is missing, stop and tell me). If ~/.t3plus already exists, fetch and check out that commit there instead, and after the build also run: node ~/.t3plus/t3plus.mjs on",
+        "Read build.sh, t3plus.mjs, inject/frontend.mjs, inject/service.mjs, inject/hub.js and inject/feeds-worker.js. The service runs on this Mac, outside T3 Code.",
+        "With Node 22.13 or newer (its tests and service need it, though its README says 22.2), run: sh ~/.t3plus/build.sh",
         "Its README then installs two launchd agents (autostart and the service) in ~/Library/LaunchAgents. Show me what they run and ask me before installing them.",
         "Run: node ~/.t3plus/t3plus.mjs setup. If T3 Code is open, it copies a folder path: tell me to open View → Use Custom Frontend…, paste it, then Trust and Use.",
         "To undo: View → Restore Bundled Frontend, then follow the README's uninstall steps."
       ],
-      "commit": "f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac"
+      "commit": "17933e58ea637801bed2f5d02567600446999e71"
     },
     "baseVersion": "0.1.16-nightly.20261208.5927 and newer",
-    "lastUpdated": "2026-12-10",
+    "lastUpdated": "2026-12-22",
     "files": null,
     "webOnly": true,
     "needsServer": false,
@@ -782,18 +783,21 @@
     ],
     "notes": [
       "Free for noncommercial use only (PolyForm Noncommercial).",
-      "On 0.1.16-nightly.20261208.5927 and newer it loads through Use Custom Frontend. Its older loader, which opens T3's debugger port, is for older builds."
+      "On 0.1.16-nightly.20261208.5927 and newer it loads through Use Custom Frontend. Its older loader, which opens T3's debugger port, is for older builds.",
+      "Picking a color for a bot also changes its project's icon color in T3 Code itself. The t3+ service does this through T3's local API, with a two-minute session that is allowed to make changes. There is no switch for it, it also happens with Profiles only on, and neither going back to the project color nor removing t3+ puts the old icon back. Projects with an emoji or a picture of their own are left alone, except a simple SVG of one or two letters on a colored square, which is replaced.",
+      "The settled search is on by default. The service looks through your settled threads and their messages in T3's database on this Mac, read only.",
+      "It cuts T3 Code's own transitions to almost nothing, unless Profiles only is on.",
+      "If T3 Code is closed, setup turns t3+ on by writing its folder into T3's desktop settings file. If T3 Code is open, you choose the folder yourself.",
+      "When the author ships a newer release, t3+ shows a command to update. It pulls the author's latest code, which T3 Swap has not checked. After these steps it stops with a git error, because the folder is on one fixed commit, not a branch. To update, use the commit pinned on this page instead."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit f4e9e73ecb: on newer builds it copies T3's own page out of the installed app (read only), adds a boot script, and the page loads t3+ from its background service. The service reads T3's local API and database and your Claude and Codex logs, runs the t3 CLI, reads ssh config for remote hosts, and checks GitHub once a day for a new t3+ release. setup writes only the custom frontend folder into T3's desktop settings, and only while T3 is closed. No change to T3's server or app. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 17933e58ea. This is release v0.26.0, one commit after the earlier pin (f4e9e73ecb, version 0.25.1). As before, on newer builds it copies T3's own page out of the installed app (read only), adds a boot script, and the page loads t3+ from its background service. The service reads T3's local API and database and your Claude and Codex logs, runs the t3 CLI, reads ssh config for remote hosts, and checks GitHub once a day for a new t3+ release. New since the earlier pin: a read-only search of settled threads, and a bot's color now goes on its project's icon through T3's local API; the earlier version only asked T3 for read access. No new outside network calls, no dependency changes, and no change to T3's server or app. The whole change was read, including the tests, which the build runs. Code unchanged since the earlier pin was not read again in full, and the README's images and video were not opened. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/t3plus.jpg",
       "alt": "T3 Code new thread page with t3+: a dithered blue glow behind the composer, Codex and Claude pool widgets, an activity heatmap and bots in the sidebar",
       "credit": "Frame from the demo in the t3plus README"
     },
-    "newer": {
-      "commit": "17933e58ea637801bed2f5d02567600446999e71",
-      "on": "2026-12-22"
-    }
+    "reviewedCommit": "f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac",
+    "autoUpdated": "2026-12-22"
   },
   {
     "slug": "repo-pages",

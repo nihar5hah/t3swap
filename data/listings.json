@@ -1567,5 +1567,66 @@
       "alt": "T3 Code with an OpenBot section above the thread list: a T3 code group with a T3 Bot agent, and the T3 OpenBot welcome page with the tagline OpenBot in T3 Code via custom frontend, no fork needed",
       "credit": "Screenshot from the author's README"
     }
+  },
+  {
+    "slug": "captains",
+    "title": "Captains: permanent agents with pixel faces in the sidebar",
+    "author": "SoulSniper-V2",
+    "kind": "component",
+    "summary": "Pins agents at the top of the T3 Code sidebar as tiles, each with one job, a pixel face and its own crew of threads. Drag a thread onto a captain to hand it off. It also adds sections, routines on a schedule and a week calendar.",
+    "features": [
+      "Captains: pin an agent with one job as a tile, and the threads it starts stay under it",
+      "Drag any thread onto a captain to add it to that captain's crew",
+      "18 pixel faces that blink and light up while the captain works; hover for its last message",
+      "Sections you make by hand, with an icon and a color; running threads collect under Working",
+      "Routines that wake a captain on a schedule, and a calendar of the week ahead",
+      "A Customize panel for tile size, thread density and what to hide"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/SoulSniper-V2/captains",
+      "steps": [
+        "Check my T3 Code version (About T3 Code). The patches cover v0.1.17 and the nightlies 0.1.18-nightly.20261219.6491, 0.1.18-nightly.20261220.6504 and 0.1.18-nightly.20261222.6600; for any other version, stop and tell me, because the installer will stop too. You need git and Vite+ (vp) installed.",
+        "Clone https://github.com/SoulSniper-V2/captains to a folder I agree to and check out commit ca8768bbf5384e2eaebc9854df7f95801132d21e (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read install.sh and the files in src/patches and src/captains. Tell me what install.sh does: it clones T3 Code at my version's release tag into ~/t3code-captains, applies one of the patches (4 sidebar files), copies in src/captains, runs vp i and builds the web app into ~/t3code-captains/dist. It does not touch the server or desktop apps.",
+        "Run: ./install.sh. It reads my version from the installed app on macOS; on Linux pass it, for example ./install.sh 0.1.17. It takes a few minutes.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, paste the folder the script printed (~/t3code-captains/dist) and choose Trust and Use. To go back, use View → Restore Bundled Frontend.",
+        "The dithered planet in the author's screenshot is a separate theme file (theme/moonlight.json); only copy it into ~/.t3/userdata/themes if I ask for it."
+      ],
+      "commit": "ca8768bbf5384e2eaebc9854df7f95801132d21e"
+    },
+    "baseVersion": "0.1.17 and 0.1.18 nightlies 20261219.6491 to 20261222.6600",
+    "lastUpdated": "2026-12-22",
+    "files": 23,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "autoUpdate": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/SoulSniper-V2/captains"
+      },
+      {
+        "label": "Post on X by @be_arsh",
+        "url": "https://x.com/be_arsh/status/2135420291517927584"
+      }
+    ],
+    "notes": [
+      "Routines are T3 Code's own scheduled tasks, created through its server from this sidebar. Each one wakes an agent with a prompt on the schedule you set, which uses your model usage.",
+      "It is built per T3 Code version: a patch for each of four builds. T3 Code Nightly 0.1.18-nightly.20261222.6614 and .6627 have no patch yet, so the installer stops there and prints a prompt for an agent. Re-run it after each T3 Code update.",
+      "Its own settings (captains, order, sections, view options) are kept in the browser's local storage under keys starting t3code:captains.",
+      "The author has only run the installer on macOS. On Linux you pass the version yourself.",
+      "The author says the new text is English only and does not pass T3 Code's own lint rules for translation and styling.",
+      "The dithered planet in the screenshot is the separate Moonlight theme from the same repository. It works without Captains and is not part of this listing's steps.",
+      "Pinned to commit ca8768bbf5 from 2026-12-22. It is a one-commit repository and the author is still pushing, so newer commits are not reviewed here and auto-update is off.",
+      "Not built or run by T3 Swap."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-22 against GitHub: SoulSniper-V2/captains at commit ca8768bbf5 (2026-12-22), MIT, not a fork, one commit. It adds 19 files in src/captains and four patches (one per supported T3 Code build) that each edit the same 4 files in apps/web: Sidebar.tsx, AppSidebarLayout.tsx, SidebarChrome.tsx and SidebarThreadRow.tsx. No package, lock, server or desktop file is touched. A pattern scan of the new files and the added patch lines found no fetch, WebSocket, external URL, eval or HTML injection. It uses T3 Code's own commands to create threads and scheduled tasks, and the browser's local storage for its settings. install.sh clones pingdotgg/t3code at the release tag, applies the first patch that fits, runs vp i and builds; it only replaces a folder it made itself. The 0.1.18-nightly.20261222.6600 patch test-applies cleanly to that tag; the two newer nightlies took none of the four. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/captains.jpg",
+      "alt": "T3 Code with six pixel-art captains at the top of the sidebar, threads in Working, Launch week and Ideas sections below, and a dithered planet behind the composer",
+      "credit": "Screenshot from the author's README"
+    }
   }
 ]

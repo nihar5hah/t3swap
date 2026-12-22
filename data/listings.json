@@ -146,10 +146,10 @@
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
       "commits": 92,
-      "commit": "69ba6c1615f533c7a0600b8b15d68aacdba91d29",
-      "range": "a382090f2ed007cf861630b380e9dbc989076749..69ba6c1615f533c7a0600b8b15d68aacdba91d29"
+      "commit": "53df8fa62b8649b43848db6906b95fa6c9051a69",
+      "range": "28f2c2db5c8643969a3e4d81e9426f96ad079212..53df8fa62b8649b43848db6906b95fa6c9051a69"
     },
-    "baseVersion": "0.1.18-nightly.20261222.6600",
+    "baseVersion": "0.1.18-nightly.20261222.6627",
     "lastUpdated": "2026-12-22",
     "files": 89,
     "webOnly": true,
@@ -186,7 +186,7 @@
       "Council seats and the swarm orchestrator start with full access permissions, and a council moves through its rounds by itself, so both can use a lot of quota. An unfinished council that arrives through the helper also continues by itself.",
       "The canvas can open terminals and web previews. Its optional Monitor GPU button runs a fixed, read-only command in a terminal every 10 seconds until you turn it off."
     ],
-    "verified": "Auto-updated on 2026-12-22 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 69ba6c1615. 92 commits by thelaggingway on top of T3 Code (from a382090f2e); outside apps/web it changes .github/workflows/custom-frontend.yml, AGENTS.md, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/README.md and 9 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-22 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 53df8fa62b. 92 commits by thelaggingway on top of T3 Code (from 28f2c2db5c); outside apps/web it changes .github/workflows/custom-frontend.yml, AGENTS.md, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/README.md and 9 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
     "autoUpdated": "2026-12-22",
     "shot": {

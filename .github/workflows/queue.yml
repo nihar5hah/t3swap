@@ -1,0 +1,131 @@
+# Clears the queue by itself: held updates, form submissions, issues and pull requests (scripts/queue.mjs).
+# An event is only a wake-up: every run reads the whole queue from GitHub. Nothing from the event is used, and pull
+# request code is never checked out or run, which is what makes pull_request_target safe here.
+# Three jobs: collect reads, decide has the AI and no write access, apply has write access and no AI.
+name: Queue
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [Auto-update listings]
+    types: [completed]
+  schedule: # GitHub skips many of these, so an answer can take a couple of hours
+    - cron: "7,23,37,53 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: Only print what would change
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: queue
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'nihar5hah/t3swap'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read # the day's budget is counted from the decisions-<n> artifacts
+    outputs:
+      work: ${{ steps.collect.outputs.work }}
+      ai: ${{ steps.collect.outputs.ai }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Find what is waiting
+        id: collect
+        run: node scripts/queue.mjs collect --dir "$RUNNER_TEMP/queue"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.collect.outputs.work == 'true'
+        with:
+          name: queue
+          overwrite: true
+          path: ${{ runner.temp }}/queue
+          retention-days: 7
+
+  decide:
+    needs: collect
+    if: needs.collect.outputs.work == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      asked: ${{ steps.decide.outputs.asked }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: queue
+          path: ${{ runner.temp }}/queue
+      - name: Install Claude Code
+        if: needs.collect.outputs.ai == 'true'
+        continue-on-error: true # without it, what code settles alone still goes through, and apply ends red
+        run: npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.352
+      - name: Ask Claude, twice for anything that publishes
+        id: decide
+        run: node scripts/queue.mjs decide --dir "$RUNNER_TEMP/queue"
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() # a job that died halfway still counts against the day's budget
+        with:
+          name: decisions-${{ steps.decide.outputs.asked || 0 }}
+          path: ${{ runner.temp }}/queue/decisions.json
+          overwrite: true
+          retention-days: 7
+
+  apply:
+    needs: [collect, decide]
+    if: needs.collect.outputs.work == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: queue
+          path: ${{ runner.temp }}/queue
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: decisions-${{ needs.decide.outputs.asked }}
+          path: ${{ runner.temp }}/queue
+      - name: Check it all again, commit, push, then answer
+        run: node scripts/queue.mjs apply --dir "$RUNNER_TEMP/queue" ${{ inputs.dry && '--dry' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

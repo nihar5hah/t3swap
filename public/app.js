@@ -278,11 +278,12 @@ if (grid) {
     const q = search.value.trim().toLowerCase();
     let shown = 0;
     for (const card of cards) {
-      const visible = (kind === "all" || card.dataset.kind === kind) && (!q || card.dataset.text.includes(q));
+      const visible = (kind === "all" || card.dataset.kind === kind) && q.split(/\s+/).every((word) => card.dataset.text.includes(word));
       card.hidden = !visible;
       if (visible) shown += 1;
     }
     empty.hidden = shown > 0;
+    copyStatus.textContent = q ? `${shown} listing${shown === 1 ? "" : "s"}` : "";
   };
   const place = (chip) => {
     pill.parentElement.style.setProperty("--x", `${chip.offsetLeft}px`);
@@ -362,11 +363,11 @@ if (form) {
       const r = await res.json();
       if (r.outcome === "accepted" || r.outcome === "updated") {
         status.dataset.state = "ok";
-        say(`${r.outcome === "updated" ? "Updated" : "Accepted"}: ${r.title}`, [r.rebuilding ? "It will be live in about a minute." : "It will be live on the next deploy."], { href: r.url, text: "Open its page" });
+        say(`${r.outcome === "updated" ? "Updated" : "Accepted"}: ${r.title}`, [r.rebuilding ? "It will be live in about a minute." : "It will be live on the next deploy.", "Pushed something newer later? Submit the same link again."], { href: r.url, text: "Open its page" });
         form.reset();
       } else if (r.outcome === "review") {
         status.dataset.state = "review";
-        say("Sent for a quick review.", [...r.reasons, "Nothing else to do: a person will check it on stock T3 Code and list the part that works."]);
+        say("Sent for a quick review.", [...r.reasons, "Nothing else to do: a person will look at it. That can take a few days."]);
         form.reset();
       } else if (r.outcome === "spotted") {
         status.dataset.state = "review";

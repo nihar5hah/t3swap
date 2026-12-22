@@ -31,11 +31,22 @@ let failed = 0;
   const [a, b] = listings.filter((l) => l.install.type === "branch");
   Object.assign(a, { autoUpdated: "2026-12-15", reviewedCommit: a.install.commit });
   b.newer = { commit: "c".repeat(40), on: "2026-12-15" };
+  // A listing the form published by itself (build.mjs marks those `auto`).
+  const form = listings.find((l) => l.install.type === "branch" && l !== a && l !== b && !l.autoUpdated);
+  form.auto = true;
   writeFileSync(file, JSON.stringify(listings));
   const page = (l) => readFileSync(join(import.meta.dirname, "dist/f", l.slug, "index.html"), "utf8");
   const shown = build({ LISTINGS: file }) === 0 && page(a).includes("Auto-updated on 2026-12-15") && page(a).includes("Pinned at") && !page(a).includes("Reviewed at") && page(b).includes("Newer version available, not reviewed");
   console.log(`${shown ? "ok  " : "FAIL"} pages show auto-updated and newer-version marks`);
   failed += !shown;
+  const say = (name, ok) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}`); failed += !ok; };
+  const dist = (path) => readFileSync(join(import.meta.dirname, "dist", path), "utf8");
+  const claims = /Reviewed at|T3 Swap reviewed/;
+  say("never says reviewed about a listing the form published", !claims.test(page(form)) && !claims.test(dist(`f/${form.slug}.md`)) && page(form).includes("Pinned at"));
+  // T3 Code 0.1.16 dropped the task, so a command line that chains it never reaches the build.
+  say("no command line runs the typecheck task T3 Code dropped", !/typecheck &amp;&amp;/.test(dist("index.html") + listings.map(page).join("")));
+  const shot = listings.find((l) => l.shot && !l.shot.small);
+  say("a listing's link preview is its own screenshot", page(shot).includes(`og:image" content="https://t3swap.vercel.app${shot.shot.src}"`));
 }
 const clean = build() === 0;
 console.log(`${clean ? "ok  " : "FAIL"} the real listings build`);

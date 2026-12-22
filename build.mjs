@@ -20,12 +20,14 @@ const listings = [...own, ...submitted.listings];
 const spotted = JSON.parse(readFileSync(process.env.SPOTTED ?? join(root, "data/spotted.json"), "utf8"));
 
 // Downloads the listings that passed the submission checker (scripts/submissions.mjs). A listing that fails a rule
-// is left out with a warning; if GitHub can't be reached, the site builds without them.
+// is left out with a warning; if GitHub can't be reached, a local build goes on without them.
 async function loadSubmissions(own) {
   let accepted;
   try {
     accepted = await loadAccepted({ withImages: true });
   } catch (e) {
+    // On the live site, fail the build instead: Vercel then keeps the last good deploy, with every listing on it.
+    if (process.env.VERCEL_ENV === "production") throw e;
     console.warn(`warning: could not load submissions (${e.message}); building without them`);
     return { listings: [], images: [] };
   }
@@ -37,7 +39,7 @@ async function loadSubmissions(own) {
       checkListing(l, root);
       if (l.shot) result.images.push({ name: l.shot.src.slice("/shots/".length), bytes: image });
       taken.add(l.slug);
-      result.listings.push(l);
+      result.listings.push({ ...l, auto: true });
     } catch (e) {
       console.warn(`warning: left out submitted listing ${JSON.stringify(l.slug)}: ${e.message}`);
     }
@@ -51,14 +53,23 @@ const kindLabel = (k) => (k === "frontend" ? "Whole UI" : "Component");
 const scopeTag = (l) =>
   (l.needsServer ? '<span class="warn">needs server</span>' : l.webOnly ? "<span>web only</span>" : "<span>web + client code</span>") +
   (l.service ? '<span class="warn">own background service</span>' : "");
+const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+// "built on 0.1.17 · 6275" for a release or nightly, "built on main, 9 Dec" for a commit between them.
 const versionTag = (l) => {
-  const v = l.testedOn ?? l.baseVersion;
-  const m = /^0\.1\.16-nightly\.\d{8}\.(\d+)$/.exec(v);
-  return m ? `0.1.16 · ${m[1]}` : (/\((\d{4}-\d{2}-\d{2})\)/.exec(v)?.[1] ?? v);
+  const [, release, nightly] = /(\d+\.\d+\.\d+)(?:-nightly\.\d{8}\.(\d+))?/.exec(l.baseVersion) ?? [];
+  const date = /\d{4}-\d{2}-\d{2}/.exec(l.baseVersion)?.[0];
+  return `built on ${release ? `${release}${nightly ? ` · ${nightly}` : ""}` : date ? `main, ${day(date)}` : l.baseVersion}`;
 };
+// Nobody read these before they went live: the form's checker or the auto-updater put them there.
+const unread = (l) => l.auto || l.autoUpdated;
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const agentLink = (l) => `${SITE}/f/${l.slug}.md`;
 const spotLink = (s) => `${SITE}/s/${s.handle.toLowerCase()}.md`;
+
+// T3 Code dropped the per-package typecheck task in 0.1.16.
+const CHECK = "vp run check apps/web from the repo root (on a T3 Code older than 0.1.16: vp run typecheck in apps/web)";
+const CHECK_NOTE = "Only type errors need fixing, not lint or formatting.";
+const AFTER = `To go back: View → Restore Bundled Frontend. After T3 Code updates, follow "Keep your fork up to date" in ${DOCS}, or rerun the author's installer if this listing has one.`;
 
 // What an agent is told for a spotted build: there is no code, so it rebuilds what the screenshot shows.
 const spotPrompt = (s) => `Build something like "${s.title}" by @${s.handle} in my T3 Code custom frontend. There is no code to copy: work from their screenshot.
@@ -71,7 +82,7 @@ Their post on X: ${s.url}
    curl -fsSL ${SITE}${s.image} -o reference.jpg
 3. Rebuild what you see in apps/web only, reusing T3 Code's own components and styles where they fit. Do not change apps/server or apps/desktop. If part of it needs the server or another service, build only the web part and tell me what is missing.
 4. Show me a plan before you write a lot of code, and ask me about anything the screenshot does not make clear.
-5. Run vp i, then in apps/web run vp run typecheck. Build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist.
+5. Run vp i, then ${CHECK}. ${CHECK_NOTE} Build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist.
 6. The design is @${s.handle}'s. If I share what you build, it should credit them: ${s.url}`;
 
 // --- What an agent is told to do. The same text goes in the copy box and the .md page.
@@ -83,6 +94,7 @@ function applySteps(l) {
       `Before running anything, read the code: building it runs the author's code as me, and loading it gives it my T3 Code permissions. Tell me if anything reaches outside the web UI.`,
       ...i.steps,
       ...(l.notes?.length ? [`Listing notes: ${l.notes.join(" ")}`] : []),
+      AFTER,
     ];
     let n = 0;
     // Indented lines are commands under the step before them.
@@ -95,7 +107,7 @@ function applySteps(l) {
           `   curl -fsSL ${SITE}/patches/${i.patch} | git apply --3way`,
         ]
       : [
-          `Fetch the commit T3 Swap ${l.autoUpdated ? "pinned (auto-updated by a script, not reviewed by a person; not the branch, which its author can still change)" : "reviewed (not the branch, which its author can still change)"} and cherry-pick its commits oldest first, skipping merge commits. If the fetch fails, stop and tell me:`,
+          `Fetch the commit T3 Swap ${unread(l) ? "pinned (checked by a script, not reviewed by a person; not the branch, which its author can still change)" : "reviewed (not the branch, which its author can still change)"} and cherry-pick its commits oldest first, skipping merge commits. If the fetch fails, stop and tell me:`,
           `   git fetch ${i.repo}.git ${i.commit}`,
           `   git log --stat --no-merges ${i.range}   (read these ${i.commits} commits first)`,
           `   git cherry-pick $(git rev-list --reverse --no-merges ${i.range})`,
@@ -105,21 +117,22 @@ function applySteps(l) {
     `1. Work in my checkout of github.com/pingdotgg/t3code, on a new branch from the release tag that matches my installed T3 Code (About T3 Code shows the version; the tag is v<version>).`,
     `2. ${get[0]}`,
     ...get.slice(1),
-    `3. If anything conflicts, keep the intent of both sides and tell me what you changed.${l.notes?.length ? " Listing notes: " + l.notes.join(" ") : ""}`,
-    `4. Read the diff before building: building runs the author's code as me, and loading it gives it my T3 Code permissions. Tell me if anything reaches outside the web UI, and do not keep changes to AGENTS.md, CLAUDE.md or .github/ unless I say so.`,
-    `5. Run vp i, then in apps/web run vp run typecheck${tests}.`,
+    `3. This was built on ${l.baseVersion}. If anything conflicts on a newer T3 Code, keep the intent of both sides and tell me what you changed.${l.notes?.length ? " Listing notes: " + l.notes.join(" ") : ""}`,
+    `4. Read the diff before building: building runs the author's code as me, and loading it gives it my T3 Code permissions. Tell me if anything reaches outside the web UI, and do not keep changes to AGENTS.md, CLAUDE.md, .agents/ or .github/ unless I say so.`,
+    `5. Run vp i, then ${CHECK}${tests}. ${CHECK_NOTE}`,
     `6. Build with vp build in apps/web. Then tell me to open View → Use Custom Frontend… and pick apps/web/dist.`,
+    `7. ${AFTER}`,
   ].join("\n");
 }
 const agentPrompt = (l) =>
   `Add the T3 Swap listing "${l.title}" by @${l.author} to my T3 Code custom frontend.\nFull details: ${agentLink(l)}\nBuilt on: ${l.baseVersion}${autoLine(l)}\n\n${applySteps(l)}`;
 // Auto-update marks (scripts/auto-update.mjs). The script moves pins; it never reviews them.
-const autoLine = (l) => (l.autoUpdated ? `\nAuto-updated on ${l.autoUpdated} by T3 Swap's scheduled check, not reviewed by a person.` : "");
+const autoLine = (l) => (l.autoUpdated ? `\nAuto-updated on ${l.autoUpdated} by T3 Swap's scheduled check, not reviewed by a person. The description was written for an earlier commit.` : "");
 const newerLine = (l) => (l.newer ? `\nNewer version available, not reviewed: ${l.install.repo}/commit/${l.newer.commit}. These steps install the pinned commit.` : "");
 
 function markdown(l) {
   const links = [
-    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : l.install.type === "branch" ? [`- Branch: ${l.install.repo}/tree/${l.install.branch}`, `- ${l.autoUpdated ? "Pinned at commit (auto-updated, not reviewed by a person)" : "Reviewed at commit"}: ${l.install.commit}`] : []),
+    ...(l.install.type === "patch" ? [`- Patch: ${SITE}/patches/${l.install.patch}`] : l.install.type === "branch" ? [`- Branch: ${l.install.repo}/tree/${l.install.branch}`, `- ${unread(l) ? "Pinned at commit (not reviewed by a person)" : "Reviewed at commit"}: ${l.install.commit}`] : []),
     ...(l.links ?? []).map((x) => `- ${x.label}: ${x.url}`),
   ];
   return `# ${l.title}
@@ -148,7 +161,7 @@ function preview(l, large = false) {
     return `<div class="pv pv-none" ${vt}><b data-dm${large ? " data-dm-large" : ""} aria-hidden="true"></b><span>No screenshot yet</span></div>`;
   }
   const img = `<img src="${esc(l.shot.src)}" alt="${esc(l.shot.alt)}" loading="${large ? "eager" : "lazy"}" decoding="async">`;
-  return `<div class="pv" ${vt}>${img}</div>${large && l.shot.credit ? `<p class="shot-credit">${esc(l.shot.credit)}</p>` : ""}`;
+  return `<div class="pv" ${vt}>${img}</div>${large ? `<p class="shot-credit">${l.shot.credit ? `${esc(l.shot.credit)} · ` : ""}<a href="${esc(l.shot.src)}">Open full size</a></p>` : ""}`;
 }
 
 // --- Page chrome. Icons are Phosphor (regular), copied as files into data/icons.
@@ -169,7 +182,8 @@ const AGENTS = [
 ];
 const avatar = (author, size) =>
   `<img class="avatar" src="https://github.com/${esc(author)}.png?size=${size * 2}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
-const page = ({ title, description, path, body }) => `<!doctype html>
+// `shot` is a listing's own screenshot, for its link preview. Very small ones would look broken there.
+const page = ({ title, description, path, body, shot }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -182,14 +196,15 @@ const page = ({ title, description, path, body }) => `<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="T3 Swap">
 <meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${SITE}/og.png">
+${shot ? `<meta property="og:image" content="${SITE}${esc(shot.src)}">
+<meta property="og:image:alt" content="${esc(shot.alt)}">` : `<meta property="og:image" content="${SITE}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="T3 Swap: frontends people actually swapped in. Custom frontends for T3 Code.">
+<meta property="og:image:alt" content="T3 Swap: frontends people actually swapped in. Custom frontends for T3 Code.">`}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${SITE}/og.png">
+<meta name="twitter:image" content="${SITE}${shot ? esc(shot.src) : "/og.png"}">
 <meta name="theme-color" content="#0b0a17">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="T3 Swap for agents">
@@ -239,7 +254,7 @@ const spotCard = (s, i) => `<article class="card spot${i >= SPOT_SHOWN ? " spot-
   <div class="pv pv-spot"><img src="${esc(s.image)}" alt="${esc(`Screenshot of ${s.title} by @${s.handle}`)}" loading="lazy" decoding="async"></div>
   <div class="card-body">
     <h3>${esc(s.title)}</h3>
-    <div class="by"><img class="avatar" src="${esc(s.avatar)}" width="20" height="20" alt="" loading="lazy" decoding="async"><span>@${esc(s.handle)}</span><span class="dot" aria-hidden="true">·</span><time datetime="${esc(s.date)}">${esc(new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }))}</time></div>
+    <div class="by"><img class="avatar" src="${esc(s.avatar)}" width="20" height="20" alt="" loading="lazy" decoding="async"><span>@${esc(s.handle)}</span><span class="dot" aria-hidden="true">·</span><time datetime="${esc(s.date)}">${esc(day(s.date))}</time></div>
     <p>${esc(s.caption)}</p>
     <div class="row">
       ${copyBtn("btn-p btn-sm", `data-copy="spot-${esc(s.handle)}"`, "Copy prompt")}
@@ -279,7 +294,7 @@ function home() {
 
 <section class="band" id="shelf"><div class="wrap">
   <h2 class="rv">The shelf</h2>
-  <p class="sub rv">${count(listings.length, "listing")} from ${count(authors, "author")}. Each one runs with the stock T3 Code server and names the build it was made on.</p>
+  <p class="sub rv">${count(listings.length, "listing")} from ${count(authors, "author")}. Each one names the T3 Code build it was made on.</p>
   <div class="filters" role="toolbar" aria-label="Filter listings">
     <div class="chips">
       <span class="chip-pill" aria-hidden="true"></span>
@@ -289,7 +304,7 @@ function home() {
     </div>
     <label class="search"><span class="sr">Search listings</span><input type="search" placeholder="Search by name, author or feature" data-search></label>
   </div>
-  <div class="grid" data-grid>${listings.toSorted((a, b) => Number(!!b.shot) - Number(!!a.shot)).map(card).join("")}</div>
+  <div class="grid" data-grid>${listings.toSorted((a, b) => Number(!!b.shot) - Number(!!a.shot) || b.lastUpdated.localeCompare(a.lastUpdated)).map(card).join("")}</div>
   <div class="empty" data-empty hidden><b data-dm-lens aria-hidden="true"></b><p>Nothing matches that search. Try a shorter word, or <a href="/submit/">share a frontend</a>.</p></div>
 </div></section>
 
@@ -311,14 +326,14 @@ function home() {
     <p class="sub rv">T3 Code's desktop app can load your own build of its web UI. Each listing is a change to that UI, packaged so an agent can apply it.</p>
     <ol class="checks steps rv">
       <li><i class="pix" aria-hidden="true">01</i><span><b>Copy the prompt.</b> Paste it into any agent thread that has your t3code checkout open.</span></li>
-      <li><i class="pix" aria-hidden="true">02</i><span><b>Let the agent apply it.</b> It patches a branch on your version, checks the types and builds.</span></li>
+      <li><i class="pix" aria-hidden="true">02</i><span><b>Let the agent apply it.</b> It patches a branch on your version, sorts out conflicts, checks the types and builds. Most listings were made on an older T3 Code, so expect a few.</span></li>
       <li><i class="pix" aria-hidden="true">03</i><span><b>Swap it in.</b> In T3 Code, choose View, then Use Custom Frontend, and pick apps/web/dist.</span></li>
     </ol>
     <p class="note">Building a listing runs its author's code as you, and loading it gives it your T3 Code permissions. Read the diff before you build it. <a href="${DOCS}">Official guide ${icons.arrow}</a></p>
   </div>
-  <pre class="code rv" aria-label="The commands an agent runs"><span class="d">$</span> git switch -c t3swap v0.1.16-nightly.20261210.6017
+  <pre class="code rv" aria-label="The commands an agent runs"><span class="d">$</span> git switch -c t3swap v&lt;your version&gt;
 <span class="d">$</span> curl -fsSL ${SITE}/patches/recent-models.patch | git apply --3way
-<span class="d">$</span> cd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build</pre>
+<span class="d">$</span> vp i &amp;&amp; cd apps/web &amp;&amp; vp build</pre>
 </div></section>
 
 <div class="wrap"><div class="rail" aria-hidden="true"><b></b></div></div>
@@ -353,8 +368,8 @@ function detail(l) {
     i.type === "repo"
       ? `# Follow the steps in the agent prompt, starting from\n${esc(i.repo)}`
       : i.type === "patch"
-      ? `git switch -c ${l.slug} v&lt;your version&gt;\ncurl -fsSL ${SITE}/patches/${i.patch} | git apply --3way\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`
-      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat --no-merges ${i.range}\ngit cherry-pick $(git rev-list --reverse --no-merges ${i.range})\ncd apps/web &amp;&amp; vp run typecheck &amp;&amp; vp build`;
+      ? `git switch -c ${l.slug} v&lt;your version&gt;\ncurl -fsSL ${SITE}/patches/${i.patch} | git apply --3way\nvp i &amp;&amp; cd apps/web &amp;&amp; vp build`
+      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat --no-merges ${i.range}\ngit cherry-pick $(git rev-list --reverse --no-merges ${i.range})\nvp i &amp;&amp; cd apps/web &amp;&amp; vp build`;
   const sources = [
     ...(i.type === "patch" ? [{ label: "Patch file", url: `/patches/${i.patch}` }] : []),
     ...(l.links ?? []),
@@ -369,7 +384,7 @@ function detail(l) {
       <h1 class="h-detail">${esc(l.title)}</h1>
       <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
       <p class="lead left">${esc(l.summary)}</p>${l.autoUpdated ? `
-      <p class="note">Auto-updated on ${esc(l.autoUpdated)} to the author's newer commit by an automatic check. Not reviewed by a person.</p>` : ""}${l.newer ? `
+      <p class="note">Auto-updated on ${esc(l.autoUpdated)} to the author's newer commit by an automatic check. Not reviewed by a person. The description was written for an earlier commit.</p>` : ""}${l.newer ? `
       <p class="note warn-note">Newer version available, not reviewed: <a href="${esc(i.repo)}/commit/${l.newer.commit}">${l.newer.commit.slice(0, 10)}</a>. It didn't pass the automatic check, so the prompt still installs the pinned commit.</p>` : ""}
       <div class="pv-lg">${preview(l, true)}</div>
       ${l.features.length ? `<h2 class="h3">What changes</h2>
@@ -393,7 +408,7 @@ function detail(l) {
       </div>
       <dl class="facts">
         <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>
-        ${i.commit ? `<div><dt>${l.autoUpdated ? "Pinned at" : "Reviewed at"}</dt><dd><a href="${esc(i.repo)}/commit/${i.commit}">${i.commit.slice(0, 10)}</a>. The prompt fetches this exact commit.</dd></div>` : ""}
+        ${i.commit ? `<div><dt>${unread(l) ? "Pinned at" : "Reviewed at"}</dt><dd><a href="${esc(i.repo)}/commit/${i.commit}">${i.commit.slice(0, 10)}</a>. The prompt fetches this exact commit.</dd></div>` : ""}
         ${l.testedOn ? `<div><dt>Tested on</dt><dd>${esc(l.testedOn)}</dd></div>` : ""}
         ${l.install.commits || l.files ? `<div><dt>Size</dt><dd>${esc([l.install.commits && count(l.install.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · "))}</dd></div>` : ""}
         ${l.tests?.length ? `<div><dt>Tests</dt><dd>${l.tests.map(esc).join("<br>")}</dd></div>` : ""}
@@ -403,7 +418,7 @@ function detail(l) {
     </aside>
   </div>
 </div></section>`;
-  return page({ title: `${l.title} · T3 Swap`, description: l.summary, path: `/f/${l.slug}/`, body });
+  return page({ title: `${l.title} · T3 Code frontend · T3 Swap`, description: l.summary, path: `/f/${l.slug}/`, body, shot: l.shot?.small ? null : l.shot });
 }
 
 function submit() {
@@ -430,13 +445,13 @@ function submit() {
 function llms() {
   return `# T3 Swap
 
-> A community shelf of T3 Code custom frontends and UI components. Each listing changes only T3 Code's web UI and can be loaded with View → Use Custom Frontend in the desktop app. Fetch a listing's Markdown link for step-by-step apply instructions written for coding agents.
+> A community shelf of T3 Code custom frontends and UI components. Each listing changes T3 Code's web UI and can be loaded with View → Use Custom Frontend in the desktop app. Fetch a listing's Markdown link for step-by-step apply instructions written for coding agents.
 
 How custom frontends work: ${DOCS}
 Safety: building a listing runs its author's code as the user, and loading it gives it the user's T3 Code permissions. Read each diff before building it and tell the user if it reaches outside the web UI.
 
 ## Listings
-${listings.map((l) => `- [${l.title}](${agentLink(l)}): ${kindLabel(l.kind)} by @${l.author}. ${l.summary}`).join("\n")}
+${listings.map((l) => `- [${l.title}](${agentLink(l)}): ${kindLabel(l.kind)} by @${l.author}. ${l.summary} Built on ${l.baseVersion}.${l.needsServer ? " Part of it needs server changes a custom frontend cannot make." : ""}${l.service ? " Also runs its own background service." : ""}`).join("\n")}
 
 ## Spotted: no code, rebuild from a screenshot
 Builds people showed off on X. There is nothing to install; each link has the screenshot and steps to rebuild something like it.

@@ -48,7 +48,8 @@
     "shot": {
       "src": "/shots/model-picker.png",
       "alt": "Model picker with a Recent list, an effort slider from Low to Max, and Fast, Ultracode and permissions controls",
-      "credit": "Screenshot from a T3 Code with this frontend installed"
+      "credit": "Screenshot from a T3 Code with this frontend installed",
+      "small": true
     }
   },
   {
@@ -84,7 +85,8 @@
     "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; tests, lint and typecheck pass.",
     "shot": {
       "src": "/shots/recent-models.png",
-      "alt": "Model picker Favorites tab with a Recent heading listing five recently used models"
+      "alt": "Model picker Favorites tab with a Recent heading listing five recently used models",
+      "small": true
     }
   },
   {
@@ -121,7 +123,8 @@
     "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; 11 tests, lint and typecheck pass.",
     "shot": {
       "src": "/shots/speed-and-cache.png",
-      "alt": "Thread details card rows: Context 859k of 1m, Speed 101 tok/s, Cache 99%"
+      "alt": "Thread details card rows: Context 859k of 1m, Speed 101 tok/s, Cache 99%",
+      "small": true
     }
   },
   {
@@ -180,49 +183,6 @@
       "commit": "8f73a4e3956fcdd103f76bb4a6aaad953caf0d2b",
       "on": "2026-12-22"
     }
-  },
-  {
-    "slug": "custom-frontend-starter",
-    "title": "Custom frontend starter (prod + frontend/* branches)",
-    "author": "Mariolegar",
-    "kind": "frontend",
-    "summary": "A fork set up only to manage custom frontends: each UI change lives on its own frontend/* branch, and a prod branch merges the ones listed in frontends.txt on top of the installed version's tag. Today the only visible change is a small purple 'Frontend custom' badge in the bottom-right corner that proves the custom build loaded.",
-    "features": [
-      "prod branch = installed release tag + docs + the frontend/* branches listed in frontends.txt",
-      "Step-by-step update recipe (Spanish) to rebase every frontend/* branch onto a new T3 Code tag",
-      "frontend/prueba: fixed 'Frontend custom' badge to confirm the custom build is active",
-      "Rules list for staying compatible: hash routing, no VITE_HTTP_URL/VITE_WS_URL, check bridge methods"
-    ],
-    "install": {
-      "type": "branch",
-      "repo": "https://github.com/Mariolegar/t3code-custom-frontends",
-      "branch": "prod",
-      "commits": 3,
-      "commit": "9739b191918b7450ebbdd8adc5e6a36f3ab73aef",
-      "range": "c3f945a901735bfe5ac7060e6675bab1b9cc4126..9739b191918b7450ebbdd8adc5e6a36f3ab73aef"
-    },
-    "baseVersion": "upstream main (2026-12-09)",
-    "lastUpdated": "2026-12-09",
-    "files": 5,
-    "webOnly": true,
-    "needsServer": false,
-    "license": "MIT",
-    "links": [
-      {
-        "label": "Branch on GitHub",
-        "url": "https://github.com/Mariolegar/t3code-custom-frontends/tree/prod"
-      },
-      {
-        "label": "CUSTOM_FRONTENDS.md (workflow, Spanish) (not reviewed by T3 Swap; can change)",
-        "url": "https://github.com/Mariolegar/t3code-custom-frontends/blob/prod/CUSTOM_FRONTENDS.md"
-      },
-      {
-        "label": "frontends.txt (not reviewed by T3 Swap; can change)",
-        "url": "https://github.com/Mariolegar/t3code-custom-frontends/blob/prod/frontends.txt"
-      }
-    ],
-    "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub: 3 commits on top of upstream, pinned to commit 9739b19191. Outside apps/web it also changes AGENTS.md, CUSTOM_FRONTENDS.md, frontends.txt. No server or desktop changes. Not built or run by T3 Swap."
   },
   {
     "slug": "right-sidebar-activity-bar",
@@ -368,23 +328,22 @@
     "features": [
       "Thread details panel closed by default on new threads; a per-thread open choice is remembered",
       "Opening Thread details with the shortcut keeps composer focus (Ctrl+Shift+B on Linux)",
-      "Applied as two small patch files to the official source at your installed version tag, then built as apps/web/dist",
-      "Linux: systemd user units rebuild the patched frontend after every T3 Code update; macOS/Windows are manual"
+      "Applied as two small patch files to the official source at your installed version tag, then built as apps/web/dist"
     ],
     "install": {
       "type": "repo",
-      "repo": "https://github.com/mateusfbsoares/quiet-details",
+      "repo": "https://github.com/mateusfbsoares/t3-patches",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, apply the two patches in order:",
-        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/cb876cafc2eeeddbd1dd998432a418c5aed2dee0/patches/0001-thread-details-closed-by-default.patch | git apply --3way",
-        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/quiet-details/cb876cafc2eeeddbd1dd998432a418c5aed2dee0/patches/0002-thread-details-open-keeps-focus.patch | git apply --3way",
-        "Skip the repo's install.sh unless I ask: it adds systemd user services that rebuild in the background.",
-        "Build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/t3-patches/95d13973fbbeb03debb5e55d2ead3d49a2b38528/patches/frontend/quiet-details/0001-thread-details-closed-by-default.patch | git apply --3way",
+        "   curl -fsSL https://raw.githubusercontent.com/mateusfbsoares/t3-patches/95d13973fbbeb03debb5e55d2ead3d49a2b38528/patches/frontend/quiet-details/0002-thread-details-open-keeps-focus.patch | git apply --3way",
+        "Use only these two patches. Skip the repo's other patches and its install scripts unless I ask.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
       ],
-      "commit": "cb876cafc2eeeddbd1dd998432a418c5aed2dee0"
+      "commit": "95d13973fbbeb03debb5e55d2ead3d49a2b38528"
     },
     "baseVersion": "upstream main (2026-12-08)",
-    "lastUpdated": "2026-12-15",
+    "lastUpdated": "2026-12-17",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
@@ -392,11 +351,11 @@
     "links": [
       {
         "label": "Repository",
-        "url": "https://github.com/mateusfbsoares/quiet-details"
+        "url": "https://github.com/mateusfbsoares/t3-patches"
       },
       {
         "label": "Patches (not reviewed by T3 Swap; can change)",
-        "url": "https://github.com/mateusfbsoares/quiet-details/tree/main/patches"
+        "url": "https://github.com/mateusfbsoares/t3-patches/tree/main/patches/frontend/quiet-details"
       },
       {
         "label": "Upstream discussion #15119",
@@ -404,13 +363,8 @@
       }
     ],
     "notes": [],
-    "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit cb876cafc2. The 1 new commit since fb1bd1916e changes README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit fb1bd1916e, an earlier version. Not built or run by T3 Swap.",
-    "reviewedCommit": "fb1bd1916e03e4223c07a7bfdd579581a72780d0",
-    "autoUpdated": "2026-12-16",
-    "newer": {
-      "commit": "98016d569b0fff0eee69c5651dd25efcc8afac98",
-      "on": "2026-12-17"
-    }
+    "verified": "Checked by T3 Swap on 2026-12-22 against GitHub at commit 95d13973fb: two small patches that change 2 files in apps/web, and both apply cleanly on v0.1.16, v0.1.17 and 0.1.18-nightly.20261222.6614. No network calls. No server or desktop changes. The author moved them here from quiet-details, which is archived. Not built or run by T3 Swap.",
+    "autoUpdate": false
   },
   {
     "slug": "usage-rings",
@@ -736,8 +690,8 @@
     "license": "MIT",
     "links": [
       {
-        "label": "Branch on GitHub",
-        "url": "https://github.com/Guria/t3code/tree/t3/thread-tags-explainer-video"
+        "label": "Pinned commit on GitHub",
+        "url": "https://github.com/Guria/t3code/tree/680864981226ceefe6a4e60ac171f8e6bc6ac616"
       },
       {
         "label": "Post on X",
@@ -833,7 +787,7 @@
         "   git diff --binary a24bb3dee8a3b8af863e6ad610e0fb999738b82f 7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d -- apps/web packages/contracts packages/client-runtime packages/shared > repo-pages.diff",
         "   git apply --3way repo-pages.diff",
         "Leave out his apps/server, apps/desktop, apps/mobile and packages/source-control-* changes: a custom frontend cannot change the server.",
-        "Run vp i, then in apps/web run vp run typecheck, build with vp build, and tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+        "Run vp i, then vp run check apps/web from the repo root (on a T3 Code older than 0.1.16: vp run typecheck in apps/web; only type errors matter), build with vp build in apps/web, and tell me to open View → Use Custom Frontend… and pick apps/web/dist."
       ]
     },
     "baseVersion": "upstream main (2026-12-11)",
@@ -1191,7 +1145,7 @@
         "   git apply --3way g3code-realms.diff",
         "Leave out GSEMET_FORK.md and the change to AGENTS.md: they are notes for his fork, not part of the UI.",
         "It was written on an upstream nightly from 2026-12-09, so on another release some files can conflict, Sidebar.tsx most likely. Tell me which files conflict before you resolve anything, and stop if a conflict is more than a few lines.",
-        "Run vp i, then in apps/web run vp run typecheck, build with vp build, and copy apps/web/dist to ~/.t3/frontends/g3code-realms so later rebuilds don't touch the folder T3 Code is using.",
+        "Run vp i, then vp run check apps/web from the repo root (on a T3 Code older than 0.1.16: vp run typecheck in apps/web; only type errors matter), build with vp build in apps/web, and copy apps/web/dist to ~/.t3/frontends/g3code-realms so later rebuilds don't touch the folder T3 Code is using.",
         "Tell me to save my drafts, open View → Use Custom Frontend…, pick ~/.t3/frontends/g3code-realms and choose Trust and Use. To go back, use the same menu to switch to the built-in frontend."
       ]
     },

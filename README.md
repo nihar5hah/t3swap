@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-The 27 listings below were added by hand, from 26 authors, as of 2026-12-16. New ones arrive through
+The 26 listings below were added by hand, from 25 authors, as of 2026-12-22. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -52,7 +52,6 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [Recent models in the picker](https://t3swap.vercel.app/f/recent-models/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
 | [Speed and cache rate per thread](https://t3swap.vercel.app/f/speed-and-cache/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
 | [Workspace shell with groups, Fleet Canvas and Mission Control](https://t3swap.vercel.app/f/workspace-shell/) | Whole UI | [@thelaggingway](https://github.com/thelaggingway) |
-| [Custom frontend starter (prod + frontend/* branches)](https://t3swap.vercel.app/f/custom-frontend-starter/) | Whole UI | [@Mariolegar](https://github.com/Mariolegar) |
 | [Right-hand sidebar with activity bar](https://t3swap.vercel.app/f/right-sidebar-activity-bar/) | Component | [@abdurahmon27](https://github.com/abdurahmon27) |
 | [Subscription quota cards in the sidebar](https://t3swap.vercel.app/f/quota-sidebar/) | Component | [@Nnnnobel](https://github.com/Nnnnobel) |
 | [Dio Mode + Persian typography](https://t3swap.vercel.app/f/dio-mode/) | Whole UI | [@omid3098](https://github.com/omid3098) |
@@ -96,12 +95,13 @@ There are two ways onto the shelf, and each listing page says which one it took:
 
 What every listing gets, either way:
 
-- **Web UI only.** A listing must run with the stock T3 Code server. For every branch listing, the changed files
+- **Web UI only.** A listing must load in the stock T3 Code app. If part of one needs the server, or it runs its own
+  background service, its card and page say so. For every branch listing, the changed files
   were compared against upstream on GitHub: none touches `apps/server` or `apps/desktop`.
 - **Pinned to exact commits.** For a listing that lives in its author's repo, the prompt fetches one exact commit
   and cherry-picks an exact range of commits, not the author's branch. If the author pushes later, the pin moves
   only when the new code passes the automatic checks ([auto-updates](#auto-updates)); otherwise the page says
-  "Newer version available, not reviewed" and keeps the old pin. The two patches hosted here change only through
+  "Newer version available, not reviewed" and keeps the old pin. The patches hosted here change only through
   this repo's own commits.
 - **Strict listing data.** The build refuses a listing whose repo, branch, commit range or links do not match a
   strict shape, or whose text holds a line break or a hidden character, so a field cannot add its own step to a

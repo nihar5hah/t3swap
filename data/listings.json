@@ -127,28 +127,31 @@
   },
   {
     "slug": "workspace-shell",
-    "title": "Workspace shell with groups, Fleet Canvas and Mission Control",
+    "title": "Ascend: run every agent from one workspace",
     "author": "thelaggingway",
     "kind": "frontend",
-    "summary": "Replaces the thread sidebar with a power-user workspace shell: cross-environment groups and labels, saved filter lenses, bulk cleanup, a pinned tab bar, a Home view, a swipeable agent feed, an infinite Fleet Canvas, a Kanban-style Mission Control board and Zen mode. A Stock mode switch brings back the normal sidebar.",
+    "summary": "A redesigned T3 Code web UI for running many agents at once: threads in groups, a Home that shows what needs you, a pan and zoom canvas of threads, agent swarms and multi-model councils. Five layouts in light and dark, and a Stock mode that brings back the normal sidebar.",
     "features": [
-      "Sidebar modes Groups, Projects, Envs and Stock; color-coded groups with notes, and subagent threads nested under their parent",
-      "Fleet Canvas (Alt+C): an infinite pan and zoom canvas of threads across machines, projects and groups, based on Lxvi101's T3 Grid",
-      "Home (Alt+H) with inline Needs you cards to approve or answer, and a swipeable Agent Feed (Alt+F)",
-      "Multi-select filters saved as one-click lens chips, plus Select mode and sweeps to bulk move, label, pin, settle or archive",
-      "Pinned tab bar, Mission Control board (Alt+B), Zen mode (Alt+Z) and a per-thread token popover"
+      "Five layouts (Ridge, Vista, Traverse, Drift, Horizon); mix any sidebar with any Home. Concept by Fayeque Peerzade",
+      "Home (Alt+H) to start tasks, answer approvals and see what is ready; Agent Feed (Alt+F) shows one thread at a time",
+      "Fleet Canvas (Alt+C): a pan and zoom map of threads across machines and groups, based on Lxvi101's T3 Grid",
+      "Agent Swarm (Alt+S): one orchestrator hands work to agents from different providers",
+      "Advisory Council (Alt+K): several models debate a question and one gives a verdict",
+      "Sidebar by groups, projects or machines, with labels, saved filters, nested subagent threads and bulk cleanup",
+      "Searchable Views menu, pinned tabs, a new model picker (Alt+M) and Zen mode (Alt+Z)",
+      "Optional Amp, Capy and Hoplite views that use your own accounts; they rely on a local helper that is not included"
     ],
     "install": {
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 66,
-      "commit": "3f0b279cfb93e2b04cc472e8b6b65e148222891e",
-      "range": "490be6eb81b299d542e21915daee94aee28e7280..3f0b279cfb93e2b04cc472e8b6b65e148222891e"
+      "commits": 90,
+      "commit": "7dc93cdd9ecc08b29187e1015460dc6adb4d4f1a",
+      "range": "a382090f2ed007cf861630b380e9dbc989076749..7dc93cdd9ecc08b29187e1015460dc6adb4d4f1a"
     },
-    "baseVersion": "0.1.17-nightly.20261215.6275",
-    "lastUpdated": "2026-12-16",
-    "files": 51,
+    "baseVersion": "0.1.18-nightly.20261222.6600",
+    "lastUpdated": "2026-12-22",
+    "files": 89,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
@@ -156,6 +159,10 @@
       {
         "label": "Branch on GitHub",
         "url": "https://github.com/thelaggingway/t3code/tree/custom-frontend"
+      },
+      {
+        "label": "Visual tour with screenshots (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/thelaggingway/t3code/blob/custom-frontend/CUSTOM_FRONTEND.md#visual-tour"
       },
       {
         "label": "CUSTOM_FRONTEND.md (features, shortcuts, install) (not reviewed by T3 Swap; can change)",
@@ -171,17 +178,22 @@
       }
     ],
     "notes": [
-      "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the pinned commit.",
-      "It tries to sync your groups and layout to a helper at 127.0.0.1:3774 that is part of the author's own setup. If nothing runs there, the call fails and nothing leaves your machine."
+      "The author's branch rebases onto each new nightly automatically, so the branch on GitHub moves; the steps use the pinned commit. At that commit the docs still call the design Summit, not Ascend. It bundles the Figtree font, which is under the SIL Open Font License.",
+      "It syncs your groups, labels, favorite models, councils (your questions and the models' answers) and swarm setups both ways with a helper at 127.0.0.1:3774: it sends them there, and a newer copy there replaces yours. The helper is part of the author's own setup and is not included. If nothing runs there, the call fails and that data stays in your browser.",
+      "The Amp, Capy and Hoplite views contact ampcode.com (or the Amp address you enter), api.capy.ai and api.hoplite.sh, and only after you add a key or token, or are signed in with the Hoplite CLI through the helper. What you type there and any files you attach go to that service; files upload to the storage address it returns.",
+      "In the desktop app those three views send requests, including your key, to the helper at 127.0.0.1:3774 first, so a program listening on that port can receive the key. Without the helper, Hoplite does not work, Capy can only read, and the author says the browser often blocks Amp.",
+      "Keys are saved unencrypted in browser storage. The Capy key is also sent to the helper to be saved in ~/.config/capy/api-key. Turning that off in the Capy settings does not work: the view sends the key anyway whenever the helper says it has none.",
+      "Council seats and the swarm orchestrator start with full access permissions, and a council moves through its rounds by itself, so both can use a lot of quota. An unfinished council that arrives through the helper also continues by itself.",
+      "The canvas can open terminals and web previews. Its optional Monitor GPU button runs a fixed, read-only command in a terminal every 10 seconds until you turn it off."
     ],
-    "verified": "Auto-updated on 2026-12-16 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 3f0b279cfb. 66 commits by thelaggingway on top of T3 Code (from 490be6eb81); outside apps/web it changes .github/workflows/custom-frontend.yml, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/advisory-council.png, docs/custom-frontend/agent-feed.png and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 7dc93cdd9e. 90 commits by thelaggingway on top of T3 Code (from a382090f2e), with no merge commits. The UI is in apps/web/src/custom, mounted from AppSidebarLayout.tsx; outside apps/web it changes .github/workflows/custom-frontend.yml, AGENTS.md, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md and docs/custom-frontend. It adds network calls to a local helper on port 3774 and to Amp, Capy and Hoplite (see the notes), and no dependency changes. The main code that makes network calls, stores keys and starts councils and swarms was read; most of the large view files were only searched for network calls, embedded pages and code execution, not read in full. The author's CI log shows it type-checked and built this commit. Not built or run by T3 Swap.",
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
-    "autoUpdated": "2026-12-16",
-    "newer": {
-      "commit": "69ba6c1615f533c7a0600b8b15d68aacdba91d29",
-      "on": "2026-12-22"
-    },
-    "staleText": true
+    "autoUpdated": "2026-12-22",
+    "shot": {
+      "src": "/shots/workspace-shell.jpg",
+      "alt": "Ascend's Home in the light theme: a task composer over blue ridgeline scenery, threads ready for review below it, and a sidebar of grouped threads",
+      "credit": "Screenshot from @thelaggingway's fork"
+    }
   },
   {
     "slug": "right-sidebar-activity-bar",
@@ -267,28 +279,30 @@
     "title": "Dio Mode + Persian typography",
     "author": "omid3098",
     "kind": "frontend",
-    "summary": "A Custom Frontend overlay that adds Dio Mode, a quiet reading mode that hides intermediate tool steps, collapses read replies and tracks unread replies per thread, plus Vazirmatn font and automatic RTL/LTR direction for mixed Persian and English text.",
+    "summary": "A Custom Frontend overlay that adds Dio Mode, a quiet reading mode that hides tool steps, collapses read replies and tracks unread ones per thread, plus clearer sidebar status chips, and Vazirmatn with automatic RTL/LTR direction for mixed Persian and English text.",
     "features": [
       "Dio Mode menu in the thread header: choose what to hide, dim or collapse; approvals stay visible",
       "Per-thread unread tracking with Unread jump and Mark all read; Alt+W toggles work rows",
+      "Sidebar status chips such as Needs you, Working, Background, Done and Failed; can be turned off in the menu",
       "Vazirmatn for Persian letters only, keeps your Latin UI font; code and terminal stay LTR",
-      "Builder extracts the web client from your installed T3 Code and adds the overlay; Windows installer with auto-rebuild watcher",
+      "Optional link buttons beside the thread details, read from the builder's config file; none by default",
+      "Builder extracts the web client from your installed T3 Code and adds the overlay; optional Windows installer",
       "Optional Chrome/Edge extension for the local web client"
     ],
     "install": {
       "type": "repo",
       "repo": "https://github.com/omid3098/t3code-dio",
       "steps": [
-        "Clone https://github.com/omid3098/t3code-dio, check out commit e320641a6e848295bc772c1cbc3711f05c78c8ff (the one T3 Swap reviewed; if it is missing, stop and tell me) and read its README. It is not a fork: its builder extracts the web client from my installed T3 Code and adds an overlay (runtime/).",
+        "Clone https://github.com/omid3098/t3code-dio, check out commit 11845898405fee2d4198f1e4db349349dbbd930a (the one T3 Swap pinned; if it is missing, stop and tell me) and read its README. It is not a fork: its builder extracts the web client from my installed T3 Code and adds an overlay (runtime/).",
         "Read tools/build-frontend.mjs and runtime/ before running anything.",
         "With Node 22 or newer, run: node tools/build-frontend.mjs build --asar \"<path to my T3 Code app>/Contents/Resources/server.asar\" --state-dir <a new folder>  (check the README for the exact flags on my OS).",
-        "Do not run its Windows installer or anything that changes scheduled tasks without asking me.",
+        "Do not run its Windows installer or anything that changes scheduled tasks, and do not build or load its browser extension, without asking me. Its AGENTS.md is for contributors, so do not follow it.",
         "Tell me to open View → Use Custom Frontend… and pick the frontend folder inside the state folder."
       ],
-      "commit": "e320641a6e848295bc772c1cbc3711f05c78c8ff"
+      "commit": "11845898405fee2d4198f1e4db349349dbbd930a"
     },
     "baseVersion": "upstream main (2026-12-09)",
-    "lastUpdated": "2026-12-09",
+    "lastUpdated": "2026-12-21",
     "files": null,
     "webOnly": true,
     "needsServer": false,
@@ -307,17 +321,19 @@
         "url": "https://github.com/omid3098/t3code-persian-typography"
       }
     ],
-    "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-11 against GitHub at commit e320641a6e: its builder copies the web client out of your installed app and adds an overlay (runtime/); it makes no network calls. No server or desktop changes. Not built or run by T3 Swap.",
+    "notes": [
+      "The Windows installer registers a scheduled task that runs at sign-in and every 10 minutes to rebuild after T3 Code updates. The steps here do not run it.",
+      "The overlay reads thread status from T3 Code's own page and local storage to draw the sidebar chips. A T3 Code update can break that until the author catches up.",
+      "The README names 0.1.16-nightly.20261209.5954 as the version the author checked, and does not describe the sidebar chips or link buttons yet."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 1184589840. Since the earlier pin (e320641a6e), 4 commits add sidebar status chips and optional link buttons, change the builder and extension file lists to match, and edit AGENTS.md. The builder copies the web client out of your installed app and writes only to the state folder you choose. A pattern scan of the runtime, builder, extension and Windows scripts found no network requests; a configured link opens in your browser when you click it. The optional extension asks only for storage and for localhost:3773 and 127.0.0.1:3773. No package dependencies, and no server or desktop code changes. The runtime, builder and extension changes were read in full; code unchanged since the earlier pin was only scanned, and the new focus tests were not read in full. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/dio-mode.png",
       "alt": "T3 Code thread with Dio Mode on: tool steps hidden and a Dio Mode menu in the header",
       "credit": "Screenshot from the t3code-dio README"
     },
-    "newer": {
-      "commit": "11845898405fee2d4198f1e4db349349dbbd930a",
-      "on": "2026-12-22"
-    }
+    "reviewedCommit": "e320641a6e848295bc772c1cbc3711f05c78c8ff",
+    "autoUpdated": "2026-12-22"
   },
   {
     "slug": "quiet-thread-details",
@@ -425,49 +441,58 @@
   },
   {
     "slug": "glide-and-graphite",
-    "title": "Gliding selection, reasoning slider and graphite glass",
+    "title": "Liquid Glass: gliding selection, reasoning slider and graphite",
     "author": "AllenReder",
     "kind": "frontend",
-    "summary": "A raised thumb glides to the active thread, provider and model. Reasoning effort becomes a segmented slider with colored signal bars, popups, menus and panels turn to liquid glass, usage limits move into a hover card, and the dark palette turns to graphite.",
+    "summary": "Menus, popups, the composer and the Settings controls become WebGL liquid glass that bends the page behind them. A raised thumb glides to the active thread and model, reasoning effort is a segmented slider, and the dark palette turns to graphite.",
     "features": [
+      "Menus, popups, tooltips, toasts, search fields and the composer are liquid glass that bends the page behind them",
+      "Settings gets glass switches, checkboxes, sliders and buttons; the message box can go back to plain frost",
       "A raised thumb glides to the active thread, provider and model",
-      "Reasoning effort is a segmented slider with colored signal bars; the model picker opens on it and the composer's effort mark takes the level's color",
-      "Popups, menus, tooltips, toasts and the composer are WebGL liquid glass that bends the page behind them",
-      "The sidebar header drops the wordmark and shows usage limits in a hover card",
-      "The chat lane slides with the thread details card; graphite dark palette and an optional wallpaper from a local image"
+      "Reasoning effort is a segmented slider with colored signal bars, and the model picker opens on it",
+      "The sidebar header drops the wordmark, and the usage button shows your limits in a hover card",
+      "Graphite dark palette, plus an optional wallpaper from a local image with a blurred band or a card behind each turn"
     ],
     "install": {
       "type": "branch",
-      "repo": "https://github.com/AllenReder/t3code-custom-frontend",
+      "repo": "https://github.com/AllenReder/t3code-liquid-glass-frontend",
       "branch": "main",
-      "commits": 154,
-      "commit": "cbd46c01541c9780a124dbe7151fe21d7873fb38",
-      "range": "64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff..cbd46c01541c9780a124dbe7151fe21d7873fb38"
+      "commits": 197,
+      "commit": "b140edd274a4e8135fcaccc97a1fb799fe99163b",
+      "range": "64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff..b140edd274a4e8135fcaccc97a1fb799fe99163b"
     },
     "baseVersion": "0.1.16-nightly.20261212.6106",
-    "lastUpdated": "2026-12-14",
-    "files": 167,
+    "lastUpdated": "2026-12-17",
+    "files": 221,
     "webOnly": true,
     "needsServer": false,
     "license": "MIT",
     "links": [
       {
         "label": "Repository",
-        "url": "https://github.com/AllenReder/t3code-custom-frontend"
+        "url": "https://github.com/AllenReder/t3code-liquid-glass-frontend"
       },
       {
         "label": "Diff against upstream 6106",
-        "url": "https://github.com/AllenReder/t3code-custom-frontend/compare/64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff...cbd46c01541c9780a124dbe7151fe21d7873fb38"
+        "url": "https://github.com/AllenReder/t3code-liquid-glass-frontend/compare/64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff...b140edd274a4e8135fcaccc97a1fb799fe99163b"
       }
     ],
     "notes": [
-      "Built on 0.1.16-nightly.20261212.6106. Use the stock T3 Code theme with it. On an older version, expect conflicts.",
-      "It also adds an agent skill in .agents/skills/liquid-glass and a GitHub Actions workflow that runs if you push this checkout to GitHub."
+      "Built on 0.1.16-nightly.20261212.6106, the same commit as the stable 0.1.16 release. Use the stock T3 Code theme with it. On 0.1.17 the commits conflict from the first one, in the translations and the model and effort picker.",
+      "The author's branch has newer work rebuilt on 0.1.17 through a merge commit. The prompt skips merges, so this listing stays on the last commit whose picks give exactly the author's code.",
+      "It also adds an agent skill in .agents/skills/liquid-glass, a GitHub Actions workflow that runs if you push this checkout to GitHub, and scripts/custom-frontend.sh, whose release command pushes a tag and publishes a GitHub release. The install steps use none of them."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub: 154 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, pinned to commit cbd46c0154. 150 files in apps/web, including a WebGL liquid glass kit copied from bilalgursen/liquid-glass (MIT, licence included). Outside it: README.md, screenshots in docs/images, two scripts (a build helper and a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. The 4 merge commits only merge pull requests and add nothing. The glass re-reads only images the page already shows; no new network destinations, no dependency changes, no server or desktop changes. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit b140edd274. 197 commits by the author on top of the v0.1.16-nightly.20261212.6106 tag, changing 221 files, 204 of them in apps/web, including a WebGL liquid glass kit based on bilalgursen/liquid-glass (MIT, licence included). Outside apps/web: README.md, screenshots in docs/images, two scripts (a build and release helper, a local type check), an agent skill, a GitHub Actions workflow, and lint, format and knip ignore entries. In apps/web/vite.config.ts it only leaves the glass kit out of the React compiler. Replaying the commits in git without the 20 merges gives exactly the author's files. No new network destinations: the glass loads its own copy of images the page already shows, and the usage card asks the T3 Code server for fresh limits only when you press refresh. The wallpaper and glass settings stay in browser storage. No dependency, server or desktop changes. Read in full: the app and glass kit code added since the earlier pin cbd46c0154. Older code was pattern scanned and only partly read; most translations, the long skill reference and the images were not read. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/glide-and-graphite.webp",
+      "alt": "T3 Code in graphite dark: a thread list on the left, a chat with a code block and a table, a rounded glass composer and a thread details card on the right",
+      "credit": "Screenshot from the t3code-liquid-glass-frontend README (sample project, taken before the pinned commit)"
+    },
+    "reviewedCommit": "cbd46c01541c9780a124dbe7151fe21d7873fb38",
+    "autoUpdated": "2026-12-22",
     "newer": {
       "commit": "857adff67402e39ecf02b85c05afe90f276049a3",
-      "on": "2026-12-19"
+      "on": "2026-12-22"
     }
   },
   {
@@ -780,24 +805,25 @@
       "Linear-style pull request and issue pages; a table until you open one, then a split view",
       "Split view can follow the open thread, with a resizable list and colored label chips",
       "GitHub issue and PR previews in the composer, and a usage limits popover on the sidebar",
-      "Optional Komodo stacks on the repo page; hidden until you add your Komodo address in Settings"
+      "Optional Komodo stacks on the repo page; hidden until you add your Komodo address and API key in Settings"
     ],
     "install": {
       "type": "repo",
       "repo": "https://github.com/reazndev/t3-custom-frontend",
-      "commit": "7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d",
+      "commit": "7c622c739059a9e60ff3ce4628ad942215987d34",
       "steps": [
-        "On a branch from the release tag that matches my installed T3 Code, fetch the commit T3 Swap reviewed and apply only the web and shared client parts. If the fetch fails, stop and tell me:",
-        "   git fetch https://github.com/reazndev/t3-custom-frontend.git 7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d",
-        "   git diff --binary a24bb3dee8a3b8af863e6ad610e0fb999738b82f 7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d -- apps/web packages/contracts packages/client-runtime packages/shared > repo-pages.diff",
+        "On a branch from the release tag that matches my installed T3 Code, fetch the commit below (the one T3 Swap pinned) and apply only the web and shared client parts. If the fetch fails, stop and tell me:",
+        "   git fetch https://github.com/reazndev/t3-custom-frontend.git 7c622c739059a9e60ff3ce4628ad942215987d34",
+        "   git diff --binary --diff-filter=d 5ee2fad260e5ab976675584034300936e236bd93 7c622c739059a9e60ff3ce4628ad942215987d34 -- apps/web packages/contracts packages/client-runtime packages/shared > repo-pages.diff",
         "   git apply --3way repo-pages.diff",
-        "Leave out his apps/server, apps/desktop, apps/mobile and packages/source-control-* changes: a custom frontend cannot change the server.",
-        "Run vp i, then vp run check apps/web from the repo root (on a T3 Code older than 0.1.16: vp run typecheck in apps/web; only type errors matter), build with vp build in apps/web, and tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+        "   git rm -q --ignore-unmatch apps/web/src/components/issue/IssueRow.tsx apps/web/src/components/pullRequest/PullRequestListGroups.tsx apps/web/src/components/pullRequest/PullRequestRow.tsx apps/web/src/components/pullRequest/PullRequestStackPopover.tsx apps/web/src/components/pullRequest/PullRequestsColumn.tsx",
+        "Leave out the author's apps/server, apps/desktop, apps/mobile, packages/source-control-*, root package.json, pnpm-lock.yaml and scripts changes: a custom frontend cannot change the server, and the rest is not needed. Do not run scripts/ruby-release.sh.",
+        "Run vp i (it adds one new package, the Figtree font, to the lockfile), then vp run check apps/web from the repo root (on a T3 Code older than 0.1.16: vp run typecheck in apps/web; only type errors matter), build with vp build in apps/web, and tell me to open View → Use Custom Frontend… and pick apps/web/dist."
       ]
     },
-    "baseVersion": "upstream main (2026-12-11)",
-    "lastUpdated": "2026-12-12",
-    "files": 116,
+    "baseVersion": "0.1.18-nightly.20261220.6533",
+    "lastUpdated": "2026-12-20",
+    "files": 115,
     "webOnly": false,
     "needsServer": true,
     "license": "MIT",
@@ -812,48 +838,48 @@
       }
     ],
     "notes": [
-      "The CI/CD section on the repo page needs a pipeline-runs call he added to the server, so it will not fill in on the stock server. Everything else is web only.",
-      "The author calls it opinionated: it comes with his own theme and background art.",
-      "Built on upstream main from 2026-12-11. On 0.1.16-nightly.20261210.6017 about 25 web files conflict, so use a newer T3 Code or expect to merge by hand."
+      "The CI/CD section on the repo page needs a pipeline-runs call the author added to the server, so it stays hidden on the stock server. The per-file list under a pull request's change breakdown also needs that server; the totals still show.",
+      "If you set up Komodo, its address, API key and secret are saved unencrypted in this app's local storage. While the repo page is open it sends them to that address about once a minute, so use https. Redeploy is off by default and asks first.",
+      "The author calls it opinionated: it comes with its own theme and background art.",
+      "Built on 0.1.18-nightly.20261220.6533. A trial apply left conflicts in 15 files on 0.1.18-nightly.20261222.6614 and 18 on 0.1.17, 11 of them translation files each time, so expect to merge some by hand."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-13 against GitHub: 27 commits by the author on top of upstream main (a24bb3dee8, 2026-12-11), pinned to commit 7d61a290ae. 111 files in apps/web plus 5 in packages/contracts, client-runtime and shared. Outside the web UI it also changes apps/server and packages/source-control-github (CI pipeline runs), a Linux-only title bar tweak in apps/desktop and one phone-app file; the steps leave those out. Komodo calls go only to the address you enter. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 7c622c7390, on top of T3 Code 5ee2fad260 (0.1.18-nightly.20261220.6533). The steps apply 115 files: 110 in apps/web plus 5 in packages/contracts, client-runtime and shared. Since the earlier pin (7d61a290ae) the author moved to a newer T3 Code; about 140 added lines differ outside translations and the lockfile, and those were read. Outside what the steps apply, the branch also changes apps/server, packages/source-control-core and source-control-github (CI runs), a Linux title bar tweak in apps/desktop, one phone-app file, the root Node version, the lockfile, a notes file and a publish script. One new dependency: @fontsource-variable/figtree, a font. The only new direct network calls found go to the Komodo address you enter. The Komodo, repo page, split pane and composer preview code was read; most other web code carried over from the earlier pin was only pattern scanned, and translations were only scanned for links. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/repo-pages.jpg",
       "alt": "Repository page in T3 Code listing open threads, pull requests, deployments and issues for one project",
       "credit": "Screenshot from reazndev's post on X"
     },
-    "newer": {
-      "commit": "7c622c739059a9e60ff3ce4628ad942215987d34",
-      "on": "2026-12-20"
-    }
+    "reviewedCommit": "7d61a290ae9d1fad8dcbdb1e08adc5a6b228324d",
+    "autoUpdated": "2026-12-22"
   },
   {
     "slug": "t3-grid",
     "title": "T3 Grid (Fleet): one canvas for every agent and machine",
     "author": "Lxvi101",
     "kind": "component",
-    "summary": "A live canvas at the bottom of the sidebar with every thread as a card, grouped under the machine it runs on, with CPU, RAM and GPU meters per machine. Open a thread's terminal, Git changes or web preview from its card.",
+    "summary": "A live canvas at the bottom of the sidebar with every thread as a card, grouped under the machine it runs on, with CPU, RAM and GPU meters per machine. Draw over it, and open a thread's session output, Git panel or web preview from its card.",
     "features": [
       "Each machine as a card with CPU, RAM and GPU meters; its threads hang under it",
       "Click a thread card to read and reply in a quick view; drag cards to pin them",
-      "Right-click to start a session or add a terminal, note or web preview",
-      "Home, Live and 7d views, project frames and a machine filter",
-      "Bells on finished threads you have not opened, and a Needs input view"
+      "Draw on the canvas with shapes, arrows, text and images, then attach the drawing to a draft",
+      "Right-click to start a session or add a note, web preview or, on T3 Code 0.1.16, a terminal",
+      "Git panel shows a thread's folder and can merge its worktree into the project folder's branch",
+      "Home, Live and 7d views, project frames, a machine filter and a Needs input view"
     ],
     "install": {
       "type": "repo",
       "repo": "https://github.com/Lxvi101/t3-grid",
-      "commit": "60f2d653970a412ad6c144c67fe59bcb3d97f068",
+      "commit": "83c4706238826a92ec73a01d556f2c85207f069b",
       "steps": [
-        "Clone https://github.com/Lxvi101/t3-grid to ~/.t3/frontend-src/fleet and check out commit 60f2d653970a412ad6c144c67fe59bcb3d97f068 (release v1.3.1, the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Clone https://github.com/Lxvi101/t3-grid to ~/.t3/frontend-src/fleet and check out commit 83c4706238826a92ec73a01d556f2c85207f069b (release v1.5.0, the one T3 Swap pinned; if it is missing, stop and tell me).",
         "Read build.sh, rebuild.sh and build.cjs. The build copies T3 Code's own page out of the installed app (read only), checks the app's signature, runs the tests and writes the frontend to ~/.t3/frontends/t3-fleet.",
         "It expects /Applications/T3 Code (Beta).app. If my T3 Code is somewhere else or is another channel, set T3_APP to its full path before building.",
-        "Run ./build.sh. Skip install-updater.sh unless I ask: it adds a launchd agent that rebuilds after T3 Code updates.",
-        "Tell me to save my drafts, open View → Use Custom Frontend…, and pick ~/.t3/frontends/t3-fleet. Also tell me that Grid's Update to … button installs newer releases that T3 Swap has not reviewed."
+        "Run ./build.sh. Skip install.sh and install-updater.sh unless I ask: they add a launchd agent that rebuilds after T3 Code updates.",
+        "Tell me to save my drafts, open View → Use Custom Frontend…, and pick ~/.t3/frontends/t3-fleet. Also tell me that Grid's Update to … button installs newer releases that T3 Swap has not checked."
       ]
     },
-    "baseVersion": "0.1.16 (built from your installed app)",
-    "lastUpdated": "2026-12-14",
+    "baseVersion": "0.1.17 (built from your installed app)",
+    "lastUpdated": "2026-12-19",
     "files": null,
     "webOnly": true,
     "needsServer": false,
@@ -873,15 +899,19 @@
       }
     ],
     "notes": [
-      "macOS only. Canvas layout and notes are saved on this Mac.",
-      "Grid shows an Update to … button when the author ships a newer release. It runs the author's latest install script from GitHub, which T3 Swap has not reviewed, and also installs the launchd updater. To stay on the reviewed release, don't use it.",
-      "Clean up starts an agent with full access that may stop processes and delete files. Turn on Ask before running commands in its settings first."
+      "macOS only. Canvas layout, notes and drawings are saved on this Mac.",
+      "Grid shows an Update to … button when the author ships a newer release. It runs the author's latest install script from GitHub, which T3 Swap has not checked, and also installs the launchd updater. To stay on the pinned release, don't use it.",
+      "Clean up starts an agent with full access that may stop processes and delete files. Turn on Ask before running commands in its settings first.",
+      "Merge into main in the Git panel runs a real git merge in your project folder, on the machine the thread uses, after a second click. It refuses if tracked files there have uncommitted changes and backs out a merge that conflicts.",
+      "On T3 Code 0.1.17 and newer, adding a terminal to the canvas is turned off in this release, because T3 changed its terminal code. The author has a fix on GitHub that is not in a release yet."
     ],
-    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub at release v1.3.1 (commit 60f2d65397): it reads the page bundled in your T3 Code app, adds its own scripts, changes its copy of T3's chat files and builds a frontend folder in ~/.t3/frontends/t3-fleet. Process lists and GPU load come from fixed read-only commands in a private T3 terminal. Its only network call of its own checks GitHub's release list, at most every six hours when you open Grid. Its Update button runs the author's latest install script from GitHub, which T3 Swap has not reviewed. No change to T3's server or app. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 83c4706238. This is release v1.5.0, compared with v1.3.1, the earlier pin. It reads the page bundled in your T3 Code app, adds its own scripts, changes its copy of T3's chat files and builds a frontend folder in ~/.t3/frontends/t3-fleet. New since v1.3.1: drawing on the canvas, saved in this Mac's browser storage and attached to a draft only when you choose To agent, and a new section in the Git panel that shows which folder a thread uses, runs git commands in a private T3 terminal and can merge a worktree. No new network calls. The only one Grid makes itself still checks GitHub's release list, at most every six hours when you open Grid. Its Update button still runs the author's latest install script from GitHub, which T3 Swap has not checked. Dependencies: no packages to install; it now includes a minified copy of the MIT-licensed roughjs 4.6.4 drawing library, identical to the npm release apart from an added licence comment. No change to T3's server or app. Not read in full: files unchanged since v1.3.1, the new styles, and the browser tests, which the build does not run; those were only searched for network and system calls. Not built or run by T3 Swap.",
+    "reviewedCommit": "60f2d653970a412ad6c144c67fe59bcb3d97f068",
+    "autoUpdated": "2026-12-22",
     "shot": {
       "src": "/shots/t3-grid.jpg",
       "alt": "Fleet canvas with two machine cards showing CPU and RAM meters and their running threads as cards below",
-      "credit": "Screenshot from the t3-grid README (simulated data)"
+      "credit": "Screenshot from the t3-grid README (simulated data), taken before the Draw button was added"
     },
     "newer": {
       "commit": "b2489464279d1a2f8be5038ccb6ff818c931693f",
@@ -1361,5 +1391,111 @@
       "alt": "T3 Code with Vim chat keys on: small letter hints sit in front of each paragraph and bullet of an assistant reply",
       "credit": "Screenshot from Leo Jeon's post on X"
     }
+  },
+  {
+    "slug": "quota-tanks",
+    "title": "Quota tanks and a strategy tab",
+    "author": "camsaudiovisual",
+    "kind": "component",
+    "summary": "Shows what is left of your Claude Code, Codex and Gemini quota as liquid tanks in the thread details panel, plus a Usage page tab that compares your pace with the next reset. The added text is Brazilian Portuguese only.",
+    "features": [
+      "Three small tanks in thread details show what is left of each provider's session window",
+      "A spent weekly or monthly quota shows a locked tank, even if the session window has room",
+      "A new Estratégia tab on the Usage page: balance, daily pace, today's spend and next reset",
+      "Set a reading by hand when a provider reports none, then go back to automatic",
+      "Interface text is Brazilian Portuguese, with no English version"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/camsaudiovisual/monitor-de-cotas",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/camsaudiovisual/monitor-de-cotas/088a68fe6af16e3479c8111168f9703811107e73/integracao.patch -o quota-tanks.patch",
+        "   shasum -a 256 quota-tanks.patch   (expect 93a53d0b1ec9f1098c99712a4c9596bdc4b7fcd9d2296baa82b1df2c0a09f463)",
+        "From the root of my T3 Code checkout, download the 11 files of its usage-tanks folder at the same commit:",
+        "   curl -fsSL \"https://raw.githubusercontent.com/camsaudiovisual/monitor-de-cotas/088a68fe6af16e3479c8111168f9703811107e73/usage-tanks/{ManualQuotaDialog.tsx,TankVisual.tsx,UsageStrategyTab.tsx,UsageTanksMiniCard.tsx,calculations.test.ts,calculations.ts,index.ts,storage.test.ts,storage.ts,types.ts,useUsageTanksData.ts}\" --create-dirs -o \"apps/web/src/components/usage-tanks/#1\"",
+        "Read the patch and those files, then apply the patch:",
+        "   git apply --3way quota-tanks.patch",
+        "It was made for T3 Code commit 98a435d242584e85c1053ce7996f6e0e6ed9f9c8 (the same commit as v0.1.16-nightly.20261211.6068). If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist.",
+        "Tell me to turn on Usage limits in the thread details items if the tanks do not show. The added text is in Brazilian Portuguese."
+      ],
+      "commit": "088a68fe6af16e3479c8111168f9703811107e73"
+    },
+    "baseVersion": "0.1.16-nightly.20261211.6068",
+    "lastUpdated": "2026-12-20",
+    "files": 15,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/camsaudiovisual/monitor-de-cotas"
+      },
+      {
+        "label": "README in Portuguese (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/camsaudiovisual/monitor-de-cotas#readme"
+      }
+    ],
+    "notes": [
+      "All added interface text is Brazilian Portuguese.",
+      "The tanks replace T3 Code's own Usage limits block in thread details, and only cover Claude Code, Codex and Gemini through Antigravity.",
+      "In a simulated apply, the patch applied cleanly to the version it was made for. On v0.1.17 a 3-way apply left one conflict, in ThreadDetailsPanel.tsx where the Usage limits block is drawn: keep the tanks line in place of the ThreadDetailsUsage block. The result was not built."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 088a68fe6a. The patch changes 4 files in apps/web and the usage-tanks folder adds 11 more there, 2 of them tests. It adds no outside network calls: limits and today's usage come through T3 Code's own server, and opening or refreshing the new tab can ask that server for fresh numbers. Hand-set readings and the selected tank stay in the browser's local storage. No new dependencies, and no server or desktop changes. All of the patch and folder was read; the full T3 Code files around the changes were not. Not built or run by T3 Swap.",
+    "auto": true
+  },
+  {
+    "slug": "live-token-counter",
+    "title": "Live token counter in thread details",
+    "author": "camsaudiovisual",
+    "kind": "component",
+    "summary": "A card in the thread details panel that counts the tokens a conversation has used while the agent works, with the current rate, a breakdown and today's estimated cost. The card's text is Portuguese only.",
+    "features": [
+      "Conversation total and current tokens per second",
+      "Breakdown into input, output, cache reads and reasoning",
+      "A chart of the rate over the last 30 minutes, with the peak",
+      "Today's tokens and estimated cost across all sessions",
+      "The card can be hidden or moved; its text is Brazilian Portuguese, with no English version"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/camsaudiovisual/contador-de-tokens",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/camsaudiovisual/contador-de-tokens/7dcc0efbca1771ef9392f0069a2e04274442c6fa/contador-tokens.patch -o live-token-counter.patch",
+        "   shasum -a 256 live-token-counter.patch   (expect bf7bc7efb0715a434f53f9ca4b91181965c4d0b934a8eaaf7bc59bad195d469f)",
+        "Read the patch, then apply it:",
+        "   git apply --3way live-token-counter.patch",
+        "It was made for T3 Code v0.1.16-nightly.20261211.6068. If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist.",
+        "Tell me the card's text is in Brazilian Portuguese, and that I can hide or move it as Token usage in the thread details items."
+      ],
+      "commit": "7dcc0efbca1771ef9392f0069a2e04274442c6fa"
+    },
+    "baseVersion": "0.1.16-nightly.20261211.6068",
+    "lastUpdated": "2026-12-20",
+    "files": 9,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/camsaudiovisual/contador-de-tokens"
+      },
+      {
+        "label": "README in Portuguese (not reviewed by T3 Swap; can change)",
+        "url": "https://github.com/camsaudiovisual/contador-de-tokens#readme"
+      }
+    ],
+    "notes": [
+      "The card's text is Brazilian Portuguese.",
+      "Some providers only report usage when a turn ends, so the total then jumps at the end. The rate chart covers every conversation opened in the page and starts over on reload.",
+      "In a simulated apply, the patch applied cleanly to the version it was made for. On v0.1.17 a 3-way apply left one conflict, in a test file only (ThreadDetailsPanel.browser.test.tsx): keep the newer layout and add the tokenUsage line. The result was not built."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 7dcc0efbca. One patch that changes 5 files and adds 4 in apps/web, 3 of the 9 being tests. It adds no outside network calls: the conversation total and rate are worked out in the page, and today's total asks T3 Code's own server for its usage summary, which T3 Code caches for 2 minutes. It stores nothing of its own beyond the panel's normal item settings. No new dependencies, and no server or desktop changes. The whole patch was read; the full T3 Code files around the changes were not. Not built or run by T3 Swap.",
+    "auto": true
   }
 ]

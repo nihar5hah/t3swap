@@ -3,6 +3,10 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/f/liquid-glass", "destination": "/f/glide-and-graphite" },
+    { "source": "/f/liquid-glass.md", "destination": "/f/glide-and-graphite.md" }
+  ],
   "headers": [
     { "source": "/(.*)\\.md", "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }] },
     { "source": "/patches/(.*)", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] },

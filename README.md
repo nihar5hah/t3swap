@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-The 26 listings below were added by hand, from 25 authors, as of 2026-12-22. New ones arrive through
+The 28 listings below were added one by one, from 26 authors, as of 2026-12-22. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -51,13 +51,13 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [One-click model and effort picker](https://t3swap.vercel.app/f/one-click-model-effort-picker/) | Whole UI | [@Deepusleepy](https://github.com/Deepusleepy) |
 | [Recent models in the picker](https://t3swap.vercel.app/f/recent-models/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
 | [Speed and cache rate per thread](https://t3swap.vercel.app/f/speed-and-cache/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
-| [Workspace shell with groups, Fleet Canvas and Mission Control](https://t3swap.vercel.app/f/workspace-shell/) | Whole UI | [@thelaggingway](https://github.com/thelaggingway) |
+| [Ascend: run every agent from one workspace](https://t3swap.vercel.app/f/workspace-shell/) | Whole UI | [@thelaggingway](https://github.com/thelaggingway) |
 | [Right-hand sidebar with activity bar](https://t3swap.vercel.app/f/right-sidebar-activity-bar/) | Component | [@abdurahmon27](https://github.com/abdurahmon27) |
 | [Subscription quota cards in the sidebar](https://t3swap.vercel.app/f/quota-sidebar/) | Component | [@Nnnnobel](https://github.com/Nnnnobel) |
 | [Dio Mode + Persian typography](https://t3swap.vercel.app/f/dio-mode/) | Whole UI | [@omid3098](https://github.com/omid3098) |
 | [Thread details starts closed](https://t3swap.vercel.app/f/quiet-thread-details/) | Component | [@mateusfbsoares](https://github.com/mateusfbsoares) |
 | [Usage rings in the sidebar](https://t3swap.vercel.app/f/usage-rings/) | Component | [@juliobsz](https://github.com/juliobsz) |
-| [Gliding selection, reasoning slider and graphite glass](https://t3swap.vercel.app/f/glide-and-graphite/) | Whole UI | [@AllenReder](https://github.com/AllenReder) |
+| [Liquid Glass: gliding selection, reasoning slider and graphite](https://t3swap.vercel.app/f/glide-and-graphite/) | Whole UI | [@AllenReder](https://github.com/AllenReder) |
 | [owo: a raised, rounder reskin](https://t3swap.vercel.app/f/owo-ui/) | Whole UI | [@rowoldtw](https://github.com/rowoldtw) |
 | [Export chosen messages as one long screenshot](https://t3swap.vercel.app/f/bubble-screenshot/) | Component | [@tomatofqy](https://github.com/tomatofqy) |
 | [GraphView: a board of your sessions](https://t3swap.vercel.app/f/graphview/) | Component | [@HonorCodes](https://github.com/HonorCodes) |
@@ -74,6 +74,8 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [bot2bot inbox: bring a message from another bot into a thread](https://t3swap.vercel.app/f/bot2bot-inbox/) | Component | [@zabrodsk](https://github.com/zabrodsk) |
 | [Live agent tokens per second chart in the sidebar](https://t3swap.vercel.app/f/agent-throughput/) | Component | [@paukraft](https://github.com/paukraft) |
 | [Vim mode for the composer, and Vimium keys for the chat](https://t3swap.vercel.app/f/vim-mode/) | Component | [@radiantjade](https://github.com/radiantjade) |
+| [Quota tanks and a strategy tab](https://t3swap.vercel.app/f/quota-tanks/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
+| [Live token counter in thread details](https://t3swap.vercel.app/f/live-token-counter/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
 
 ## Spotted in the wild
 

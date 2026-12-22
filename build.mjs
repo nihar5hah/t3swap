@@ -492,6 +492,7 @@ for (const l of listings) {
   slugs.add(l.slug);
   checkListing(l, root);
 }
+for (const l of own) if (l.shot && !existsSync(join(root, "public", l.shot.src))) throw new Error(`listing ${JSON.stringify(l.slug)}: ${l.shot.src} is not in public/`);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "f"), { recursive: true });
 cpSync(join(root, "public"), out, { recursive: true });

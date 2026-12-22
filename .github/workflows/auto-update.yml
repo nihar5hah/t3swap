@@ -49,3 +49,33 @@ jobs:
         run: node scripts/auto-update.mjs --issues
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+  # The "applies cleanly" labels. A job of its own, after the pins are out: it merges strangers' code in git, so if one
+  # hangs or fills the disk, only labels are lost until the next run.
+  labels:
+    needs: update
+    if: ${{ !inputs.dry }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Try each new pin on the current T3 Code
+        run: |
+          ulimit -f 1000000 # no file over about 1 GB
+          node scripts/compat.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit the labels
+        run: |
+          git diff --quiet data/compat.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the applies-cleanly labels" data/compat.json
+          git push

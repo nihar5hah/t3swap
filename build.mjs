@@ -2,6 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkListing, isPlainProse } from "./listing-rules.mjs";
+import { installKey } from "./scripts/compat.mjs";
 import { loadAccepted } from "./scripts/submissions.mjs";
 
 const SITE = (process.env.SITE_URL ?? "https://t3swap.vercel.app").replace(/\/$/, "");
@@ -61,6 +62,18 @@ const versionTag = (l) => {
   const date = /\d{4}-\d{2}-\d{2}/.exec(l.baseVersion)?.[0];
   return `built on ${release ? `${release}${nightly ? ` · ${nightly}` : ""}` : date ? `main, ${day(date)}` : l.baseVersion}`;
 };
+// How many files conflict when the listing's change is applied to the current stable T3 Code (scripts/compat.mjs), or
+// null when that wasn't tried for exactly this pin. COMPAT lets check.mjs feed the build results of its own.
+const compat = JSON.parse(readFileSync(process.env.COMPAT ?? join(root, "data/compat.json"), "utf8"));
+if (!/^\d+\.\d+\.\d+$/.test(compat.version)) throw new Error("data/compat.json: version has an unexpected shape");
+const conflicts = (l) => {
+  const c = Object.hasOwn(compat.listings, l.slug) ? compat.listings[l.slug] : null;
+  return c?.key === installKey(l) && Number.isInteger(c.files) ? c.files : null;
+};
+const fits = (n) => (n ? `${count(n, "file")} conflict${n === 1 ? "s" : ""} on ${compat.version}` : `applies cleanly to ${compat.version}`);
+const fitTag = (l) => (conflicts(l) === null ? "" : `<span${conflicts(l) ? "" : ' class="ok"'}>${fits(conflicts(l))}</span>`);
+// The same for agents. A trial apply says nothing about whether it builds or works.
+const fitLine = (l) => (conflicts(l) === null ? "" : `\nOn T3 Code ${compat.version}: ${conflicts(l) ? `${count(conflicts(l), "file")} conflict${conflicts(l) === 1 ? "s" : ""}, so expect to merge ${conflicts(l) === 1 ? "it" : "them"} by hand` : "applies cleanly"} (a script tried applying it, without building it).`);
 // Nobody read these before they went live: the form's checker or the auto-updater put them there.
 const unread = (l) => l.auto || l.autoUpdated;
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -111,7 +124,7 @@ function applySteps(l) {
           `Fetch the commit T3 Swap ${unread(l) ? "pinned (checked by a script, not reviewed by a person; not the branch, which its author can still change)" : "reviewed (not the branch, which its author can still change)"} and cherry-pick its commits oldest first, skipping merge commits. If the fetch fails, stop and tell me:`,
           `   git fetch ${i.repo}.git ${i.commit}`,
           `   git log --stat --no-merges ${i.range}   (read these ${i.commits} commits first)`,
-          `   git cherry-pick $(git rev-list --reverse --no-merges ${i.range})`,
+          `   git cherry-pick --keep-redundant-commits $(git rev-list --reverse --no-merges ${i.range})`,
         ];
   const tests = l.tests?.length ? ` and its tests (${l.tests.join(", ")})` : "";
   return [
@@ -126,7 +139,7 @@ function applySteps(l) {
   ].join("\n");
 }
 const agentPrompt = (l) =>
-  `Add the T3 Swap listing "${l.title}" by @${l.author} to my T3 Code custom frontend.\nFull details: ${agentLink(l)}\nBuilt on: ${l.baseVersion}${autoLine(l)}\n\n${applySteps(l)}`;
+  `Add the T3 Swap listing "${l.title}" by @${l.author} to my T3 Code custom frontend.\nFull details: ${agentLink(l)}\nBuilt on: ${l.baseVersion}${fitLine(l)}${autoLine(l)}\n\n${applySteps(l)}`;
 // Auto-update marks (scripts/auto-update.mjs). The script moves pins; it never reviews them.
 const autoLine = (l) => (l.autoUpdated ? `\nAuto-updated on ${l.autoUpdated} by T3 Swap's automatic check, not reviewed by a person.${l.staleText ? " The description was written for an earlier commit." : ""}` : "");
 const newerLine = (l) => (l.newer ? `\nNewer version available, not reviewed: ${l.install.repo}/commit/${l.newer.commit}. These steps install the pinned commit.` : "");
@@ -139,7 +152,7 @@ function markdown(l) {
   return `# ${l.title}
 
 By @${l.author} · ${kindLabel(l.kind)} · ${l.webOnly ? "web UI only" : "web UI and shared client code"}${l.needsServer ? " · needs server changes a custom frontend cannot make" : " · runs with the stock T3 Code server"}${l.service ? " · also runs its own background service on this computer" : ""}
-Built on: ${l.baseVersion}${l.testedOn ? ` · tested on ${l.testedOn}` : ""} · updated ${l.lastUpdated} · ${l.license}${autoLine(l)}${newerLine(l)}
+Built on: ${l.baseVersion}${l.testedOn ? ` · tested on ${l.testedOn}` : ""} · updated ${l.lastUpdated} · ${l.license}${fitLine(l)}${autoLine(l)}${newerLine(l)}
 
 ${l.summary}
 ${l.features.length ? `\n## What changes\n${l.features.map((f) => `- ${f}`).join("\n")}\n` : ""}
@@ -239,7 +252,7 @@ const card = (l) => `<article class="card" style="view-transition-name: c-${l.sl
     <h3>${esc(l.title)}</h3>
     <div class="by">${avatar(l.author, 20)}<span>@${esc(l.author)}</span></div>
     <p>${esc(l.summary)}</p>
-    <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(versionTag(l))}</span></div>
+    <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(versionTag(l))}</span>${fitTag(l)}</div>
     <div class="row">
       ${copyBtn("btn-p btn-sm", `data-copy="prompt-${l.slug}"`, "Copy prompt")}
       ${copyBtn("btn-o btn-sm", `data-copy-text="${esc(agentLink(l))}"`, "Agent link", false)}
@@ -327,7 +340,7 @@ function home() {
     <p class="sub rv">T3 Code's desktop app can load your own build of its web UI. Each listing is a change to that UI, packaged so an agent can apply it.</p>
     <ol class="checks steps rv">
       <li><i class="pix" aria-hidden="true">01</i><span><b>Copy the prompt.</b> Paste it into any agent thread that has your t3code checkout open.</span></li>
-      <li><i class="pix" aria-hidden="true">02</i><span><b>Let the agent apply it.</b> It patches a branch on your version, sorts out conflicts, checks the types and builds. Most listings were made on an older T3 Code, so expect a few.</span></li>
+      <li><i class="pix" aria-hidden="true">02</i><span><b>Let the agent apply it.</b> It patches a branch on your version, sorts out conflicts, checks the types and builds. Most listings were made on an older T3 Code, so expect a few. Where a script could try it, a tag says if the change applies to ${compat.version}.</span></li>
       <li><i class="pix" aria-hidden="true">03</i><span><b>Swap it in.</b> In T3 Code, choose View, then Use Custom Frontend, and pick apps/web/dist.</span></li>
     </ol>
     <p class="note">Building a listing runs its author's code as you, and loading it gives it your T3 Code permissions. Read the diff before you build it. <a href="${DOCS}">Official guide ${icons.arrow}</a></p>
@@ -370,7 +383,7 @@ function detail(l) {
       ? `# Follow the steps in the agent prompt, starting from\n${esc(i.repo)}`
       : i.type === "patch"
       ? `git switch -c ${l.slug} v&lt;your version&gt;\ncurl -fsSL ${SITE}/patches/${i.patch} | git apply --3way\nvp i &amp;&amp; cd apps/web &amp;&amp; vp build`
-      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat --no-merges ${i.range}\ngit cherry-pick $(git rev-list --reverse --no-merges ${i.range})\nvp i &amp;&amp; cd apps/web &amp;&amp; vp build`;
+      : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat --no-merges ${i.range}\ngit cherry-pick --keep-redundant-commits $(git rev-list --reverse --no-merges ${i.range})\nvp i &amp;&amp; cd apps/web &amp;&amp; vp build`;
   const sources = [
     ...(i.type === "patch" ? [{ label: "Patch file", url: `/patches/${i.patch}` }] : []),
     ...(l.links ?? []),
@@ -381,7 +394,7 @@ function detail(l) {
   <a class="back" href="/#shelf">← The shelf</a>
   <div class="detail">
     <div class="detail-main">
-      <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(l.license)}</span></div>
+      <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(l.license)}</span>${fitTag(l)}</div>
       <h1 class="h-detail">${esc(l.title)}</h1>
       <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
       <p class="lead left">${esc(l.summary)}</p>${l.autoUpdated ? `
@@ -408,7 +421,8 @@ function detail(l) {
         <pre class="prompt">${diy}</pre>
       </div>
       <dl class="facts">
-        <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>
+        <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>${conflicts(l) === null ? "" : `
+        <div><dt>On ${compat.version}</dt><dd>${conflicts(l) ? `${count(conflicts(l), "file")} conflict${conflicts(l) === 1 ? "s" : ""}, so your agent has to merge ${conflicts(l) === 1 ? "it" : "them"} by hand.` : "The change applies cleanly."} A script tried applying it on ${day(compat.listings[l.slug].on)}, without building it.</dd></div>`}
         ${i.commit ? `<div><dt>${unread(l) ? "Pinned at" : "Reviewed at"}</dt><dd><a href="${esc(i.repo)}/commit/${i.commit}">${i.commit.slice(0, 10)}</a>. The prompt fetches this exact commit.</dd></div>` : ""}
         ${l.testedOn ? `<div><dt>Tested on</dt><dd>${esc(l.testedOn)}</dd></div>` : ""}
         ${l.install.commits || l.files ? `<div><dt>Size</dt><dd>${esc([l.install.commits && count(l.install.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · "))}</dd></div>` : ""}
@@ -452,7 +466,7 @@ How custom frontends work: ${DOCS}
 Safety: building a listing runs its author's code as the user, and loading it gives it the user's T3 Code permissions. Read each diff before building it and tell the user if it reaches outside the web UI.
 
 ## Listings
-${listings.map((l) => `- [${l.title}](${agentLink(l)}): ${kindLabel(l.kind)} by @${l.author}. ${l.summary} Built on ${l.baseVersion}.${l.needsServer ? " Part of it needs server changes a custom frontend cannot make." : ""}${l.service ? " Also runs its own background service." : ""}`).join("\n")}
+${listings.map((l) => `- [${l.title}](${agentLink(l)}): ${kindLabel(l.kind)} by @${l.author}. ${l.summary} Built on ${l.baseVersion}.${conflicts(l) === null ? "" : ` In a trial, ${conflicts(l) ? fits(conflicts(l)) : `it ${fits(0)}`}.`}${l.needsServer ? " Part of it needs server changes a custom frontend cannot make." : ""}${l.service ? " Also runs its own background service." : ""}`).join("\n")}
 
 ## Spotted: no code, rebuild from a screenshot
 Builds people showed off on X. There is nothing to install; each link has the screenshot and steps to rebuild something like it.

@@ -2,11 +2,12 @@
 // step, a script URL, markup or a file path fails the build, and the submission checker's rules hold.
 // Run with: node check.mjs
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkListing, checkSubmittedText } from "./listing-rules.mjs";
 import { bump, isNetwork, judge, patchParts, plan, unsafeMerge } from "./scripts/auto-update.mjs";
+import { apply, change, installKey, pick, run } from "./scripts/compat.mjs";
 import { commitText, firstPlain, humanize, imageUrl, parseLinks, readmeImages, readmeText, sharedBase, slugify } from "./scripts/submissions.mjs";
 
 const good = readFileSync(join(import.meta.dirname, "data/listings.json"), "utf8");
@@ -154,6 +155,62 @@ auto("moves a repo listing's steps to the new commit", moved.install.commit === 
 const { reviewedCommit, ...said } = moved;
 auto("never says reviewed or tested about an auto bump", !/\btested\b/i.test(JSON.stringify(said)) && !/review/i.test(JSON.stringify(said).replace(/not reviewed by (a person|T3 Swap)/g, "")));
 auto("an auto-bumped listing passes the site rules", !throws(() => checkListing(moved, import.meta.dirname)));
+// A partial clone can only fetch the files a merge starts from by their full ids.
+auto("hosted patches carry full file ids", JSON.parse(good).filter((l) => l.install.type === "patch").every((l) => !/^index [0-9a-f]{1,39}\.\./m.test(readFileSync(join(import.meta.dirname, "data/patches", l.install.patch), "utf8"))));
+// The "applies cleanly" labels (scripts/compat.mjs): what a script can try, and how it counts conflicts.
+const real = JSON.parse(good);
+const tries = (slug) => change(real.find((l) => l.slug === slug));
+auto("knows what each install step does to T3 Code", tries("vim-mode").pick.length === 2 && tries("recent-models").patches.length === 1 && tries("quiet-thread-details").patches.length === 2 && tries("quota-tanks").patches.length === 1 && tries("repo-pages").diff.filter === "--diff-filter=d" && tries("repo-pages").diff.paths.length === 4 && tries("t3-grid") === null);
+{
+  const dir = mkdtempSync(join(tmpdir(), "t3swap-compat-check-"));
+  const who = { GIT_AUTHOR_NAME: "x", GIT_AUTHOR_EMAIL: "x@x", GIT_COMMITTER_NAME: "x", GIT_COMMITTER_EMAIL: "x@x" };
+  const git = async (...args) => (await run(dir, args, { env: who })).out;
+  const lines = (over = {}) => Array.from({ length: 30 }, (_, i) => over[i + 1] ?? `line ${i + 1}`).join("\n") + "\n";
+  const commit = async (over) => { writeFileSync(join(dir, "a.txt"), lines(over)); await git("add", "-A"); await git("commit", "-qm", "x"); return git("rev-parse", "HEAD"); };
+  await git("init", "-q", ".");
+  const base = await commit();
+  const t3 = await commit({ 1: "T3 Code changed this" });
+  const on = async (...steps) => { await git("checkout", "-q", "--detach", base); let sha; for (const s of steps) sha = await commit(s); return sha; };
+  const clean = await on({ 30: "mine" });
+  const clash = await on({ 1: "mine" });
+  // Together these two only change line 30, but the first alone touches the line T3 Code changed.
+  const detour = await on({ 1: "mine" }, { 30: "mine" });
+  auto("counts conflicts of a cherry-pick, commit by commit", (await pick(dir, t3, base, clean)) === 0 && (await pick(dir, t3, base, clash)) === 1 && (await pick(dir, t3, base, detour)) === 1);
+  // T3 Code already has the author's first commit, and the second edits the same line again.
+  const fixed = await on({ 1: "T3 Code changed this" }, { 1: "T3 Code changed this", 30: "mine" });
+  auto("fits a commit T3 Code already has, as the prompt's --keep-redundant-commits does", (await pick(dir, t3, base, fixed)) === 0);
+  // T3 Code adds a file to a folder whose files the author moved to two places: a conflict that names no file.
+  const files = async (from, names) => { await git("checkout", "-q", "--detach", from); await git("rm", "-rq", "--ignore-unmatch", "d"); for (const [n, text] of names) { mkdirSync(join(dir, n, ".."), { recursive: true }); writeFileSync(join(dir, n), text); } await git("add", "-A"); await git("commit", "-qm", "x"); return git("rev-parse", "HEAD"); };
+  const four = (at) => [1, 2, 3, 4].map((n) => [at(n), `file ${n}\n`.repeat(9)]);
+  const folder = await files(base, four((n) => `d/f${n}`));
+  const added = await files(folder, [...four((n) => `d/f${n}`), ["d/new", "new\n"]]);
+  const split = await files(folder, four((n) => `${n < 3 ? "p" : "q"}/f${n}`));
+  auto("counts a conflict that names no file", (await pick(dir, added, folder, split)) >= 1);
+  const root = await (async () => { await git("checkout", "-q", "--orphan", "other"); return commit({ 5: "x" }); })();
+  auto("can't tell when T3 Code's own history is mixed in", (await pick(dir, t3, base, root)) === null);
+  const refuses = (work) => work.then(() => false, () => true);
+  const killer = join(dir, "killer"); // a git that dies the way an out-of-memory one does
+  mkdirSync(killer);
+  writeFileSync(join(killer, "git"), "#!/bin/sh\nkill -9 $$\n", { mode: 0o755 });
+  auto("a stopped git is never an answer", (await refuses(pick(dir, t3, base, clean, AbortSignal.abort()))) && (await refuses(apply(dir, t3, [], AbortSignal.abort()))) && (await run(dir, ["version"], { env: { PATH: killer } })).code === "killed");
+  writeFileSync(join(dir, "bad.patch"), "<html>not a patch</html>\n");
+  writeFileSync(join(dir, "gone.patch"), "diff --git a/gone.txt b/gone.txt\n--- a/gone.txt\n+++ b/gone.txt\n@@ -1 +1 @@\n-a\n+b\n");
+  auto("a patch git refuses is not a conflict", (await refuses(apply(dir, t3, [join(dir, "bad.patch")]))) && (await apply(dir, t3, [join(dir, "gone.patch")])) === null);
+  const patchOf = async (name, sha) => { const f = join(dir, name); await run(dir, ["diff", "--full-index", `--output=${f}`, base, sha]); return f; };
+  auto("counts conflicts of a patch", (await apply(dir, t3, [await patchOf("clean.patch", clean)])) === 0 && (await apply(dir, t3, [await patchOf("clash.patch", clash)])) === 1);
+  rmSync(dir, { recursive: true, force: true });
+}
+{
+  const vim = real.find((l) => l.slug === "vim-mode");
+  const label = (entry) => {
+    writeFileSync(file, JSON.stringify({ version: "9.9.9", listings: { "vim-mode": entry } }));
+    build({ COMPAT: file, T3SWAP_OFFLINE: "1" });
+    return ["f/vim-mode/index.html", "f/vim-mode.md", "llms.txt", "index.html"].map((p) => readFileSync(join(import.meta.dirname, "dist", p), "utf8")).map((t) => (t.includes("applies cleanly") ? "clean" : /2 files conflict/.test(t) ? "conflicts" : "none")).join();
+  };
+  auto("shows the result for the exact pin, everywhere", label({ key: installKey(vim), files: 0, on: "2026-12-22" }) === "clean,clean,clean,clean" && label({ key: installKey(vim), files: 2, on: "2026-12-22" }) === "conflicts,conflicts,conflicts,conflicts");
+  auto("shows nothing for another pin, or when it couldn't tell", label({ key: "000000000000", files: 0, on: "2026-12-22" }) === "none,none,none,none" && label({ key: installKey(vim), files: null, on: "2026-12-22" }) === "none,none,none,none");
+  build({ T3SWAP_OFFLINE: "1" });
+}
 // A listing whose code is gone, with a pretend GitHub: `answers` maps the end of an API path to a status and a body.
 const planWith = async (listing, answers, issues = []) => {
   const real = globalThis.fetch;

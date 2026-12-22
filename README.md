@@ -111,6 +111,10 @@ What every listing gets, either way:
   prompt. Free text (summaries, notes, steps) is still checked one listing at a time. `node check.mjs` tests the hostile cases.
 - **Non-web files are named.** Some listings also change docs, a CI workflow or `AGENTS.md`. Each listing page
   says which, and the prompt tells your agent not to keep changes to `AGENTS.md`, `CLAUDE.md` or `.github/`.
+- **Tried on the current T3 Code.** Where the install step is a cherry-pick or a patch, a script applies it to the latest
+  stable T3 Code and the listing says "applies cleanly to 0.1.17" or "3 files conflict on 0.1.17"
+  ([`scripts/compat.mjs`](scripts/compat.mjs)). That is a merge in git, not a build: clean doesn't mean it works. It
+  runs again when a pin or T3 Code's version changes. Listings with their own installer have no such label.
 - **Honest about what was run.** Each listing page says what was checked. No listing was built or run by T3 Swap
   unless its page says so.
 
@@ -212,6 +216,7 @@ T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/serve.mjs   # http://localhost
 | `data/spotted.json` | Builds spotted on X: post link, screenshot, caption |
 | `listing-rules.mjs` | The rules every listing must pass, shared by the build and the checker |
 | `api/submit.mjs`, `scripts/submissions.mjs` | The form's endpoint and the automatic checker it runs |
+| `scripts/compat.mjs`, `data/compat.json` | Tries each listing on the current stable T3 Code; the results behind the labels |
 | `scripts/auto-update.mjs`, `.github/workflows/auto-update.yml` | Moves pins to newer commits that pass the checks, every 4 hours |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |
 | `og/og.html` | Source of the share image |

@@ -1,5 +1,5 @@
 diff --git a/apps/web/package.json b/apps/web/package.json
-index 440573773c..cbd6c8e705 100644
+index 440573773c8efed887f349b878942c8a7324a897..cbd6c8e705c33dffacca34098f7f15dc17d2e438 100644
 --- a/apps/web/package.json
 +++ b/apps/web/package.json
 @@ -76,6 +76,7 @@
@@ -12,7 +12,7 @@ index 440573773c..cbd6c8e705 100644
      "pdfjs-dist": "6.4.299",
 diff --git a/apps/web/src/components/sidebar/SidebarAgentThroughput.tsx b/apps/web/src/components/sidebar/SidebarAgentThroughput.tsx
 new file mode 100644
-index 0000000000..b5b58f6556
+index 0000000000000000000000000000000000000000..b5b58f655650c681ed79d692c0ad3d577969a9d4
 --- /dev/null
 +++ b/apps/web/src/components/sidebar/SidebarAgentThroughput.tsx
 @@ -0,0 +1,338 @@
@@ -356,7 +356,7 @@ index 0000000000..b5b58f6556
 +});
 diff --git a/apps/web/src/state/agentThroughput.logic.test.ts b/apps/web/src/state/agentThroughput.logic.test.ts
 new file mode 100644
-index 0000000000..ec6007a305
+index 0000000000000000000000000000000000000000..ec6007a3051cd113a4398e59afcde777db0748d6
 --- /dev/null
 +++ b/apps/web/src/state/agentThroughput.logic.test.ts
 @@ -0,0 +1,174 @@
@@ -536,7 +536,7 @@ index 0000000000..ec6007a305
 +});
 diff --git a/apps/web/src/state/agentThroughput.logic.ts b/apps/web/src/state/agentThroughput.logic.ts
 new file mode 100644
-index 0000000000..05bd93fccd
+index 0000000000000000000000000000000000000000..05bd93fccd2f0adb85939b25be8262ac1c447ca5
 --- /dev/null
 +++ b/apps/web/src/state/agentThroughput.logic.ts
 @@ -0,0 +1,224 @@
@@ -766,7 +766,7 @@ index 0000000000..05bd93fccd
 +}
 diff --git a/apps/web/src/state/agentThroughput.test.ts b/apps/web/src/state/agentThroughput.test.ts
 new file mode 100644
-index 0000000000..0166b1e020
+index 0000000000000000000000000000000000000000..0166b1e0200be066e7ef6bb1172fd97474ad3f4a
 --- /dev/null
 +++ b/apps/web/src/state/agentThroughput.test.ts
 @@ -0,0 +1,246 @@
@@ -1018,7 +1018,7 @@ index 0000000000..0166b1e020
 +});
 diff --git a/apps/web/src/state/agentThroughput.ts b/apps/web/src/state/agentThroughput.ts
 new file mode 100644
-index 0000000000..280512304f
+index 0000000000000000000000000000000000000000..280512304ff7b93a6559844f1a16eb972bf382a5
 --- /dev/null
 +++ b/apps/web/src/state/agentThroughput.ts
 @@ -0,0 +1,454 @@
@@ -1478,7 +1478,7 @@ index 0000000000..280512304f
 +}
 diff --git a/patches/liveline@0.0.7.patch b/patches/liveline@0.0.7.patch
 new file mode 100644
-index 0000000000..9f80a46f98
+index 0000000000000000000000000000000000000000..9f80a46f9874c2cfe36c38eedae9527cb117c632
 --- /dev/null
 +++ b/patches/liveline@0.0.7.patch
 @@ -0,0 +1,230 @@
@@ -1713,7 +1713,7 @@ index 0000000000..9f80a46f98
 +     scrub,
 +     exaggerate,
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index 7cfdabf6d8..13c607b84a 100644
+index 7cfdabf6d8281794fd8f24b4831eb55a9c5452de..13c607b84a46882fb6a597cbbbac76dd55ad1f5a 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -241,6 +241,9 @@ packageExtensions:

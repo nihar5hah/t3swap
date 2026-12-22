@@ -42,7 +42,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
-The 28 listings below were added one by one, from 26 authors, as of 2026-12-22. New ones arrive through
+The 29 listings below were added one by one, from 27 authors, as of 2026-12-22. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -74,6 +74,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [bot2bot inbox: bring a message from another bot into a thread](https://t3swap.vercel.app/f/bot2bot-inbox/) | Component | [@zabrodsk](https://github.com/zabrodsk) |
 | [Live agent tokens per second chart in the sidebar](https://t3swap.vercel.app/f/agent-throughput/) | Component | [@paukraft](https://github.com/paukraft) |
 | [Vim mode for the composer, and Vimium keys for the chat](https://t3swap.vercel.app/f/vim-mode/) | Component | [@radiantjade](https://github.com/radiantjade) |
+| [OpenBot agents above your thread list](https://t3swap.vercel.app/f/t3-openbot/) | Component | [@MateuszJuszczyk](https://github.com/MateuszJuszczyk) |
 | [Quota tanks and a strategy tab](https://t3swap.vercel.app/f/quota-tanks/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
 | [Live token counter in thread details](https://t3swap.vercel.app/f/live-token-counter/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
 

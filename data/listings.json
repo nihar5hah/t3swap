@@ -126,7 +126,7 @@
   },
   {
     "slug": "workspace-shell",
-    "title": "Summit: run every agent from one workspace",
+    "title": "Ascend: run every agent from one workspace",
     "author": "thelaggingway",
     "kind": "frontend",
     "summary": "A full redesign of T3 Code's web UI for people running many agents at once. Threads are organized into groups, with a Home that shows what needs you, a pan-and-zoom canvas of every thread, agent swarms and multi-model councils. Comes with five layouts in light and dark, and a Stock mode that brings back the normal sidebar.",
@@ -183,7 +183,7 @@
     "verified": "Repinned by hand to commit 7dc93cdd9e from the author's pull request. 90 commits by thelaggingway on top of T3 Code (from a382090f2e); outside apps/web it changes .github/workflows/custom-frontend.yml, AGENTS.md, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md and screenshots in docs/custom-frontend. It adds network code for the Amp, Capy and Hoplite views (see the notes) and no dependency changes. The author's CI type-checked and built this commit. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/workspace-shell.jpg",
-      "alt": "Summit's Home in the light theme: a task composer over blue ridgeline scenery, threads ready for review below it, and a sidebar of grouped threads",
+      "alt": "Ascend's Home in the light theme: a task composer over blue ridgeline scenery, threads ready for review below it, and a sidebar of grouped threads",
       "credit": "Screenshot from @thelaggingway's fork (privacy-safe capture)"
     }
   },

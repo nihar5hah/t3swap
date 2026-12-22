@@ -19,11 +19,11 @@ import { checkListing } from "../listing-rules.mjs";
 import { gh, ownChanges, UPSTREAM } from "./submissions.mjs";
 
 const root = join(import.meta.dirname, "..");
-const SITE = "https://t3swap.vercel.app";
-const SOURCE = "nihar5hah/t3swap";
-const BOT = "github-actions[bot]";
+export const SITE = "https://t3swap.vercel.app";
+export const SOURCE = "nihar5hah/t3swap";
+export const BOT = "github-actions[bot]";
 export const OPT_OUT = "t3swap-no-auto-update";
-const HELD = "Auto-update held: ";
+export const HELD = "Auto-update held: ";
 const BROKE = "Auto-update broke the site check";
 const ACTIONS = join(process.env.RUNNER_TEMP ?? tmpdir(), "auto-update-actions.json");
 
@@ -66,7 +66,7 @@ const isComment = (line, path) =>
 const flagged = (line, path) => NETWORK_CODE.test(line) || (!isComment(line, path) && URL_HOST.test(line));
 // For issue text: one line in a code span, so a file name can't add a mention, a link or a heading.
 const tick = (s) => `\`${String(s).replace(/[\r\n]+/g, " ").replaceAll("`", "'")}\``;
-const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+export const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // `a` without the lines `b` also has, counting repeats.
 export const minus = (a, b) => {
@@ -88,7 +88,6 @@ export const added = (f) =>
 export function patchParts(text) {
   const parts = [];
   let part = null;
-  let prev = "";
   let [oldLeft, newLeft] = [0, 0];
   for (const line of text.split("\n")) {
     if (oldLeft > 0 || newLeft > 0) {
@@ -101,12 +100,12 @@ export function patchParts(text) {
     }
     const git = /^diff --git a\/\S+ b\/(\S+)/.exec(line);
     const hunk = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/.exec(line);
-    const plain = line.startsWith("+++ ") && prev.startsWith("--- ") && line.slice(4).split("\t")[0].replace(/^b\//, "");
+    // Whatever stands between "---" and "+++": git skips it and still patches the file "+++" names.
+    const plain = line.startsWith("+++ ") && line.slice(4).split("\t")[0].replace(/^b\//, "");
     if (git || (plain && plain !== "/dev/null" && plain !== part?.path)) parts.push((part = { path: git?.[1] ?? plain, lines: [], binary: false }));
     else if (hunk && part) [oldLeft, newLeft] = [Number(hunk[1] ?? 1), Number(hunk[2] ?? 1)];
     else if (part && line === "GIT binary patch") part.binary = true;
     else if (part?.binary && /^[A-Za-z0-9]/.test(line)) part.lines.push(line);
-    prev = line;
   }
   return parts;
 }
@@ -231,27 +230,56 @@ export function bump(l, { head, base, oldBase, baseVersion, lastUpdated, files, 
   return out;
 }
 
+// One file of a repo at one commit, as bytes; null when it isn't there.
+export async function raw(owner, name, sha, path) {
+  const res = await fetch(`https://raw.githubusercontent.com/${owner}/${name}/${sha}/${path.split("/").map(encodeURIComponent).join("/")}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`raw file ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+// T3 Code's versions, by the commit each was made from.
+export const releaseTags = async () => new Map(((await gh(`repos/${UPSTREAM}/tags?per_page=100`)) ?? []).map((t) => [t.commit.sha, t.name.replace(/^v/, "")]));
+
 // GitHub leaves the patch out of big compares, and a patch file kept in a repo has to be read whole. For those, read
 // both versions of the file. A file that is missing or binary stays unread, and judge() holds the update; any other
 // error stops this listing for this run.
-async function fillLines(cmp, owner, name, to) {
-  const raw = async (sha, path) => {
-    const res = await fetch(`https://raw.githubusercontent.com/${owner}/${name}/${sha}/${path.split("/").map(encodeURIComponent).join("/")}`);
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`raw file ${res.status}`);
-    const text = await res.text();
-    return text.includes("\0") ? null : text;
+export async function fillLines(cmp, owner, name, to) {
+  const text = async (sha, path) => {
+    const bytes = await raw(owner, name, sha, path);
+    return !bytes || bytes.includes(0) ? null : String(bytes);
   };
   const want = cmp.files.filter((f) => f.status !== "removed" && !isDocs(f.filename) && (f.patch === undefined || isPatch(f.filename)));
   // ponytail: two downloads per file, 8 at a time, at most 200 files. Bigger ones are held as unreadable.
   for (let i = 0; i < Math.min(want.length, 200); i += 8) {
     await Promise.all(want.slice(i, i + 8).map(async (f) => {
-      const [now, then] = await Promise.all([raw(to, f.filename), f.status === "added" ? "" : raw(cmp.merge_base_commit.sha, f.previous_filename ?? f.filename)]);
+      const [now, then] = await Promise.all([text(to, f.filename), f.status === "added" ? "" : text(cmp.merge_base_commit.sha, f.previous_filename ?? f.filename)]);
       if (now === null || then === null) return;
       if (isPatch(f.filename)) f.parts = { now: patchParts(now), then: patchParts(then) };
       else Object.assign(f, { lines: minus(now.split("\n"), then.split("\n")) });
     }));
   }
+}
+
+// What bump() writes about moving a listing to `head`. `now` and `then` are the author's whole change (ownChanges) at the
+// new and the pinned commit, false without T3 Code's history; `since` is what is new since the pin, after fillLines.
+export function moveFacts(l, { owner, head, date, now, then, since, tags }) {
+  const history = !!(now && then);
+  const changed = history ? now.files : since.files;
+  const base = history ? now.merge_base_commit : null;
+  const oldBase = history ? then.merge_base_commit.sha : null;
+  const picked = history ? now.commits.filter((c) => c.parents.length === 1).length || now.ahead_by : 0;
+  const outside = changed.map((f) => f.filename).filter((p) => !p.startsWith("apps/web/"));
+  const scope = history
+    ? `${count(picked, "commit")} by ${owner} on top of T3 Code (from ${base.sha.slice(0, 10)}); ${outside.length ? `outside apps/web it changes ${listPaths(outside)}.` : "all changes are in apps/web."}`
+    : `The ${count(since.ahead_by, "new commit")} since ${l.install.commit.slice(0, 10)} ${since.ahead_by === 1 ? "changes" : "change"} ${listPaths(changed.map((f) => f.filename))}.`;
+  const partsDelta = since.files.filter((f) => f.parts).reduce((n, f) => n + new Set(f.parts.now.map((p) => p.path)).size - new Set(f.parts.then.map((p) => p.path)).size, 0);
+  const files =
+    l.install.type === "branch" ? now.files.length
+    : typeof l.files !== "number" ? l.files
+    : history ? l.files + now.files.length - then.files.length
+    : l.files + partsDelta;
+  const baseVersion = history && base.sha !== oldBase ? (tags.get(base.sha) ?? `upstream main (${base.commit.committer.date.slice(0, 10)})`) : l.baseVersion;
+  return { head, base: base?.sha, oldBase, baseVersion, lastUpdated: date.slice(0, 10), files, commits: picked, scope };
 }
 
 // GitHub answers 422, not 404, for a commit it doesn't have.
@@ -289,9 +317,8 @@ async function inspect(l, { tags, today }) {
   if (l.install.type === "branch" && !history) return { hold: ["It no longer shares history with T3 Code, so the check can't tell what the author changed."], head };
   if (history) await Promise.all([fillLines(now, owner, name, head), fillLines(then, owner, name, old)]);
   else await fillLines(since, owner, name, head);
-  const changed = history ? now.files : since.files;
   const steps = (l.install.steps ?? []).join("\n");
-  const reasons = judge(changed, { before: history ? then.files : [], history, steps });
+  const reasons = judge(history ? now.files : since.files, { before: history ? then.files : [], history, steps });
   if ((history ? now : since).ahead_by > 250) reasons.unshift("It has more than 250 commits, too many to check automatically.");
   const merge = l.install.type === "branch" && unsafeMerge(now.commits);
   if (merge) reasons.push(`It has a merge commit that changes code (${merge.sha.slice(0, 10)}), so the commits the prompt picks may not match the code checked.`);
@@ -299,21 +326,7 @@ async function inspect(l, { tags, today }) {
   if (/\b[0-9a-f]{64}\b/.test(steps) && since.files.some((f) => !isDocs(f.filename))) reasons.push("Its steps check a file hash, which only a person can update.");
   if (reasons.length) return { hold: reasons, head };
 
-  const base = history ? now.merge_base_commit : null;
-  const oldBase = history ? then.merge_base_commit.sha : null;
-  const picked = history ? now.commits.filter((c) => c.parents.length === 1).length || now.ahead_by : 0;
-  const outside = changed.map((f) => f.filename).filter((p) => !p.startsWith("apps/web/"));
-  const scope = history
-    ? `${count(picked, "commit")} by ${owner} on top of T3 Code (from ${base.sha.slice(0, 10)}); ${outside.length ? `outside apps/web it changes ${listPaths(outside)}.` : "all changes are in apps/web."}`
-    : `The ${count(since.ahead_by, "new commit")} since ${old.slice(0, 10)} ${since.ahead_by === 1 ? "changes" : "change"} ${listPaths(changed.map((f) => f.filename))}.`;
-  const partsDelta = since.files.filter((f) => f.parts).reduce((n, f) => n + new Set(f.parts.now.map((p) => p.path)).size - new Set(f.parts.then.map((p) => p.path)).size, 0);
-  const files =
-    l.install.type === "branch" ? now.files.length
-    : typeof l.files !== "number" ? l.files
-    : history ? l.files + now.files.length - then.files.length
-    : l.files + partsDelta;
-  const baseVersion = history && base.sha !== oldBase ? (tags.get(base.sha) ?? `upstream main (${base.commit.committer.date.slice(0, 10)})`) : l.baseVersion;
-  const next = bump(l, { head, base: base?.sha, oldBase, baseVersion, lastUpdated: branch.commit.commit.committer.date.slice(0, 10), files, commits: picked, scope, today });
+  const next = bump(l, { ...moveFacts(l, { owner, head, date: branch.commit.commit.committer.date, now, then, since, tags }), today });
   try {
     checkListing(next, root);
   } catch (e) {
@@ -333,13 +346,13 @@ const heldBody = (l, r) =>
     "Why:",
     ...r.hold.map((x) => `- ${x}`),
     "",
-    'An AI agent looks at these about once a day: it moves the pin if the new code is fine, or says here why not. Nothing to do for the author. To stop checking a listing, set `"autoUpdate": false` on it in `data/listings.json`.',
+    'An AI agent looks at it next, usually within a couple of hours: it moves the pin if the new code is fine, or says here why not. Nothing to do for the author. To stop checking a listing, set `"autoUpdate": false` on it in `data/listings.json`.',
   ].join("\n");
 
 // Every listing at once: the next listings.json, a log line each, and the issue changes to make. `issues` are the
 // open issues this workflow opened.
 export async function plan(listings, { today, issues = [] }) {
-  const tags = new Map(((await gh(`repos/${UPSTREAM}/tags?per_page=100`)) ?? []).map((t) => [t.commit.sha, t.name.replace(/^v/, "")]));
+  const tags = await releaseTags();
   const next = structuredClone(listings);
   const log = [];
   const actions = [];
@@ -389,19 +402,23 @@ export async function plan(listings, { today, issues = [] }) {
 }
 
 const say = (a) => (a.create ? `open "${a.create}"` : a.update ? `update #${a.update}` : `close #${a.close}`);
+// The issue changes a plan() asked for.
+export async function doActions(actions) {
+  for (const a of actions) {
+    if (a.create) await newIssue(a.create, a.body);
+    if (a.update) await gh(`repos/${SOURCE}/issues/${a.update}`, { method: "PATCH", body: { body: a.body } });
+    if (a.close) await gh(`repos/${SOURCE}/issues/${a.close}/comments`, { method: "POST", body: { body: a.body } });
+    if (a.close) await gh(`repos/${SOURCE}/issues/${a.close}`, { method: "PATCH", body: { state: "closed", state_reason: "completed" } });
+    console.log(`did ${say(a)}`);
+  }
+}
 const newIssue = (title, body) => gh(`repos/${SOURCE}/issues`, { method: "POST", body: { title, body } });
 const openIssues = async () => ((await gh(`repos/${SOURCE}/issues?state=open&per_page=100`)) ?? []).filter((x) => !x.pull_request && x.user?.login === BOT);
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   // After the push: make the issue changes the run planned.
   if (process.argv.includes("--issues")) {
-    for (const a of JSON.parse(readFileSync(ACTIONS, "utf8"))) {
-      if (a.create) await newIssue(a.create, a.body);
-      if (a.update) await gh(`repos/${SOURCE}/issues/${a.update}`, { method: "PATCH", body: { body: a.body } });
-      if (a.close) await gh(`repos/${SOURCE}/issues/${a.close}/comments`, { method: "POST", body: { body: a.body } });
-      if (a.close) await gh(`repos/${SOURCE}/issues/${a.close}`, { method: "PATCH", body: { state: "closed", state_reason: "completed" } });
-      console.log(`did ${say(a)}`);
-    }
+    await doActions(JSON.parse(readFileSync(ACTIONS, "utf8")));
     process.exit(0);
   }
   const dry = process.argv.includes("--dry");

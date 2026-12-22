@@ -27,7 +27,8 @@ it to your checkout.
 
 ## How it works
 
-1. **Copy the prompt.** Every listing has one. Paste it into any agent thread that has your `t3code` checkout open.
+1. **Copy the prompt.** Search the shelf or pick a topic (sidebar, usage, looks, boards…), then paste the listing's prompt
+   to an agent in T3 Code. If you have no `t3code` checkout yet, the prompt tells your agent to clone it.
 2. **Let the agent apply it.** It makes a branch on your version, applies the change, checks the types and builds.
 3. **Swap it in.** In T3 Code, choose **View → Use Custom Frontend…** and pick `apps/web/dist`.
 
@@ -42,6 +43,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 
 ## On the shelf
 
+<!-- listings:start -->
 The 30 listings below were added one by one, from 28 authors, as of 2026-12-22. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
@@ -78,6 +80,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [Captains: permanent agents with pixel faces in the sidebar](https://t3swap.vercel.app/f/captains/) | Component | [@SoulSniper-V2](https://github.com/SoulSniper-V2) |
 | [Quota tanks and a strategy tab](https://t3swap.vercel.app/f/quota-tanks/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
 | [Live token counter in thread details](https://t3swap.vercel.app/f/live-token-counter/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
+<!-- listings:end -->
 
 ## Spotted in the wild
 
@@ -121,21 +124,23 @@ What every listing gets, either way:
   unless its page says so.
 
 What the automatic checker does ([`scripts/submissions.mjs`](scripts/submissions.mjs), run by
-[`api/submit.mjs`](api/submit.mjs) when the form is sent). Each submission gets one outcome:
+[`api/submit.mjs`](api/submit.mjs)). It runs once to show you a preview of your card, and again when you publish. Each
+submission gets one outcome:
 
 | Outcome | When | What happens |
 | --- | --- | --- |
 | **Accepted** | T3 Code with your changes on GitHub (a fork, or a copy that kept T3 Code's history), changing nothing in `apps/server` or `apps/desktop`, newer than Use Custom Frontend | Live in about a minute. Resubmitting the same branch updates it. |
-| **Review** | There is code, but it also changes the server or desktop app, doesn't share T3 Code's history, or is too big to check | Saved for a daily check by an AI agent, which lists it or says why not in an [issue](https://github.com/nihar5hah/t3swap/issues?q=is%3Aissue+Submission). |
-| **Spotted** | Only a demo post or video, no code | Saved as a suggestion for Spotted. |
-| **Rejected** | Broken link, older than 8 December 2026, a GitHub account under 7 days old, more than 5 listings per account, or already listed | Nothing is saved; the form lists every reason. |
+| **Review** | There is code, but it also changes the server or desktop app, doesn't share T3 Code's history, or is too big to check | Saved for an AI agent on GitHub ([the queue](#the-queue)), which lists it or says why not. The form page shows the answer. |
+| **Spotted** | Only a demo post or video, no code | Saved as a suggestion for Spotted, which is picked by hand. |
+| **Rejected** | Broken link, older than 8 December 2026, a GitHub account under 7 days old, more than 5 listings per account, or already listed | Not listed; the form gives every reason, and links the listing or suggests a branch where it can. |
 
 - For a copy that isn't a GitHub fork, the checker walks its history (up to 300 commits) to find the commit it
   shares with T3 Code, then reads the changes from there.
 - It pins the exact commits, like every other listing. The install prompt cherry-picks them and skips merge commits.
 - The title, summary and list of changes come from the repo: its README (only if the author changed it), its
   description, its branch name and its commit messages. They must be short plain prose: no links, code, commands
-  or instructions to an agent. This is a word list, so it stops the obvious attempts, not every possible one.
+  or instructions to an agent. This is a word list, so it stops the obvious attempts, not every possible one. The form
+  offers up to three titles and descriptions found this way. It takes no free text, because anyone can send anyone's link.
 - The cover is the repo's own social preview image, an image the author added to the README, or an image file
   the author added, in that order. Badges, SVGs and images from other sites are skipped. With none, the card
   shows the T3 dot loader. The image is copied, so it can't be swapped later.
@@ -179,24 +184,53 @@ available, not reviewed", and an issue titled "Auto-update held: <slug>" says wh
 GitHub, the listing leaves the site and comes back by itself if the code does. Nothing it writes says reviewed or
 tested.
 
-What the script holds goes to an AI agent that runs about once a day. It reads the new code without running it, then
-moves the pin or says in the issue why not. It handles waiting submissions and authors' pull requests to their own
-listing the same way. A listing it moved says "Checked by an AI agent … not reviewed by a person".
+What the script holds goes to [the queue](#the-queue).
 
 - **Pause one:** set `"autoUpdate": false` on the listing in `data/listings.json`.
 - **Authors can opt out:** add the topic `t3swap-no-auto-update` to the repo on GitHub.
 - **After a hand check:** repin the listing and remove `autoUpdated`, `reviewedCommit` and `newer`.
 - **See what it would do:** `GITHUB_TOKEN=$(gh auth token) node scripts/auto-update.mjs --dry`.
 
+### The queue
+
+Held updates, submissions that need a closer look, issues and pull requests are handled on GitHub by
+[`.github/workflows/queue.yml`](.github/workflows/queue.yml) and [`scripts/queue.mjs`](scripts/queue.mjs), with no person
+and no computer of ours involved. It wakes up when someone opens or answers an issue or a pull request, after every
+auto-update run, and on a timer for the form. An answer usually takes minutes, and up to a couple of hours for the form.
+Three jobs, so that nothing which reads strangers' text can also write:
+
+1. **Collect** reads GitHub and puts each waiting item in a folder of plain text files. Nobody's code is run.
+2. **Decide** asks Claude about each folder. It can read those files and nothing else: no shell, no network tools, no write
+   access. For anything that would be published, a second Claude tries to prove the first one wrong, and a "no" stops it.
+3. **Apply** has write access and no AI. It checks again who asked and what may change, runs the site checks, commits,
+   pushes, and only then answers.
+
+What it may do, and for whom:
+
+| Item | Result |
+| --- | --- |
+| Held update | Moves the pin, or keeps it and says why |
+| Submission, or a link to code in an issue | Lists it, or says what would make it listable. The form page shows the answer |
+| Question or report | Answers it. A mistake in a listing's text is fixed when both checks find it true |
+| "Take my listing down", "look at my newest commit" | Done if the listing's own author asks (or the owner of this repo) |
+| An author's pull request to their own listing | Never merged. Their text, links, screenshot and new commit are checked and copied into the listing, with credit in the commit, and the pull request is closed. Anything else in it is left out, and the answer says so |
+| A bug or wish about the site itself | Noted, and done once the owner of this repo says so on the issue, if it only takes styles, the page script, this README or `data/spotted.json` |
+| A demo with no code | Not the queue's: Spotted is picked by hand (`node scripts/submissions.mjs inbox` lists them) |
+| Anything else, or in doubt | Labelled `needs-nihar` and left alone until the owner writes there. A pull request with that label is handled by hand |
+
+An entry it wrote says "Checked by an AI agent … not reviewed by a person". It takes 4 items per run and asks Claude about
+at most 24 a day, 6 per person, and the form always leaves 8 of those for the rest. If Claude or GitHub is down, items wait. It needs one secret, `CLAUDE_CODE_OAUTH_TOKEN`
+(from `claude setup-token`); a run ends red when that token stops working.
+
 Please still read the diff before you build one: building a listing runs its author's code as you, and loading it
 gives it your T3 Code permissions. The prompt tells your agent to read it first, too.
 
 ## Share yours
 
-Built something for your T3 Code? Paste your GitHub link, your demo post, or both into
-[the form](https://t3swap.vercel.app/submit/). The checker answers in a few seconds: your listing goes live about a
-minute later, or it goes to a quick review, or the form says what to fix. No fork needed if your repo kept T3
-Code's history. For a good card, give your repo a description and a social preview image. To update a listing
+Built something for your T3 Code? Paste a link to your repo, branch or pull request into
+[the form](https://t3swap.vercel.app/submit/). It shows your card first. Publish it and it is live about a minute later;
+if the code needs a closer look, the page follows it until there is an answer. No fork needed if your repo kept T3 Code's
+history. For a good card, give your repo a description and a social preview image. To update a listing
 you added with the form, submit the same link again. Listings added by hand follow your newer commits by themselves
 ([auto-updates](#auto-updates)); add the topic `t3swap-no-auto-update` to your repo to keep yours on its pin.
 
@@ -207,6 +241,7 @@ No dependencies. You need Node 22 or newer.
 ```bash
 node build.mjs                          # builds dist/ from data/listings.json and accepted submissions
 node check.mjs                          # the real listings build, hostile ones are refused, checker rules hold
+node check-queue.mjs                    # the queue's rules hold: who may ask for what, and what may change
 T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/serve.mjs   # http://localhost:4319, the form checks for real but saves nothing
 ```
 
@@ -220,6 +255,8 @@ T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/serve.mjs   # http://localhost
 | `api/submit.mjs`, `scripts/submissions.mjs` | The form's endpoint and the automatic checker it runs |
 | `scripts/compat.mjs`, `data/compat.json` | Tries each listing on the current stable T3 Code; the results behind the labels |
 | `scripts/auto-update.mjs`, `.github/workflows/auto-update.yml` | Moves pins to newer commits that pass the checks, every 4 hours |
+| `scripts/queue.mjs`, `.github/workflows/queue.yml` | Answers held updates, submissions, issues and pull requests by itself |
+| `data/answers.json` | What the queue answered to people who used the form |
 | `public/` | Styles, the one script, fonts, screenshots and the launch video |
 | `og/og.html` | Source of the share image |
 | `vercel.json` | Build settings and security headers |

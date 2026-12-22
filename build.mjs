@@ -1,7 +1,7 @@
 // Builds the static site into dist/ from data/listings.json. No dependencies.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkListing, isPlainProse } from "./listing-rules.mjs";
+import { addedOn, checkListing, isPlainProse, TOPICS, topicsOf } from "./listing-rules.mjs";
 import { installKey } from "./scripts/compat.mjs";
 import { loadAccepted } from "./scripts/submissions.mjs";
 
@@ -16,7 +16,8 @@ const out = join(root, "dist");
 const own = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
 const submitted = process.env.LISTINGS || process.env.T3SWAP_OFFLINE ? { listings: [], images: [] } : await loadSubmissions(own);
 // `gone`: the author's code left GitHub, so the prompt can't work (scripts/auto-update.mjs sets and clears it).
-const listings = [...own.filter((l) => !l.gone), ...submitted.listings];
+// `hidden`: taken down on request (scripts/queue.mjs).
+const listings = [...own.filter((l) => !l.gone && !l.hidden), ...submitted.listings];
 // Builds people showed off on X with no code to install. Their screenshot is the reference: the prompt asks an agent
 // to rebuild something like it. SPOTTED lets check.mjs feed the build a hostile file.
 const spotted = JSON.parse(readFileSync(process.env.SPOTTED ?? join(root, "data/spotted.json"), "utf8"));
@@ -52,16 +53,9 @@ async function loadSubmissions(own) {
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const kindLabel = (k) => (k === "frontend" ? "Whole UI" : "Component");
-const scopeTag = (l) =>
-  (l.needsServer ? '<span class="warn">needs server</span>' : l.webOnly ? "<span>web only</span>" : "<span>web + client code</span>") +
-  (l.service ? '<span class="warn">own background service</span>' : "");
+// What a visitor should know before installing, in a few words. Nothing to say for a plain web-only listing.
+const warnings = (l) => [...(l.needsServer ? ["Part of it needs server changes"] : []), ...(l.service ? ["Runs its own background service"] : [])];
 const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-// "built on 0.1.17 · 6275" for a release or nightly, "built on main, 9 Dec" for a commit between them.
-const versionTag = (l) => {
-  const [, release, nightly] = /(\d+\.\d+\.\d+)(?:-nightly\.\d{8}\.(\d+))?/.exec(l.baseVersion) ?? [];
-  const date = /\d{4}-\d{2}-\d{2}/.exec(l.baseVersion)?.[0];
-  return `built on ${release ? `${release}${nightly ? ` · ${nightly}` : ""}` : date ? `main, ${day(date)}` : l.baseVersion}`;
-};
 // How many files conflict when the listing's change is applied to the current stable T3 Code (scripts/compat.mjs), or
 // null when that wasn't tried for exactly this pin. COMPAT lets check.mjs feed the build results of its own.
 const compat = JSON.parse(readFileSync(process.env.COMPAT ?? join(root, "data/compat.json"), "utf8"));
@@ -71,7 +65,10 @@ const conflicts = (l) => {
   return c?.key === installKey(l) && Number.isInteger(c.files) ? c.files : null;
 };
 const fits = (n) => (n ? `${count(n, "file")} conflict${n === 1 ? "s" : ""} on ${compat.version}` : `applies cleanly to ${compat.version}`);
-const fitTag = (l) => (conflicts(l) === null ? "" : `<span${conflicts(l) ? "" : ' class="ok"'}>${fits(conflicts(l))}</span>`);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+// The same for people: what it means for the install.
+const toMerge = (n) => (n ? `${count(n, "file")} to merge on ${compat.version}` : cap(fits(0)));
+const fitTag = (l) => (conflicts(l) === null ? `<span>Not tried on ${compat.version}</span>` : `<span${conflicts(l) ? "" : ' class="ok"'}>${toMerge(conflicts(l))}</span>`);
 // The same for agents. A trial apply says nothing about whether it builds or works.
 const fitLine = (l) => (conflicts(l) === null ? "" : `\nOn T3 Code ${compat.version}: ${conflicts(l) ? `${count(conflicts(l), "file")} conflict${conflicts(l) === 1 ? "s" : ""}, so expect to merge ${conflicts(l) === 1 ? "it" : "them"} by hand` : "applies cleanly"} (a script tried applying it, without building it).`);
 // Nobody read these before they went live: the form's checker or the auto-updater put them there.
@@ -91,7 +88,7 @@ What it shows: ${s.caption}
 Screenshot: ${SITE}${s.image}
 Their post on X: ${s.url}
 
-1. Work in my checkout of github.com/pingdotgg/t3code, on a new branch from the release tag that matches my installed T3 Code (About T3 Code shows the version; the tag is v<version>).
+1. Work in my checkout of github.com/pingdotgg/t3code (clone it if I don't have one), on a new branch from the release tag that matches my installed T3 Code (About T3 Code shows the version; the tag is v<version>).
 2. Download the screenshot and study it closely: layout, spacing, colors, type and what each part does.
    curl -fsSL ${SITE}${s.image} -o reference.jpg
 3. Rebuild what you see in apps/web only, reusing T3 Code's own components and styles where they fit. Do not change apps/server or apps/desktop. If part of it needs the server or another service, build only the web part and tell me what is missing.
@@ -128,7 +125,7 @@ function applySteps(l) {
         ];
   const tests = l.tests?.length ? ` and its tests (${l.tests.join(", ")})` : "";
   return [
-    `1. Work in my checkout of github.com/pingdotgg/t3code, on a new branch from the release tag that matches my installed T3 Code (About T3 Code shows the version; the tag is v<version>).`,
+    `1. Work in my checkout of github.com/pingdotgg/t3code (clone it if I don't have one), on a new branch from the release tag that matches my installed T3 Code (About T3 Code shows the version; the tag is v<version>).`,
     `2. ${get[0]}`,
     ...get.slice(1),
     `3. This was built on ${l.baseVersion}. If anything conflicts on a newer T3 Code, keep the intent of both sides and tell me what you changed.${l.notes?.length ? " Listing notes: " + l.notes.join(" ") : ""}`,
@@ -175,7 +172,7 @@ function preview(l, large = false) {
     return `<div class="pv pv-none" ${vt}><b data-dm${large ? " data-dm-large" : ""} aria-hidden="true"></b><span>No screenshot yet</span></div>`;
   }
   const img = `<img src="${esc(l.shot.src)}" alt="${esc(l.shot.alt)}" loading="${large ? "eager" : "lazy"}" decoding="async">`;
-  return `<div class="pv" ${vt}>${img}</div>${large ? `<p class="shot-credit">${l.shot.credit ? `${esc(l.shot.credit)} · ` : ""}<a href="${esc(l.shot.src)}">Open full size</a></p>` : ""}`;
+  return `<div class="pv${l.shot.small ? " pv-small" : ""}" ${vt}>${img}</div>${large ? `<p class="shot-credit">${l.shot.credit ? `${esc(l.shot.credit)} · ` : ""}<a href="${esc(l.shot.src)}">Open full size</a></p>` : ""}`;
 }
 
 // --- Page chrome. Icons are Phosphor (regular), copied as files into data/icons.
@@ -183,12 +180,12 @@ const icon = (name, size = 16) =>
   readFileSync(join(root, "data/icons", `${name}.svg`), "utf8")
     .trim()
     .replace("<svg ", `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
-const icons = { copy: icon("copy", 15), check: icon("check", 16), arrow: icon("arrow-up-right", 13), github: icon("github-logo", 17) };
+const icons = { copy: icon("copy", 15), check: icon("check", 16), arrow: icon("arrow-up-right", 13), search: icon("magnifying-glass", 18), sort: icon("sort-ascending", 20), github: icon("github-logo", 17) };
 // An arrow that points up-right at rest and turns flat on hover (see .turn in the CSS).
 const go = icon("arrow-right", 14).replace("<svg ", '<svg class="turn" ');
 // A copy button: the icon swaps to a check and the label rolls up to "Copied" (app.js adds .done).
-const copyBtn = (cls, attr, label, ico = true) =>
-  `<button class="btn ${cls} copy" type="button" ${attr}>${ico ? `<span class="copy-ico">${icons.copy}${icons.check}</span>` : ""}<span class="roll"><span>${label}</span><span aria-hidden="true">Copied</span></span></button>`;
+const copyBtn = (cls, attr, label) =>
+  `<button class="btn ${cls} copy" type="button" ${attr}><span class="copy-ico">${icons.copy}${icons.check}</span><span class="roll"><span>${label}</span><span aria-hidden="true">Copied</span></span></button>`;
 // The agents T3 Code runs, with the logos T3 Code itself ships (copied into public/agents).
 const AGENTS = [
   ["claude.svg", "Claude"], ["codex.svg", "Codex"], ["opencode.svg", "OpenCode"],
@@ -245,25 +242,32 @@ ${process.env.VERCEL_ENV === "production" ? '<script src="/_vercel/insights/scri
 </html>
 `;
 
-const card = (l) => `<article class="card" style="view-transition-name: c-${l.slug}" data-kind="${l.kind}" data-text="${esc([l.title, l.author, l.summary, ...l.features].join(" ").toLowerCase())}">
+// A date an app.js pass turns into "3 days ago".
+const ago = (date) => `<time datetime="${esc(date)}" data-ago>${esc(day(date))}</time>`;
+const card = (l) => `<article class="card" style="view-transition-name: c-${l.slug}" data-topics="${topicsOf(l).join(" ")}" data-added="${addedOn(l)}" data-updated="${l.lastUpdated}" data-conflicts="${conflicts(l) ?? ""}" data-text="${esc([l.title, l.author, l.summary, ...l.features, ...topicsOf(l).map((t) => TOPICS[t].label)].join(" ").toLowerCase())}">
   <a class="card-link" href="/f/${l.slug}/" aria-label="${esc(l.title)}"></a>
   ${preview(l)}
   <div class="card-body">
     <h3>${esc(l.title)}</h3>
-    <div class="by">${avatar(l.author, 20)}<span>@${esc(l.author)}</span></div>
+    <div class="by">${avatar(l.author, 20)}<span>@${esc(l.author)}</span><span class="dot" aria-hidden="true">·</span><span>updated ${ago(l.lastUpdated)}</span></div>
     <p>${esc(l.summary)}</p>
-    <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(versionTag(l))}</span>${fitTag(l)}</div>
     <div class="row">
-      ${copyBtn("btn-p btn-sm", `data-copy="prompt-${l.slug}"`, "Copy prompt")}
-      ${copyBtn("btn-o btn-sm", `data-copy-text="${esc(agentLink(l))}"`, "Agent link", false)}
+      ${copyBtn("btn-p btn-sm", `data-copy="prompt-${l.slug}" aria-label="Copy prompt for ${esc(l.title)}"`, "Copy prompt")}
+      <div class="facts-line">${fitTag(l)}${warnings(l).map((w) => `<span class="warn">${w}</span>`).join("")}</div>
     </div>
     <template id="prompt-${l.slug}">${esc(agentPrompt(l))}</template>
   </div>
 </article>`;
+// Newest first; on the same day, the ones with a picture first.
+const newest = (a, b) => addedOn(b).localeCompare(addedOn(a)) || Number(!!b.shot) - Number(!!a.shot) || b.lastUpdated.localeCompare(a.lastUpdated);
+// Three more to look at: the ones that share the most topics, then the same kind, then the newest.
+const related = (l) => {
+  const close = (x) => 2 * topicsOf(x).filter((t) => topicsOf(l).includes(t)).length + (x.kind === l.kind ? 1 : 0);
+  return listings.filter((x) => x !== l).sort((a, b) => close(b) - close(a) || newest(a, b)).slice(0, 3);
+};
 
 // A spotted build: the author's screenshot, credited; the card opens their post, and the prompt rebuilds it.
-const SPOT_SHOWN = 12;
-const spotCard = (s, i) => `<article class="card spot${i >= SPOT_SHOWN ? " spot-more" : ""}">
+const spotCard = (s) => `<article class="card spot" data-text="${esc([s.title, s.handle, s.caption].join(" ").toLowerCase())}">
   <a class="card-link" href="${esc(s.url)}" rel="noopener noreferrer" aria-label="${esc(`${s.title} by @${s.handle}, post on X`)}"></a>
   <div class="pv pv-spot"><img src="${esc(s.image)}" alt="${esc(`Screenshot of ${s.title} by @${s.handle}`)}" loading="lazy" decoding="async"></div>
   <div class="card-body">
@@ -271,8 +275,7 @@ const spotCard = (s, i) => `<article class="card spot${i >= SPOT_SHOWN ? " spot-
     <div class="by"><img class="avatar" src="${esc(s.avatar)}" width="20" height="20" alt="" loading="lazy" decoding="async"><span>@${esc(s.handle)}</span><span class="dot" aria-hidden="true">·</span><time datetime="${esc(s.date)}">${esc(day(s.date))}</time></div>
     <p>${esc(s.caption)}</p>
     <div class="row">
-      ${copyBtn("btn-p btn-sm", `data-copy="spot-${esc(s.handle)}"`, "Copy prompt")}
-      ${copyBtn("btn-o btn-sm", `data-copy-text="${esc(spotLink(s))}"`, "Agent link", false)}
+      ${copyBtn("btn-p btn-sm", `data-copy="spot-${esc(s.handle)}" aria-label="Copy prompt to rebuild ${esc(s.title)}"`, "Copy prompt")}
       <a class="btn btn-o btn-sm" href="${esc(s.url)}" rel="noopener noreferrer">Post${icons.arrow}</a>${s.writeup ? `
       <a class="btn btn-o btn-sm" href="${esc(s.writeup)}" rel="noopener noreferrer">Write-up${icons.arrow}</a>` : ""}
     </div>
@@ -300,35 +303,37 @@ function home() {
   <canvas class="nebula" aria-hidden="true"></canvas>
   ${AGENTS.map(([file, name], n) => `<span class="agent a${n + 1}"><img src="/agents/${file}" alt="${name}" width="30" height="30"></span>`).join("\n  ")}
   <div class="wrap hero-in">
-    <h1 aria-label="Frontends people actually swapped in."><span class="rise" style="--i:0" aria-hidden="true">Frontends people</span><br><span class="rise" style="--i:1" aria-hidden="true">actually <span class="pix" data-scramble>swapped in.</span></span></h1>
-    <p class="lead rise" style="--i:2">Custom frontends and components for T3 Code. Copy a prompt or hand your agent the link.</p>
-    <div class="cta rise" style="--i:3"><a class="btn btn-p" href="#shelf">Browse the shelf${go}</a><a class="btn btn-o" href="/submit/">Share a frontend</a></div>
+    <h1 aria-label="Frontends people actually swapped in."><span class="rise" style="--i:0" aria-hidden="true">Frontends people</span> <span class="rise" style="--i:1" aria-hidden="true">actually <span class="pix" data-scramble>swapped in.</span></span></h1>
+    <p class="lead rise" style="--i:2">Change how the T3 Code desktop app looks and works. Find one you like, copy its prompt, and your agent builds it for you.</p>
   </div>
 </section>
 
-<section class="band" id="shelf"><div class="wrap">
-  <h2 class="rv">The shelf</h2>
-  <p class="sub rv">${count(listings.length, "listing")} from ${count(authors, "author")}. Each one names the T3 Code build it was made on.</p>
-  <div class="filters" role="toolbar" aria-label="Filter listings">
-    <div class="chips">
-      <span class="chip-pill" aria-hidden="true"></span>
-      <button type="button" class="chip on" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" class="chip" data-filter="frontend" aria-pressed="false">Whole UI</button>
-      <button type="button" class="chip" data-filter="component" aria-pressed="false">Components</button>
+<section class="shelf" id="shelf"><div class="wrap">
+  <h2 class="sr">The shelf</h2>
+  <div class="filters rise" style="--i:3" data-filters>
+    <div class="find">
+      <label class="search">${icons.search}<span class="sr">Search frontends and components</span><input type="search" placeholder="Search: usage, sidebar, vim, an author" autocomplete="off" spellcheck="false" data-search><kbd aria-hidden="true">/</kbd></label>
+      <label class="sort">${icons.sort}<span class="sr">Sort by</span><select data-sort><option value="new">Newest first</option><option value="updated">Recently updated</option><option value="easy">Easiest to install</option></select></label>
     </div>
-    <label class="search"><span class="sr">Search listings</span><input type="search" placeholder="Search by name, author or feature" data-search></label>
+    <div class="chips" role="group" aria-label="What do you want to change?">
+      <button type="button" class="chip on" data-topic="" aria-pressed="true">All <i>${listings.length}</i></button>
+      <button type="button" class="chip" data-topic="new" aria-pressed="false" hidden>New <i></i></button>
+${Object.entries(TOPICS).map(([id, t]) => [id, t.label, listings.filter((l) => topicsOf(l).includes(id)).length]).filter(([, , n]) => n).sort((a, b) => b[2] - a[2]).map(([id, label, n]) => `      <button type="button" class="chip" data-topic="${id}" aria-pressed="false">${label} <i>${n}</i></button>`).join("\n")}
+    </div>
   </div>
-  <div class="grid" data-grid>${listings.toSorted((a, b) => Number(!!b.shot) - Number(!!a.shot) || b.lastUpdated.localeCompare(a.lastUpdated)).map(card).join("")}</div>
-  <div class="empty" data-empty hidden><b data-dm-lens aria-hidden="true"></b><p>Nothing matches that search. Try a shorter word, or <a href="/submit/">share a frontend</a>.</p></div>
+  <p class="found" role="status" data-found>${count(listings.length, "listing")} from ${count(authors, "author")}</p>
+  <div class="grid" data-grid>${listings.toSorted(newest).map(card).join("")}</div>
+  <div class="all"><button class="btn btn-o" type="button" data-all hidden>Show all ${listings.length}</button></div>
+  <div class="empty" data-empty hidden><b data-dm-lens aria-hidden="true"></b><p>Try a shorter word, or start over.</p><div class="cta"><button class="btn btn-p btn-sm" type="button" data-everywhere hidden></button><button class="btn btn-o btn-sm" type="button" data-clear>Clear the search</button><a class="btn btn-o btn-sm" href="/submit/">Share a frontend</a></div></div>
 </div></section>
 
 <div class="wrap"><div class="rail" aria-hidden="true"><b></b></div></div>
 
 <section class="band" id="spotted"><div class="wrap">
   <h2 class="rv">Spotted in the wild.</h2>
-  <p class="sub rv">${count(spotted.length, "build")} people showed off on X, with no code to install. Copy the prompt and your agent rebuilds one from its screenshot. If one is yours, <a href="/submit/">share the code</a> and it joins the shelf.</p>
-  <div class="grid grid-spot" data-spot>${spotted.map(spotCard).join("")}</div>${spotted.length > SPOT_SHOWN ? `
-  <div class="spot-all"><button class="btn btn-o" type="button" data-spot-all hidden>Show all ${spotted.length}</button></div>` : ""}
+  <p class="sub rv">${count(spotted.length, "build")} people showed off on X, with no code to install. Copy a prompt and your agent rebuilds it from the screenshot. If one is yours, <a href="/submit/">share the code</a> and it joins the shelf.</p>
+  <div class="grid grid-spot" data-spot>${spotted.map(spotCard).join("")}</div>
+  <div class="all"><button class="btn btn-o" type="button" data-spot-all hidden>Show all ${spotted.length}</button></div>
   <p class="note">Designs and screenshots belong to their authors and are shown with credit and a link to the original post. Want yours taken down? <a href="https://github.com/${SOURCE_REPO}/issues">Open an issue</a>.</p>
 </div></section>
 
@@ -339,8 +344,8 @@ function home() {
     <h2 class="rv">Install one in three steps.</h2>
     <p class="sub rv">T3 Code's desktop app can load your own build of its web UI. Each listing is a change to that UI, packaged so an agent can apply it.</p>
     <ol class="checks steps rv">
-      <li><i class="pix" aria-hidden="true">01</i><span><b>Copy the prompt.</b> Paste it into any agent thread that has your t3code checkout open.</span></li>
-      <li><i class="pix" aria-hidden="true">02</i><span><b>Let the agent apply it.</b> It patches a branch on your version, sorts out conflicts, checks the types and builds. Most listings were made on an older T3 Code, so expect a few. Where a script could try it, a tag says if the change applies to ${compat.version}.</span></li>
+      <li><i class="pix" aria-hidden="true">01</i><span><b>Copy the prompt.</b> Paste it to an agent in T3 Code. No copy of T3 Code's source yet? The prompt tells your agent to fetch it.</span></li>
+      <li><i class="pix" aria-hidden="true">02</i><span><b>Let the agent apply it.</b> It patches a branch on your version, sorts out conflicts, checks the types and builds. Most listings were made on an older T3 Code, so expect a few. Listings marked "Applies cleanly" had none when a script tried them on ${compat.version}.</span></li>
       <li><i class="pix" aria-hidden="true">03</i><span><b>Swap it in.</b> In T3 Code, choose View, then Use Custom Frontend, and pick apps/web/dist.</span></li>
     </ol>
     <p class="note">Building a listing runs its author's code as you, and loading it gives it your T3 Code permissions. Read the diff before you build it. <a href="${DOCS}">Official guide ${icons.arrow}</a></p>
@@ -380,7 +385,7 @@ function detail(l) {
   const i = l.install;
   const diy =
     i.type === "repo"
-      ? `# Follow the steps in the agent prompt, starting from\n${esc(i.repo)}`
+      ? `# Follow the steps in the prompt, starting from\n${esc(i.repo)}`
       : i.type === "patch"
       ? `git switch -c ${l.slug} v&lt;your version&gt;\ncurl -fsSL ${SITE}/patches/${i.patch} | git apply --3way\nvp i &amp;&amp; cd apps/web &amp;&amp; vp build`
       : `git switch -c ${l.slug} v&lt;your version&gt;\ngit fetch ${esc(i.repo)}.git ${i.commit}\ngit log --stat --no-merges ${i.range}\ngit cherry-pick --keep-redundant-commits $(git rev-list --reverse --no-merges ${i.range})\nvp i &amp;&amp; cd apps/web &amp;&amp; vp build`;
@@ -389,49 +394,63 @@ function detail(l) {
     ...(l.links ?? []),
     { label: "Markdown for agents", url: `/f/${l.slug}.md` },
   ];
+  const n = conflicts(l);
+  // What the trial means for the person, in one line.
+  const fit =
+    n === null ? `<p class="verdict"><b>Built on ${esc(l.baseVersion)}.</b> Not tried on ${compat.version} by our script.</p>`
+    : n ? `<p class="verdict"><b>${toMerge(n)}.</b> Both T3 Code and the author changed ${n === 1 ? "it" : "them"}. Your agent sorts that out, so expect a ${n > 9 ? "long" : "slightly longer"} run.</p>`
+    : `<p class="verdict ok"><b>${cap(fits(0))}.</b> No conflicts when our script tried it.</p>`;
   const body = `
 <section class="band first"><div class="wrap">
-  <a class="back" href="/#shelf">← The shelf</a>
+  <a class="back" href="/#shelf" data-back>← All frontends</a>
   <div class="detail">
-    <div class="detail-main">
-      <div class="tags"><span>${kindLabel(l.kind)}</span>${scopeTag(l)}<span>${esc(l.license)}</span>${fitTag(l)}</div>
+    <div class="detail-head">
       <h1 class="h-detail">${esc(l.title)}</h1>
-      <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
-      <p class="lead left">${esc(l.summary)}</p>${l.autoUpdated ? `
-      <p class="note">Auto-updated on ${esc(l.autoUpdated)} to the author's newer commit by an automatic check. Not reviewed by a person.${l.staleText ? " The description was written for an earlier commit." : ""}</p>` : ""}${l.newer ? `
-      <p class="note warn-note">Newer version available, not reviewed: <a href="${esc(i.repo)}/commit/${l.newer.commit}">${l.newer.commit.slice(0, 10)}</a>. It didn't pass the automatic check, so the prompt still installs the pinned commit.</p>` : ""}
-      <div class="pv-lg">${preview(l, true)}</div>
-      ${l.features.length ? `<h2 class="h3">What changes</h2>
-      <ul class="checks">${l.features.map((f) => `<li>${icons.check}<span>${esc(f)}</span></li>`).join("")}</ul>` : ""}
-      ${l.notes?.length ? `<h2 class="h3">Notes</h2><ul class="notes">${l.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-      ${l.service ? `<p class="note warn-note">This one also runs its own background service on your computer, outside T3 Code. Read its service code before you install it.</p>` : ""}
-      ${l.needsServer ? `<p class="note warn-note">Part of this needs server changes, which a custom frontend cannot make. Only the web part will work when loaded as a custom frontend.</p>` : ""}
+      <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${ago(l.lastUpdated)}</span></p>
+      <p class="lead left">${esc(l.summary)}</p>
+      <div class="tags">${topicsOf(l).map((t) => `<a href="/?topic=${t}#shelf">${TOPICS[t].label}</a>`).join("")}<span>${kindLabel(l.kind)}</span></div>
     </div>
     <aside class="detail-side">
-      <div class="box">
-        <div class="box-head"><span>Agent prompt</span>${copyBtn("btn-p btn-sm", 'data-copy="prompt"', "Copy")}</div>
-        <pre class="prompt" id="prompt">${esc(agentPrompt(l))}</pre>
+      <div class="get">
+        ${fit}${unread(l) ? `
+        <p class="verdict"><b>No person has reviewed this version.</b>${l.staleText ? " The description was written for an earlier one." : ""}</p>` : ""}
+        ${warnings(l).map((w) => `<p class="verdict warn"><b>${w}.</b> ${l.needsServer && w.includes("server") ? "A custom frontend can't make those, so only the web part will work." : "It runs on your computer, outside T3 Code. Read its code before you install it."}</p>`).join("")}
+        <p class="verdict on-phone">You install this on your computer, in the T3 Code desktop app. <button class="as-link" type="button" data-share hidden>Send this page there</button></p>
+        ${copyBtn("btn-p btn-lg", 'data-copy="prompt"', "Copy the prompt")}
+        <ol class="next">
+          <li>Paste it to an agent in T3 Code.</li>
+          <li>It reads the code, applies it to your copy of T3 Code and builds it.</li>
+          <li>Choose <b>View → Use Custom Frontend…</b> and pick the folder it names.</li>
+        </ol>
+        <p class="note">Building runs the author's code as you. The prompt has your agent read it first. To go back: View → Restore Bundled Frontend.</p>
+        <details><summary>Read the prompt</summary><pre class="prompt" id="prompt">${esc(agentPrompt(l))}</pre></details>
+        <details><summary>Give your agent a link instead</summary><div class="link-row"><code class="link">${esc(agentLink(l))}</code>${copyBtn("btn-o btn-sm", `data-copy-text="${esc(agentLink(l))}" aria-label="Copy the link for agents"`, "Copy")}</div></details>
+        <details><summary>Do it by hand</summary><pre class="prompt">${diy}</pre></details>
       </div>
-      <div class="box">
-        <div class="box-head"><span>Or hand your agent the link</span>${copyBtn("btn-o btn-sm", `data-copy-text="${esc(agentLink(l))}"`, "Copy")}</div>
-        <code class="link">${esc(agentLink(l))}</code>
-      </div>
-      <div class="box">
-        <div class="box-head"><span>Do it yourself</span></div>
-        <pre class="prompt">${diy}</pre>
-      </div>
+    </aside>
+    <div class="pv-lg">${preview(l, true)}</div>
+    <div class="detail-main">
+      ${l.features.length ? `<h2 class="h3">What changes</h2>
+      <ul class="checks">${l.features.map((f) => `<li>${icons.check}<span>${esc(f)}</span></li>`).join("")}</ul>` : ""}
+      ${l.notes?.length ? `<h2 class="h3">Good to know</h2><ul class="notes">${l.notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <h2 class="h3">Where it comes from</h2>${l.autoUpdated ? `
+      <p class="note">Auto-updated on ${esc(l.autoUpdated)} to the author's newer commit by an automatic check. Not reviewed by a person.${l.staleText ? " The description was written for an earlier commit." : ""}</p>` : ""}${l.newer ? `
+      <p class="note warn-note">Newer version available, not reviewed: <a href="${esc(i.repo)}/commit/${l.newer.commit}">${l.newer.commit.slice(0, 10)}</a>. It didn't pass the automatic check, so the prompt still installs the pinned commit.</p>` : ""}
       <dl class="facts">
-        <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>${conflicts(l) === null ? "" : `
-        <div><dt>On ${compat.version}</dt><dd>${conflicts(l) ? `${count(conflicts(l), "file")} conflict${conflicts(l) === 1 ? "s" : ""}, so your agent has to merge ${conflicts(l) === 1 ? "it" : "them"} by hand.` : "The change applies cleanly."} A script tried applying it on ${day(compat.listings[l.slug].on)}, without building it.</dd></div>`}
+        <div><dt>Built on</dt><dd>${esc(l.baseVersion)}</dd></div>${n === null ? "" : `
+        <div><dt>On ${compat.version}</dt><dd>${n ? `${count(n, "file")} conflict${n === 1 ? "s" : ""}.` : "The change applies cleanly."} A script tried applying it on ${day(compat.listings[l.slug].on)}, without building it.</dd></div>`}
         ${i.commit ? `<div><dt>${unread(l) ? "Pinned at" : "Reviewed at"}</dt><dd><a href="${esc(i.repo)}/commit/${i.commit}">${i.commit.slice(0, 10)}</a>. The prompt fetches this exact commit.</dd></div>` : ""}
         ${l.testedOn ? `<div><dt>Tested on</dt><dd>${esc(l.testedOn)}</dd></div>` : ""}
-        ${l.install.commits || l.files ? `<div><dt>Size</dt><dd>${esc([l.install.commits && count(l.install.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · "))}</dd></div>` : ""}
+        <div><dt>Touches</dt><dd>${esc([l.webOnly ? "The web UI only" : "The web UI and shared client code", i.commits && count(i.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · "))}</dd></div>
+        <div><dt>License</dt><dd>${esc(l.license)}</dd></div>
         ${l.tests?.length ? `<div><dt>Tests</dt><dd>${l.tests.map(esc).join("<br>")}</dd></div>` : ""}
         ${l.verified ? `<div><dt>Checked</dt><dd>${esc(l.verified)}</dd></div>` : ""}
       </dl>
-      <div class="sources">${sources.map((s) => `<a href="${esc(s.url)}">${esc(s.label)} ${icons.arrow}</a>`).join("")}</div>
-    </aside>
+      <div class="sources">${sources.map((s) => `<a href="${esc(s.url)}">${esc(s.label)} ${icons.arrow}</a>`).join("")}<a href="https://github.com/${SOURCE_REPO}/issues/new?title=${encodeURIComponent(`Problem with ${l.title}`)}">Report a problem ${icons.arrow}</a></div>
+    </div>
   </div>
+  <h2 class="h-more">More like this</h2>
+  <div class="grid" data-more>${related(l).map(card).join("")}</div>
 </div></section>`;
   return page({ title: `${l.title} · T3 Code frontend · T3 Swap`, description: l.summary, path: `/f/${l.slug}/`, body, shot: l.shot?.small ? null : l.shot });
 }
@@ -440,21 +459,39 @@ function submit() {
   const body = `
 <section class="band first"><div class="wrap narrow">
   <h1 class="h-detail">Share a frontend.</h1>
-  <p class="lead left">Paste your GitHub link, your demo post, or both. A checker reads it in a few seconds and tells you what happens next.</p>
-  <ul class="checks rules">
-    <li>${icons.check}<span><b>T3 Code with your changes on GitHub</b> (a fork, or a copy that kept T3 Code's history) goes on the shelf by itself in about a minute, if it changes only the web UI and is newer than 8 December 2026.</span></li>
-    <li>${icons.check}<span><b>Code that also changes the server or desktop app</b>, or doesn't share T3 Code's history, goes to a quick review instead. A person can list the part that works.</span></li>
-    <li>${icons.check}<span><b>No code yet?</b> Paste just your demo post. It's a suggestion for Spotted, where anyone's agent can rebuild it from the screenshot.</span></li>
-    <li>${icons.check}<span>For a good card, give the repo a description and a social preview image, or put a screenshot in your README.</span></li>
-  </ul>
-  <form class="form" data-submit-form>
-    <label>GitHub link<input name="github" type="url" maxlength="300" placeholder="https://github.com/you/t3code/tree/your-branch"></label>
-    <label>Demo post or video (X, YouTube, Loom or Reddit)<input name="demo" type="url" maxlength="300" placeholder="https://x.com/you/status/…"></label>
-    <div class="cta left"><button class="btn btn-p" type="submit">Submit</button></div>
-    <div class="result" data-form-status role="status" aria-live="polite"></div>
+  <p class="lead left">Paste a link to your code. You see your card before anything goes live.</p>
+  <form class="form" data-submit-form novalidate>
+    <label>Your code on GitHub<input name="github" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="300" placeholder="github.com/you/t3code/tree/your-branch"></label>
+    <label><span>Demo post or video <i>optional</i></span><input name="demo" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="300" placeholder="x.com/you/status/…"></label>
+    <div class="cta left"><button class="btn btn-p" type="submit">Check it</button></div>
   </form>
+  <noscript><p class="note warn-note">This form needs JavaScript. You can also <a href="https://github.com/${SOURCE_REPO}/issues/new?title=Share%20a%20frontend">open an issue</a> with your link.</p></noscript>
+  <div class="result" data-form-status role="status" tabindex="-1"></div>
+  <form class="draft" data-draft hidden novalidate>
+    <h2 class="h3" tabindex="-1">Your card</h2>
+    <div class="draft-in">
+      <article class="card" aria-hidden="true"><div class="pv" data-draft-cover></div><div class="card-body"><h3 data-draft-title></h3><div class="by"><span data-draft-by></span></div><p data-draft-summary></p></div></article>
+      <div class="form">
+        <fieldset data-pick="title"><legend>Title</legend></fieldset>
+        <fieldset data-pick="summary"><legend>What it does</legend></fieldset>
+        <p class="note">These words come from your repo. For others, change its description or README and check again.</p>
+      </div>
+    </div>
+    <p class="note" data-draft-facts></p>
+    <div class="cta left"><button class="btn btn-p" type="submit">Put it on the shelf</button><button class="btn btn-o" type="button" data-draft-back>Use another link</button></div>
+  </form>
+  <section class="mine" data-mine hidden><h2 class="h3" tabindex="-1">Your submissions</h2><ul></ul></section>
+  <h2 class="h3">What happens to your link</h2>
+  <ul class="checks rules">
+    <li>${icons.check}<span><b>Your changes stay in the web UI:</b> it goes on the shelf by itself, about a minute after you publish.</span></li>
+    <li>${icons.check}<span><b>It also changes the server or desktop app,</b> or doesn't share T3 Code's history: an AI agent looks at it, usually within a couple of hours. The answer shows up on this page.</span></li>
+    <li>${icons.check}<span><b>No code yet?</b> Paste just the demo post. It's a suggestion for <a href="/#spotted">Spotted</a>, picked by hand.</span></li>
+  </ul>
+  <details class="more-info"><summary>What it needs, and how to get a good card</summary>
+    <ul class="notes"><li>A fork of T3 Code, or a copy that kept its history, on a public branch changed after 8 December 2026.</li><li>A GitHub account at least 7 days old. Up to 5 listings each.</li><li>The picture comes from your repo's social preview, else the first screenshot in your README, else an image you added.</li><li>Pushed something newer later? Send the same link again.</li></ul>
+  </details>
 </div></section>`;
-  return page({ title: "Share a frontend · T3 Swap", description: "Submit a T3 Code custom frontend or component to T3 Swap.", path: "/submit/", body });
+  return page({ title: "Share a frontend · T3 Swap", description: "Share a T3 Code custom frontend or component on T3 Swap. Paste a GitHub link and see your card before it goes live.", path: "/submit/", body });
 }
 
 function llms() {
@@ -517,6 +554,7 @@ writeFileSync(join(out, "404.html"), notFound());
 mkdirSync(join(out, "submit"), { recursive: true });
 writeFileSync(join(out, "submit/index.html"), submit());
 writeFileSync(join(out, "llms.txt"), llms());
+cpSync(join(root, "data/answers.json"), join(out, "answers.json")); // what the queue answered (scripts/queue.mjs), for the share page
 for (const l of listings) {
   mkdirSync(join(out, "f", l.slug), { recursive: true });
   writeFileSync(join(out, "f", l.slug, "index.html"), detail(l));

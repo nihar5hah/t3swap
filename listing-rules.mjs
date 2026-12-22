@@ -18,8 +18,26 @@ const INSTALL = {
   branch: { repo: GITHUB_REPO, branch: /^[\w.\/-]+$/, commit: SHA, range: /^[0-9a-f]{40}\.\.[0-9a-f]{40}$/, commits: /^[1-9]\d{0,3}$/ },
   repo: { repo: GITHUB_REPO, commit: SHA },
 };
-const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\u{E0000}-\u{E007F}]/u;
+// Characters nobody sees: they can break a line, carry hidden text for an agent, or split a word the rules look for.
+// U+FE0F stays allowed: it belongs to ordinary emoji.
+const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u115f\u1160\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0e\ufeff\uffa0\u{E0000}-\u{E01EF}]/u;
 const strings = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []);
+
+// What a visitor might want to change. Listings added by hand name one or two in `topics`; for the rest, the first
+// topic whose words appear in the title; failing that, a whole new UI is a new look and a component goes by its summary.
+export const TOPICS = {
+  usage: { label: "Usage", words: /\b(usage|quotas?|limits?|tokens?|costs?|spend(ing)?|cache)\b/i },
+  models: { label: "Models and typing", words: /\b(models?|effort|picker|composer|input box|vim|keyboard|shortcuts?)\b/i },
+  language: { label: "Languages", words: /\b(translations?|languages?|right[ -]to[ -]left|rtl)\b/i },
+  boards: { label: "Boards", words: /\b(boards?|kanban|canvas|graph|pages?|dashboard)\b/i },
+  sidebar: { label: "Sidebar", words: /\b(sidebar|thread list|thread details|threads?|folders?|tags?|projects?)\b/i },
+  chat: { label: "Chat", words: /\b(chat|repl(y|ies)|messages?|conversations?|diffs?|markdown)\b/i },
+  looks: { label: "Looks" },
+};
+const topicIn = (text) => Object.keys(TOPICS).find((t) => TOPICS[t].words?.test(text));
+export const topicsOf = (l) => l.topics ?? [topicIn(l.title) ?? ((l.kind === "component" && topicIn(l.summary)) || "looks")];
+// The day a listing joined the shelf. Form listings from before `added` existed say it in `verified`.
+export const addedOn = (l) => l.added ?? /\bAdded automatically on (\d{4}-\d{2}-\d{2})/.exec(l.verified ?? "")?.[1] ?? l.lastUpdated;
 
 // Throws if one listing breaks a rule. `root` is the site folder (for patch files).
 export function checkListing(l, root) {
@@ -28,6 +46,8 @@ export function checkListing(l, root) {
     if (l[k] === undefined) fail(`missing ${k}`);
   }
   for (const [k, shape] of Object.entries(SHAPES)) if (!shape.test(l[k])) fail(`${k} has an unexpected shape`);
+  // Half an emoji (text cut in the middle of one) makes encodeURIComponent throw and would stop the whole build.
+  if (strings(l).some((v) => !v.isWellFormed())) fail("a field holds half a character");
   if (strings(l).some((v) => HIDDEN.test(v))) fail("a field contains a newline, control or invisible character");
   // Brackets would let a title turn its llms.txt line into a link somewhere else.
   if (/[[\]`]/.test(l.title)) fail("title must not contain square brackets or backticks");
@@ -40,6 +60,10 @@ export function checkListing(l, root) {
   if (l.autoUpdated !== undefined && !DATE.test(l.autoUpdated)) fail("autoUpdated must be a date");
   if (l.staleText !== undefined && typeof l.staleText !== "boolean") fail("staleText must be true or false");
   if (l.gone !== undefined && !DATE.test(l.gone)) fail("gone must be a date");
+  // Taken off the site on request, by its author or by Nihar (scripts/queue.mjs).
+  if (l.hidden !== undefined && !DATE.test(l.hidden)) fail("hidden must be a date");
+  if (l.added !== undefined && !DATE.test(l.added)) fail("added must be a date");
+  if (l.topics !== undefined && !(Array.isArray(l.topics) && l.topics.length > 0 && l.topics.every((t) => Object.hasOwn(TOPICS, t)))) fail("topics must be a list of known topics");
   if (l.reviewedCommit !== undefined && !SHA.test(l.reviewedCommit)) fail("reviewedCommit must be a commit SHA");
   if (l.newer !== undefined && !(SHA.test(l.newer?.commit) && DATE.test(l.newer?.on))) fail("newer must have a commit SHA and a date");
   const shapes = INSTALL[l.install.type] ?? fail("unknown install type");

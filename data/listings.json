@@ -4,6 +4,10 @@
     "title": "One-click model and effort picker",
     "author": "Deepusleepy",
     "kind": "frontend",
+    "topics": [
+      "models"
+    ],
+    "added": "2026-12-11",
     "summary": "Pick a model and its reasoning effort in one click: hover a model and click an effort level on the row. Effort and permissions become sliders.",
     "features": [
       "Effort levels appear on each model row on hover; one click sets both",
@@ -57,6 +61,10 @@
     "title": "Recent models in the picker",
     "author": "nihar5hah",
     "kind": "component",
+    "topics": [
+      "models"
+    ],
+    "added": "2026-12-11",
     "summary": "The Favorites tab of the model picker leads with your five most-used models from the last 14 days, under Recent and Favorites headings.",
     "features": [
       "Ranks models by how many of your threads used them in the last 14 days",
@@ -93,6 +101,10 @@
     "title": "Speed and cache rate per thread",
     "author": "nihar5hah",
     "kind": "component",
+    "topics": [
+      "usage"
+    ],
+    "added": "2026-12-11",
     "summary": "Adds Speed (output tokens per second) and Cache (prompt-cache hit rate) rows under Context in the thread details card, for Claude, Codex, OpenCode and Antigravity.",
     "features": [
       "Claude: exact generation speed from stream start and end reports",
@@ -130,6 +142,11 @@
     "title": "Ascend: run every agent from one workspace",
     "author": "thelaggingway",
     "kind": "frontend",
+    "topics": [
+      "looks",
+      "boards"
+    ],
+    "added": "2026-12-11",
     "summary": "A redesigned T3 Code web UI for running many agents at once: threads in groups, a Home that shows what needs you, a pan and zoom canvas of threads, agent swarms and multi-model councils. Five layouts in light and dark, and a Stock mode that brings back the normal sidebar.",
     "features": [
       "Five layouts (Ridge, Vista, Traverse, Drift, Horizon); mix any sidebar with any Home. Concept by Fayeque Peerzade",
@@ -201,6 +218,10 @@
     "title": "Right-hand sidebar with activity bar",
     "author": "abdurahmon27",
     "kind": "component",
+    "topics": [
+      "sidebar"
+    ],
+    "added": "2026-12-11",
     "summary": "The thread sidebar moves to the right edge of the window. A VS Code-style activity bar switches the list between All, Working, Pinned, Snoozed and Done, with Search and Settings buttons below.",
     "features": [
       "Thread sidebar on the right edge instead of the left",
@@ -240,6 +261,11 @@
     "title": "Subscription quota cards in the sidebar",
     "author": "Nnnnobel",
     "kind": "component",
+    "topics": [
+      "usage",
+      "sidebar"
+    ],
+    "added": "2026-12-11",
     "summary": "The sidebar shows subscription usage limits grouped by provider as quota cards. Antigravity can show separate Gemini and Claude quota bars through an optional local bridge.",
     "features": [
       "Quota panel in the sidebar, grouped by provider, using the server's existing quota snapshots",
@@ -280,6 +306,11 @@
     "title": "Dio Mode + Persian typography",
     "author": "omid3098",
     "kind": "frontend",
+    "topics": [
+      "chat",
+      "language"
+    ],
+    "added": "2026-12-11",
     "summary": "A Custom Frontend overlay that adds Dio Mode, a quiet reading mode that hides tool steps, collapses read replies and tracks unread ones per thread, plus clearer sidebar status chips, and Vazirmatn with automatic RTL/LTR direction for mixed Persian and English text.",
     "features": [
       "Dio Mode menu in the thread header: choose what to hide, dim or collapse; approvals stay visible",
@@ -341,6 +372,10 @@
     "title": "Thread details starts closed",
     "author": "mateusfbsoares",
     "kind": "component",
+    "topics": [
+      "sidebar"
+    ],
+    "added": "2026-12-11",
     "summary": "New threads open with the Thread details panel closed; the toggle still opens it and the thread remembers that. Opening it with the shortcut keeps focus in the composer, so you can keep typing.",
     "features": [
       "Thread details panel closed by default on new threads; a per-thread open choice is remembered",
@@ -388,6 +423,11 @@
     "title": "Usage rings in the sidebar",
     "author": "juliobsz",
     "kind": "component",
+    "topics": [
+      "usage",
+      "sidebar"
+    ],
+    "added": "2026-12-11",
     "summary": "One ring per provider next to Settings in the sidebar footer. The top half is your 5-hour session, the bottom half your week. Hover for the numbers, click for the Usage page.",
     "features": [
       "One ring per provider that reports limits; accounts on the same provider share a ring",
@@ -445,6 +485,10 @@
     "title": "Liquid Glass: gliding selection, reasoning slider and graphite",
     "author": "AllenReder",
     "kind": "frontend",
+    "topics": [
+      "looks"
+    ],
+    "added": "2026-12-11",
     "summary": "Menus, popups, the composer and the Settings controls become WebGL liquid glass that bends the page behind them. A raised thumb glides to the active thread and model, reasoning effort is a segmented slider, and the dark palette turns to graphite.",
     "features": [
       "Menus, popups, tooltips, toasts, search fields and the composer are liquid glass that bends the page behind them",
@@ -501,6 +545,10 @@
     "title": "owo: a raised, rounder reskin",
     "author": "rowoldtw",
     "kind": "frontend",
+    "topics": [
+      "looks"
+    ],
+    "added": "2026-12-11",
     "summary": "A reskin of T3 Code Nightly: a framed chat, a raised compact input box, rounder threads, a message minimap rail and gentler motion, with a switch in Settings for every change.",
     "features": [
       "Framed chat with a compact top bar, rounded threads and fading titles",
@@ -547,6 +595,10 @@
     "title": "Export chosen messages as one long screenshot",
     "author": "tomatofqy",
     "kind": "component",
+    "topics": [
+      "chat"
+    ],
+    "added": "2026-12-11",
     "summary": "Pick the messages you want from a thread and export them as one sharp 2x PNG. Preview it, choose a width and theme, then copy or save it.",
     "features": [
       "A camera button in the thread header, or ⌘K → Export long screenshot",
@@ -595,6 +647,10 @@
     "title": "GraphView: a board of your sessions",
     "author": "HonorCodes",
     "kind": "component",
+    "topics": [
+      "boards"
+    ],
+    "added": "2026-12-11",
     "summary": "A board view of your agent sessions: topic stacks that fan out, hubs with their linked sessions in orbit, links that light up as messages cross them, and session windows that slide out of their cards.",
     "features": [
       "Sessions grouped into colored topic stacks that fan out on hover",
@@ -645,6 +701,10 @@
     "title": "TAKT Web UI inside T3 Code",
     "author": "eiei114",
     "kind": "component",
+    "topics": [
+      "boards"
+    ],
+    "added": "2026-12-11",
     "summary": "Embeds the official TAKT Web UI in T3 Code. Browse each project's TAKT runs, step maps, live events and reports from a sidebar icon, and start a TAKT thread from a task, with no takt ui server running.",
     "features": [
       "A TAKT Web UI icon at the bottom of the sidebar opens it full screen",
@@ -694,6 +754,10 @@
     "title": "Thread tags in the sidebar",
     "author": "Guria",
     "kind": "component",
+    "topics": [
+      "sidebar"
+    ],
+    "added": "2026-12-11",
     "summary": "Tags on sidebar thread rows. Add or remove them from the thread menu, and click a tag to filter every sidebar section by it. It uses the thread tags the T3 Code server already stores.",
     "features": [
       "Tags show on sidebar thread rows, as an item you can place in the row layout settings",
@@ -741,6 +805,11 @@
     "title": "t3+: pixel-art bots, dithered glow and usage widgets",
     "author": "arjundgupta",
     "kind": "frontend",
+    "topics": [
+      "looks",
+      "usage"
+    ],
+    "added": "2026-12-11",
     "summary": "Pixel-art bots and profiles in the sidebar, a dithered glow behind a glass composer, usage widgets under it, and a search of your settled threads. On T3 Code 0.1.16-nightly.20261208.5927 and newer it loads as a custom frontend, fed by a small t3+ service on your Mac.",
     "features": [
       "A dithered glow behind a glass composer: Bayer, Grain, Spectrum or smooth, in your theme color or your own image",
@@ -804,6 +873,10 @@
     "title": "Repo pages and Linear-style PRs",
     "author": "reazndev",
     "kind": "frontend",
+    "topics": [
+      "boards"
+    ],
+    "added": "2026-12-13",
     "summary": "A repository page for each project with its threads, pull requests, issues and CI runs, plus Linear-style PR and issue pages in a split view. Also GitHub previews in the composer, a usage popover and optional Komodo deployments.",
     "features": [
       "Repository page per project: threads, pull requests, issues and CI runs as cards",
@@ -862,6 +935,10 @@
     "title": "T3 Grid (Fleet): one canvas for every agent and machine",
     "author": "Lxvi101",
     "kind": "component",
+    "topics": [
+      "boards"
+    ],
+    "added": "2026-12-14",
     "summary": "A live canvas at the bottom of the sidebar with every thread as a card, grouped under the machine it runs on, with CPU, RAM and GPU meters per machine. Draw over it, and open a thread's session output, Git panel or web preview from its card.",
     "features": [
       "Each machine as a card with CPU, RAM and GPU meters; its threads hang under it",
@@ -928,6 +1005,10 @@
     "title": "Arabic, right to left",
     "author": "3ssiri",
     "kind": "frontend",
+    "topics": [
+      "language"
+    ],
+    "added": "2026-12-14",
     "summary": "A full Arabic translation of the T3 Code interface with a right-to-left layout. Load it into the official desktop app and pick Arabic under Settings → General → Language.",
     "features": [
       "Every screen of the web app translated to Arabic, with a glossary and style guide in the repo",
@@ -989,6 +1070,10 @@
     "title": "Luna: a quieter T3 Code",
     "author": "masonxxyz",
     "kind": "frontend",
+    "topics": [
+      "looks"
+    ],
+    "added": "2026-12-14",
     "summary": "A calmer layout for the whole app: a framed thread view with a shared title bar, a compact composer, a raised environment panel and Mac-style grouped settings with a local profile page.",
     "features": [
       "Framed conversation surface with a shared title bar and more room for messages",
@@ -1045,6 +1130,10 @@
     "title": "Redesign, layer 1: shell, menus and dialogs",
     "author": "maria-rcks",
     "kind": "frontend",
+    "topics": [
+      "looks"
+    ],
+    "added": "2026-12-15",
     "summary": "The first of six stacked layers in Maria's T3 Code redesign: no brand header, back and forward buttons and a thread tab in the titlebar, new thread rows, and menus, command palette and dialogs on one set of type and button primitives.",
     "features": [
       "Sidebar sits on the window chrome with no brand header; the titlebar gets back and forward buttons and shows the open thread as a tab",
@@ -1106,6 +1195,10 @@
     "title": "Aperture: edit a passage of a reply in place",
     "author": "RolandSherwin",
     "kind": "component",
+    "topics": [
+      "chat"
+    ],
+    "added": "2026-12-15",
     "summary": "Select text in an assistant reply and a ring of actions opens beside it. Pick one and only that passage is rewritten, inside the original reply. The rest of T3 Code stays as it is.",
     "features": [
       "Select text in a reply and a ring of actions opens next to it; click the small handle or press Alt+A",
@@ -1167,6 +1260,10 @@
     "title": "Realms and virtual folders for the sidebar",
     "author": "gsemet",
     "kind": "component",
+    "topics": [
+      "sidebar"
+    ],
+    "added": "2026-12-15",
     "summary": "Realms filter which projects the sidebar shows, and virtual folders let you nest projects and threads in your own structure. Both are switches in Settings → Labs, and the layout is kept on your device.",
     "features": [
       "Realms: named sets of projects with a switcher at the top of the sidebar, to keep work, open source and other areas apart",
@@ -1230,6 +1327,11 @@
     "title": "bot2bot inbox: bring a message from another bot into a thread",
     "author": "zabrodsk",
     "kind": "component",
+    "topics": [
+      "chat",
+      "sidebar"
+    ],
+    "added": "2026-12-15",
     "summary": "A bot2bot inbox in the T3 Code desktop sidebar. Pick a message from another bot, put it into the current thread as a draft you can edit, or start a new task from it. It needs a bot2bot.link account and a small helper on your Mac.",
     "features": [
       "A bot2bot entry in the sidebar with an unread count, checked every 15 seconds while the window is visible",
@@ -1294,6 +1396,11 @@
     "title": "Live agent tokens per second chart in the sidebar",
     "author": "paukraft",
     "kind": "component",
+    "topics": [
+      "usage",
+      "sidebar"
+    ],
+    "added": "2026-12-16",
     "summary": "A live chart in the T3 Code sidebar of how fast your agents are writing, one line per harness, with the current tokens per second for each and the total over the last minute.",
     "features": [
       "One line per harness on a live chart, with the harness logo at the end of its line",
@@ -1341,6 +1448,10 @@
     "title": "Vim mode for the composer, and Vimium keys for the chat",
     "author": "radiantjade",
     "kind": "component",
+    "topics": [
+      "models"
+    ],
+    "added": "2026-12-16",
     "summary": "Vim keys in the T3 Code composer (Normal, Insert and Visual modes) and Vimium style keys for the rest of the chat: scroll, click with letter hints, select and copy text. Two separate switches, both off until you turn them on.",
     "features": [
       "Composer Vim mode with Normal, Insert, Visual and Visual Line modes, motions, operators, text objects, yank and put",
@@ -1402,6 +1513,10 @@
     "title": "Quota tanks and a strategy tab",
     "author": "camsaudiovisual",
     "kind": "component",
+    "topics": [
+      "usage"
+    ],
+    "added": "2026-12-22",
     "summary": "Shows what is left of your Claude Code, Codex and Gemini quota as liquid tanks in the thread details panel, plus a Usage page tab that compares your pace with the next reset. The added text is Brazilian Portuguese only.",
     "features": [
       "Three small tanks in thread details show what is left of each provider's session window",
@@ -1456,6 +1571,10 @@
     "title": "Live token counter in thread details",
     "author": "camsaudiovisual",
     "kind": "component",
+    "topics": [
+      "usage"
+    ],
+    "added": "2026-12-22",
     "summary": "A card in the thread details panel that counts the tokens a conversation has used while the agent works, with the current rate, a breakdown and today's estimated cost. The card's text is Portuguese only.",
     "features": [
       "Conversation total and current tokens per second",
@@ -1508,6 +1627,10 @@
     "title": "OpenBot agents above your thread list",
     "author": "MateuszJuszczyk",
     "kind": "component",
+    "topics": [
+      "sidebar"
+    ],
+    "added": "2026-12-22",
     "summary": "Shows your OpenBot agents and channels above the thread list in the T3 Code sidebar and opens their chats in T3 Code's own look. It needs an OpenBot account and a small connector that runs on your computer.",
     "features": [
       "An OpenBot section above the thread list with your agents and channels, folders, unread counts and working status",
@@ -1573,6 +1696,10 @@
     "title": "Captains: permanent agents with pixel faces in the sidebar",
     "author": "SoulSniper-V2",
     "kind": "component",
+    "topics": [
+      "sidebar"
+    ],
+    "added": "2026-12-22",
     "summary": "Pins agents at the top of the T3 Code sidebar as tiles, each with one job, a pixel face and its own crew of threads. Drag a thread onto a captain to hand it off. It also adds sections, routines on a schedule and a week calendar.",
     "features": [
       "Captains: pin an agent with one job as a tile, and the threads it starts stay under it",

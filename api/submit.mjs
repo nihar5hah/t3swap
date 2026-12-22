@@ -1,6 +1,9 @@
-// POST /api/submit  { github?: "https://github.com/you/t3code[/tree/branch]", demo?: "https://x.com/…" }
+// POST /api/submit  { github?: "https://github.com/you/t3code[/tree/branch]", demo?: "https://x.com/…", preview?: true,
+//                     title?, summary?, commit? }
 // Runs the checker (scripts/submissions.mjs) and answers with one outcome: accepted, updated, review, spotted or
-// rejected. Accepted listings are saved and the site rebuilds. Every attempt is recorded in the inbox.
+// rejected. With `preview` nothing is saved: the share page shows the card first. Publishing checks everything again and
+// takes the title and summary picked from the ones found in the repo; `commit` is the one they saw, so a push in between shows them a new preview.
+// Accepted listings are saved and the site rebuilds. Every attempt is recorded in the inbox.
 // Needs T3SWAP_GITHUB_TOKEN and VERCEL_DEPLOY_HOOK. T3SWAP_DRY_RUN=1 checks for real but saves nothing (local preview).
 import { readFileSync } from "node:fs";
 import { check, rebuild, record, save } from "../scripts/submissions.mjs";
@@ -8,6 +11,10 @@ import { check, rebuild, record, save } from "../scripts/submissions.mjs";
 export const config = { maxDuration: 60 };
 
 const own = JSON.parse(readFileSync(new URL("../data/listings.json", import.meta.url), "utf8"));
+const answers = Object.values(JSON.parse(readFileSync(new URL("../data/answers.json", import.meta.url), "utf8")));
+// The picked text first, and at most two others.
+const choices = (found, picked) => [picked, ...found.filter((t) => t !== picked)].slice(0, 3);
+const MAX_COVER = 3e6; // the reply carries the cover as text, and Vercel stops at 4.5 MB
 
 export default {
   async fetch(request) {
@@ -26,24 +33,41 @@ export default {
     const github = typeof input?.github === "string" ? input.github.slice(0, 300) : "";
     const demo = typeof input?.demo === "string" ? input.demo.slice(0, 300) : "";
     let answer;
+    let preview = input?.preview === true;
     try {
-      const r = await check({ github, demo }, own);
-      if (r.listing) {
-        if (!dry) await save(r.listing, r.image);
-        const rebuilding = dry ? false : await rebuild();
-        answer = { ok: true, outcome: r.updated ? "updated" : "accepted", rebuilding, title: r.listing.title, url: `/f/${r.listing.slug}/`, slug: r.listing.slug };
-      } else if (r.review) answer = { ok: true, outcome: "review", reasons: r.review, commit: r.commit };
+      const r = await check({ github, demo, title: input?.title, summary: input?.summary }, own);
+      const l = r.listing;
+      // Pushed since the preview: show it again instead of publishing something its author hasn't seen.
+      const moved = !!l && !preview && typeof input?.commit === "string" && input.commit !== l.install.commit;
+      preview ||= moved;
+      const answered = r.review && answers.find((a) => a.commit === r.commit && a.outcome !== "suggested");
+      if (l && preview) {
+        const { title, author, summary, files, install, webOnly, shot } = l;
+        const cover = r.image && r.image.bytes.length <= MAX_COVER ? { type: r.image.type === "jpg" ? "jpeg" : r.image.type, data: r.image.bytes.toString("base64") } : null;
+        answer = { ok: true, outcome: r.updated ? "updated" : "accepted", moved, listing: { title, author, summary, files, webOnly, titles: choices(r.titles, title), summaries: choices(r.summaries, summary), commits: install.commits, branch: install.branch, commit: install.commit, credit: shot?.credit ?? null }, cover };
+      } else if (l) {
+        if (!dry) {
+          await save(l, r.image);
+          if (!(await rebuild())) console.error("the deploy hook did not start a build");
+        }
+        answer = { ok: true, outcome: r.updated ? "updated" : "accepted", title: l.title, url: `/f/${l.slug}/`, slug: l.slug, commit: l.install.commit };
+      } else if (answered?.outcome === "listed") answer = { ok: false, outcome: "rejected", reasons: ["This is already on the shelf."], url: `/f/${answered.slug}/` };
+      else if (answered) answer = { ok: false, outcome: "rejected", reasons: [answered.reason] };
+      else if (r.review) answer = { ok: true, outcome: "review", reasons: r.review, commit: r.commit };
       else if (r.spotted) answer = { ok: true, outcome: "spotted" };
-      else answer = { ok: false, outcome: "rejected", reasons: r.reasons };
+      else answer = { ok: false, outcome: "rejected", reasons: r.reasons, ...(r.url ? { url: r.url } : {}), ...(r.branches?.length ? { branches: r.branches } : {}) };
     } catch (e) {
       console.error(e);
       return Response.json({ ok: false, outcome: "error", reasons: ["The checker could not reach GitHub just now. Please try again in a minute."] }, { status: 502 });
     }
-    // The inbox keeps what was pasted and the outcome: no IP, no browser details. A failed write never fails the answer.
-    if (!dry) {
-      const { ok, rebuilding, url, ...kept } = answer;
-      await record({ at: new Date().toISOString(), github: github || null, demo: demo || null, ...kept }).catch((e) => console.error("inbox", e));
+    // The inbox keeps what was pasted and the outcome: no IP, no browser details. A failed write only fails the two outcomes that need it.
+    // A preview is kept only when the answer was no, so the reasons people get turned down can be seen.
+    if (!dry && (!preview || !answer.ok)) {
+      const { ok, url, branches, ...kept } = answer;
+      answer.id = await record({ at: new Date().toISOString(), github: github || null, demo: demo || null, ...kept }).catch((e) => console.error("inbox", e));
+      // The inbox is the only thing that carries these two to the queue, so losing one must not look like success.
+      if (!answer.id && (answer.outcome === "review" || answer.outcome === "spotted")) return Response.json({ ok: false, outcome: "error", reasons: ["It could not be saved just now. Please try again in a minute."] }, { status: 502 });
     }
-    return Response.json({ ...answer, ...(dry ? { dryRun: true } : {}) });
+    return Response.json({ ...answer, ...(preview ? { preview } : {}), ...(dry ? { dryRun: true } : {}) });
   },
 };

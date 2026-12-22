@@ -145,9 +145,9 @@
       "type": "branch",
       "repo": "https://github.com/thelaggingway/t3code",
       "branch": "custom-frontend",
-      "commits": 90,
-      "commit": "7dc93cdd9ecc08b29187e1015460dc6adb4d4f1a",
-      "range": "a382090f2ed007cf861630b380e9dbc989076749..7dc93cdd9ecc08b29187e1015460dc6adb4d4f1a"
+      "commits": 92,
+      "commit": "69ba6c1615f533c7a0600b8b15d68aacdba91d29",
+      "range": "a382090f2ed007cf861630b380e9dbc989076749..69ba6c1615f533c7a0600b8b15d68aacdba91d29"
     },
     "baseVersion": "0.1.18-nightly.20261222.6600",
     "lastUpdated": "2026-12-22",
@@ -186,14 +186,15 @@
       "Council seats and the swarm orchestrator start with full access permissions, and a council moves through its rounds by itself, so both can use a lot of quota. An unfinished council that arrives through the helper also continues by itself.",
       "The canvas can open terminals and web previews. Its optional Monitor GPU button runs a fixed, read-only command in a terminal every 10 seconds until you turn it off."
     ],
-    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 7dc93cdd9e. 90 commits by thelaggingway on top of T3 Code (from a382090f2e), with no merge commits. The UI is in apps/web/src/custom, mounted from AppSidebarLayout.tsx; outside apps/web it changes .github/workflows/custom-frontend.yml, AGENTS.md, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md and docs/custom-frontend. It adds network calls to a local helper on port 3774 and to Amp, Capy and Hoplite (see the notes), and no dependency changes. The main code that makes network calls, stores keys and starts councils and swarms was read; most of the large view files were only searched for network calls, embedded pages and code execution, not read in full. The author's CI log shows it type-checked and built this commit. Not built or run by T3 Swap.",
+    "verified": "Auto-updated on 2026-12-22 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 69ba6c1615. 92 commits by thelaggingway on top of T3 Code (from a382090f2e); outside apps/web it changes .github/workflows/custom-frontend.yml, AGENTS.md, CUSTOM_FRONTEND.md, CUSTOM_FRONTEND_CHANGELOG.md, README.md, docs/custom-frontend/README.md and 9 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 167bd2b540, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "167bd2b540dbf57747b4c86dbeac0f12357f13d6",
     "autoUpdated": "2026-12-22",
     "shot": {
       "src": "/shots/workspace-shell.jpg",
       "alt": "Ascend's Home in the light theme: a task composer over blue ridgeline scenery, threads ready for review below it, and a sidebar of grouped threads",
       "credit": "Screenshot from @thelaggingway's fork"
-    }
+    },
+    "staleText": true
   },
   {
     "slug": "right-sidebar-activity-bar",

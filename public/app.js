@@ -367,7 +367,7 @@ if (form) {
         form.reset();
       } else if (r.outcome === "review") {
         status.dataset.state = "review";
-        say("Sent for a quick review.", [...r.reasons, "Nothing else to do: a person will look at it. That can take a few days."]);
+        say("Sent for a closer look.", [...r.reasons, "Nothing else to do. The answer is usually on our GitHub issues within a day or two."], { href: "https://github.com/nihar5hah/t3swap/issues?q=is%3Aissue+Submission", text: "Where the answer appears" });
         form.reset();
       } else if (r.outcome === "spotted") {
         status.dataset.state = "review";

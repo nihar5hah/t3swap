@@ -87,7 +87,8 @@ moved to the shelf? [Open an issue](https://github.com/nihar5hah/t3swap/issues),
 
 There are two ways onto the shelf, and each listing page says which one it took:
 
-- **Added by hand.** The listings in `data/listings.json` were reviewed on GitHub by a person.
+- **Added one by one.** Each listing in `data/listings.json` was checked against GitHub before it went on, mostly by AI
+  agents working for the owner. Its page says what was checked and what wasn't.
 - **Added automatically.** Someone pastes a GitHub link into the form, a program checks it (below), and it goes
   live if it passes. **No person reads it first.** Its page says "Added automatically … not reviewed by a person".
 - **Auto-updated.** When the author of a listing pushes newer work, a scheduled check can move the listing to it
@@ -105,7 +106,7 @@ What every listing gets, either way:
   this repo's own commits.
 - **Strict listing data.** The build refuses a listing whose repo, branch, commit range or links do not match a
   strict shape, or whose text holds a line break or a hidden character, so a field cannot add its own step to a
-  prompt. Free text (summaries, notes, steps) is still reviewed by hand. `node check.mjs` tests the hostile cases.
+  prompt. Free text (summaries, notes, steps) is still checked one listing at a time. `node check.mjs` tests the hostile cases.
 - **Non-web files are named.** Some listings also change docs, a CI workflow or `AGENTS.md`. Each listing page
   says which, and the prompt tells your agent not to keep changes to `AGENTS.md`, `CLAUDE.md` or `.github/`.
 - **Honest about what was run.** Each listing page says what was checked. No listing was built or run by T3 Swap
@@ -117,7 +118,7 @@ What the automatic checker does ([`scripts/submissions.mjs`](scripts/submissions
 | Outcome | When | What happens |
 | --- | --- | --- |
 | **Accepted** | T3 Code with your changes on GitHub (a fork, or a copy that kept T3 Code's history), changing nothing in `apps/server` or `apps/desktop`, newer than Use Custom Frontend | Live in about a minute. Resubmitting the same branch updates it. |
-| **Review** | There is code, but it also changes the server or desktop app, doesn't share T3 Code's history, or is too big to check | Saved for a person, who can list the part that works. |
+| **Review** | There is code, but it also changes the server or desktop app, doesn't share T3 Code's history, or is too big to check | Saved for a daily check by an AI agent, which lists it or says why not in an [issue](https://github.com/nihar5hah/t3swap/issues?q=is%3Aissue+Submission). |
 | **Spotted** | Only a demo post or video, no code | Saved as a suggestion for Spotted. |
 | **Rejected** | Broken link, older than 8 December 2026, a GitHub account under 7 days old, more than 5 listings per account, or already listed | Nothing is saved; the form lists every reason. |
 
@@ -166,8 +167,13 @@ form update when their author submits the same link again.) A newer commit goes 
 
 If it passes, the pin, commit count, size, base version, date and "Checked" text move to the new commit, and the
 page says "Auto-updated on … not reviewed by a person". If not, the old pin stays, the page says "Newer version
-available, not reviewed", and an issue titled "Auto-update held: <slug>" says why. Nothing it writes says reviewed
-or tested.
+available, not reviewed", and an issue titled "Auto-update held: <slug>" says why. If the code itself is gone from
+GitHub, the listing leaves the site and comes back by itself if the code does. Nothing it writes says reviewed or
+tested.
+
+What the script holds goes to an AI agent that runs about once a day. It reads the new code without running it, then
+moves the pin or says in the issue why not. It handles waiting submissions and authors' pull requests to their own
+listing the same way. A listing it moved says "Checked by an AI agent … not reviewed by a person".
 
 - **Pause one:** set `"autoUpdate": false` on the listing in `data/listings.json`.
 - **Authors can opt out:** add the topic `t3swap-no-auto-update` to the repo on GitHub.

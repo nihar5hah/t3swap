@@ -4,6 +4,7 @@
 //   no newer commit       nothing to do; a stale "newer version" mark and its issue are cleared
 //   newer, checks pass    move the pin and mark the listing "auto-updated on <date>"
 //   newer, checks fail    keep the pin, mark "newer version available, not reviewed", open or update a GitHub issue
+//   code gone             take the listing off the site (`gone`); it comes back by itself if the code does
 // The checks are code, so nothing written for an auto bump says reviewed or tested.
 // Skipped: "autoUpdate": false on a listing (Nihar's pause) and repos with the topic t3swap-no-auto-update (the
 // author's opt-out). Patches hosted in this repo don't move by themselves.
@@ -222,6 +223,7 @@ export function bump(l, { head, base, oldBase, baseVersion, lastUpdated, files, 
   Object.assign(out, { baseVersion, lastUpdated, files });
   out.reviewedCommit = l.reviewedCommit ?? l.install.commit;
   out.autoUpdated = today;
+  out.staleText = true; // title, summary and features still describe the earlier commit
   delete out.newer;
   delete out.testedOn;
   delete out.tests;
@@ -252,15 +254,24 @@ async function fillLines(cmp, owner, name, to) {
   }
 }
 
-// --- One listing, against GitHub. Returns { same } | { waiting } | { skip } | { hold, head? } | { bump, head }.
+// GitHub answers 422, not 404, for a commit it doesn't have.
+const hasCommit = (owner, name, sha) =>
+  gh(`repos/${owner}/${name}/commits/${sha}`).then(Boolean, (e) => {
+    if (e.message.endsWith(": 422")) return false;
+    throw e;
+  });
+
+// --- One listing, against GitHub. Returns { same } | { waiting } | { skip } | { gone } | { hold, head } | { bump, head }.
 async function inspect(l, { tags, today }) {
   const [, owner, name] = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)$/.exec(l.install.repo);
   const repo = await gh(`repos/${owner}/${name}`);
-  if (!repo) return { hold: [`${owner}/${name} is gone or private.`] };
+  if (!repo) return { gone: true };
+  if (l.autoUpdate === false) return (await hasCommit(owner, name, l.install.commit)) ? { skip: "paused" } : { gone: true };
   if (repo.topics?.includes(OPT_OUT)) return { skip: `skipped, the author opted out with the topic ${OPT_OUT}` };
   const branchName = l.install.branch ?? repo.default_branch;
   const branch = await gh(`repos/${owner}/${name}/branches/${encodeURIComponent(branchName)}`);
-  if (!branch) return { hold: [`The branch ${tick(branchName)} is gone.`] };
+  // The steps fetch the pinned commit, not the branch, so a deleted branch only means there is nothing to follow.
+  if (!branch) return (await hasCommit(owner, name, l.install.commit)) ? { skip: "its branch is gone, the pinned commit still installs" } : { gone: true };
   const head = branch.commit.sha;
   const old = l.install.commit;
   if (head === old) return { same: true };
@@ -313,15 +324,16 @@ async function inspect(l, { tags, today }) {
 
 const heldBody = (l, r) =>
   [
-    `The scheduled check found ${r.head ? "a newer commit" : "a problem"} for [${l.title}](${SITE}/f/${l.slug}/) and kept the pinned commit.${r.head ? ' The listing page shows "Newer version available, not reviewed".' : ""}`,
+    `The scheduled check found a newer commit for [${l.title}](${SITE}/f/${l.slug}/) and kept the pinned one. The listing page shows "Newer version available, not reviewed".`,
     "",
     `- Pinned: ${l.install.repo}/commit/${l.install.commit}`,
-    ...(r.head ? [`- Newer: ${l.install.repo}/commit/${r.head}`, `- What changed: ${l.install.repo}/compare/${l.install.commit}...${r.head}`] : []),
+    `- Newer: ${l.install.repo}/commit/${r.head}`,
+    `- What changed: ${l.install.repo}/compare/${l.install.commit}...${r.head}`,
     "",
     "Why:",
     ...r.hold.map((x) => `- ${x}`),
     "",
-    'To move it, check the newer commit by hand, repin it in `data/listings.json` and remove `newer`. To stop checking this listing, set `"autoUpdate": false` on it.',
+    'An AI agent looks at these about once a day: it moves the pin if the new code is fine, or says here why not. Nothing to do for the author. To stop checking a listing, set `"autoUpdate": false` on it in `data/listings.json`.',
   ].join("\n");
 
 // Every listing at once: the next listings.json, a log line each, and the issue changes to make. `issues` are the
@@ -331,17 +343,16 @@ export async function plan(listings, { today, issues = [] }) {
   const next = structuredClone(listings);
   const log = [];
   const actions = [];
+  // Four listings at a time: quick, and gentle on GitHub's limits.
+  const results = [];
+  for (let i = 0; i < listings.length; i += 4) {
+    results.push(...(await Promise.all(listings.slice(i, i + 4).map((l) => (l.install.repo && l.install.commit ? inspect(l, { tags, today }).catch((e) => ({ failed: e.message })) : null)))));
+  }
   for (const [i, l] of listings.entries()) {
-    if (!l.install.repo || !l.install.commit) continue;
-    if (l.autoUpdate === false) {
-      log.push(`${l.slug}: paused`);
-      continue;
-    }
-    let r;
-    try {
-      r = await inspect(l, { tags, today });
-    } catch (e) {
-      log.push(`${l.slug}: skipped this run (${e.message})`);
+    const r = results[i];
+    if (!r) continue;
+    if (r.failed) {
+      log.push(`${l.slug}: skipped this run (${r.failed})`);
       continue;
     }
     const issue = issues.find((x) => x.title === HELD + l.slug);
@@ -350,23 +361,31 @@ export async function plan(listings, { today, issues = [] }) {
       log.push(`${l.slug}: auto-updated to ${r.head.slice(0, 10)}`);
       if (issue) actions.push({ close: issue.number, body: `Auto-updated to ${l.install.repo}/commit/${r.head}, which passed the automatic check.` });
     } else if (r.hold) {
-      if (r.head) next[i] = { ...l, newer: { commit: r.head, on: today } };
-      log.push(`${l.slug}: held${r.head ? ` at ${r.head.slice(0, 10)}` : ""}. ${r.hold.join(" ")}`);
-      // One issue per listing. A later newer commit adds a comment; a repeat of the same problem adds nothing.
-      if (!issue) actions.push({ create: HELD + l.slug, body: heldBody(l, r) });
-      else if (r.head) actions.push({ comment: issue.number, body: heldBody(l, r) });
+      next[i] = { ...l, newer: { commit: r.head, on: today } };
+      log.push(`${l.slug}: held at ${r.head.slice(0, 10)}. ${r.hold.join(" ")}`);
+      // One issue per listing. A later newer commit rewrites it: a comment each time would email every watcher.
+      if (issue) actions.push({ update: issue.number, body: heldBody(l, r) });
+      else actions.push({ create: HELD + l.slug, body: heldBody(l, r) });
+    } else if (r.gone || r.skip) {
+      if (r.gone && !l.gone) next[i] = { ...l, gone: today };
+      log.push(`${l.slug}: ${r.gone ? "taken off the shelf, its code is gone from GitHub" : r.skip}`);
+      if (issue) actions.push({ close: issue.number, body: r.gone ? "The code is gone from GitHub, so the listing is off the site. It comes back by itself if the code does." : `Nothing to do: ${r.skip}.` });
     } else if (r.same && (l.newer || issue)) {
       delete next[i].newer;
       log.push(`${l.slug}: back on the pinned commit`);
       if (issue) actions.push({ close: issue.number, body: "The pin matches the branch again: repinned by hand, or the author went back to the pinned commit." });
     } else {
-      log.push(`${l.slug}: ${r.skip ?? (r.waiting ? "still held for the same newer commit" : "up to date")}`);
+      log.push(`${l.slug}: ${r.waiting ? "still held for the same newer commit" : "up to date"}`);
+    }
+    if (l.gone && !r.gone) {
+      delete next[i].gone;
+      log.push(`${l.slug}: back on the shelf`);
     }
   }
   return { listings: next, log, actions };
 }
 
-const say = (a) => (a.create ? `open "${a.create}"` : a.comment ? `comment on #${a.comment}` : `close #${a.close}`);
+const say = (a) => (a.create ? `open "${a.create}"` : a.update ? `update #${a.update}` : `close #${a.close}`);
 const newIssue = (title, body) => gh(`repos/${SOURCE}/issues`, { method: "POST", body: { title, body } });
 const openIssues = async () => ((await gh(`repos/${SOURCE}/issues?state=open&per_page=100`)) ?? []).filter((x) => !x.pull_request && x.user?.login === BOT);
 
@@ -375,9 +394,9 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   if (process.argv.includes("--issues")) {
     for (const a of JSON.parse(readFileSync(ACTIONS, "utf8"))) {
       if (a.create) await newIssue(a.create, a.body);
-      const n = a.comment ?? a.close;
-      if (n) await gh(`repos/${SOURCE}/issues/${n}/comments`, { method: "POST", body: { body: a.body } });
-      if (a.close) await gh(`repos/${SOURCE}/issues/${n}`, { method: "PATCH", body: { state: "closed", state_reason: "completed" } });
+      if (a.update) await gh(`repos/${SOURCE}/issues/${a.update}`, { method: "PATCH", body: { body: a.body } });
+      if (a.close) await gh(`repos/${SOURCE}/issues/${a.close}/comments`, { method: "POST", body: { body: a.body } });
+      if (a.close) await gh(`repos/${SOURCE}/issues/${a.close}`, { method: "PATCH", body: { state: "closed", state_reason: "completed" } });
       console.log(`did ${say(a)}`);
     }
     process.exit(0);
@@ -413,7 +432,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     }
   }
   writeFileSync(ACTIONS, JSON.stringify(actions));
-  const changed = log.filter((x) => / auto-updated | held | back on /.test(x));
+  const changed = log.filter((x) => / auto-updated | held | back on | taken off /.test(x));
   if (process.env.RUNNER_TEMP) writeFileSync(join(process.env.RUNNER_TEMP, "auto-update-message.txt"), `Auto-update listings\n\n${changed.map((x) => `- ${x}`).join("\n")}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${log.map((x) => `- ${x}`).join("\n")}\n`);
 }

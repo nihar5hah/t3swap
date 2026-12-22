@@ -38,6 +38,8 @@ export function checkListing(l, root) {
   if (l.autoUpdate !== undefined && typeof l.autoUpdate !== "boolean") fail("autoUpdate must be true or false");
   if (!DATE.test(l.lastUpdated)) fail("lastUpdated must be a date");
   if (l.autoUpdated !== undefined && !DATE.test(l.autoUpdated)) fail("autoUpdated must be a date");
+  if (l.staleText !== undefined && typeof l.staleText !== "boolean") fail("staleText must be true or false");
+  if (l.gone !== undefined && !DATE.test(l.gone)) fail("gone must be a date");
   if (l.reviewedCommit !== undefined && !SHA.test(l.reviewedCommit)) fail("reviewedCommit must be a commit SHA");
   if (l.newer !== undefined && !(SHA.test(l.newer?.commit) && DATE.test(l.newer?.on))) fail("newer must have a commit SHA and a date");
   const shapes = INSTALL[l.install.type] ?? fail("unknown install type");

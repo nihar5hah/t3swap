@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkListing, checkSubmittedText } from "./listing-rules.mjs";
-import { bump, isNetwork, judge, patchParts, unsafeMerge } from "./scripts/auto-update.mjs";
+import { bump, isNetwork, judge, patchParts, plan, unsafeMerge } from "./scripts/auto-update.mjs";
 import { commitText, firstPlain, humanize, imageUrl, parseLinks, readmeImages, readmeText, sharedBase, slugify } from "./scripts/submissions.mjs";
 
 const good = readFileSync(join(import.meta.dirname, "data/listings.json"), "utf8");
@@ -153,4 +153,30 @@ auto("moves a repo listing's steps to the new commit", moved.install.commit === 
 const { reviewedCommit, ...said } = moved;
 auto("never says reviewed or tested about an auto bump", !/\btested\b/i.test(JSON.stringify(said)) && !/review/i.test(JSON.stringify(said).replace(/not reviewed by (a person|T3 Swap)/g, "")));
 auto("an auto-bumped listing passes the site rules", !throws(() => checkListing(moved, import.meta.dirname)));
+// A listing whose code is gone, with a pretend GitHub: `answers` maps the end of an API path to a status and a body.
+const planWith = async (listing, answers, issues = []) => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const hit = Object.entries(answers).find(([end]) => String(url).endsWith(end));
+    return new Response(JSON.stringify(hit?.[1][1] ?? []), { status: hit?.[1][0] ?? 200 });
+  };
+  try { return await plan([listing], { today: "2026-12-22", issues }); } finally { globalThis.fetch = real; }
+};
+const repoOf = luna.install.repo.replace("https://github.com", "/repos");
+const there = { [repoOf]: [200, { default_branch: "main" }], "/branches/main": [200, { commit: { sha: luna.install.commit } }] };
+const held = [{ number: 7, title: "Auto-update held: luna" }];
+const lost = await planWith(luna, { [repoOf]: [404, {}] }, held);
+auto("takes a listing off the site when its repo is gone, and closes its issue", lost.listings[0].gone === "2026-12-22" && lost.actions.length === 1 && lost.actions[0].close === 7);
+auto("brings it back when the repo is back", !("gone" in (await planWith({ ...luna, gone: "2026-12-20" }, there)).listings[0]));
+const { "/branches/main": _, ...noBranch } = there;
+const commitUrl = `/commits/${luna.install.commit}`;
+auto("keeps a listing whose branch is gone while its commit is still there", !("gone" in (await planWith(luna, { ...noBranch, "/branches/main": [404, {}], [commitUrl]: [200, { sha: "x" }] })).listings[0]));
+auto("notices a missing commit on a paused listing (GitHub says 422)", (await planWith({ ...luna, autoUpdate: false }, { ...there, [commitUrl]: [422, {}] })).listings[0].gone === "2026-12-22");
+auto("does not hide a listing because GitHub is down", !("gone" in (await planWith(luna, { [repoOf]: [503, {}] })).listings[0]));
+{
+  const all = JSON.parse(good);
+  all[0].gone = "2026-12-22";
+  writeFileSync(file, JSON.stringify(all));
+  auto("leaves a gone listing out of the site", build({ LISTINGS: file }) === 0 && !readFileSync(join(import.meta.dirname, "dist/index.html"), "utf8").includes(`/f/${all[0].slug}/`) && build({ T3SWAP_OFFLINE: "1" }) === 0);
+}
 process.exit(failed ? 1 : 0);

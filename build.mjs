@@ -14,7 +14,8 @@ const out = join(root, "dist");
 // LISTINGS lets check.mjs feed the build a file of its own; it also turns off the download.
 const own = JSON.parse(readFileSync(process.env.LISTINGS ?? join(root, "data/listings.json"), "utf8"));
 const submitted = process.env.LISTINGS || process.env.T3SWAP_OFFLINE ? { listings: [], images: [] } : await loadSubmissions(own);
-const listings = [...own, ...submitted.listings];
+// `gone`: the author's code left GitHub, so the prompt can't work (scripts/auto-update.mjs sets and clears it).
+const listings = [...own.filter((l) => !l.gone), ...submitted.listings];
 // Builds people showed off on X with no code to install. Their screenshot is the reference: the prompt asks an agent
 // to rebuild something like it. SPOTTED lets check.mjs feed the build a hostile file.
 const spotted = JSON.parse(readFileSync(process.env.SPOTTED ?? join(root, "data/spotted.json"), "utf8"));
@@ -127,7 +128,7 @@ function applySteps(l) {
 const agentPrompt = (l) =>
   `Add the T3 Swap listing "${l.title}" by @${l.author} to my T3 Code custom frontend.\nFull details: ${agentLink(l)}\nBuilt on: ${l.baseVersion}${autoLine(l)}\n\n${applySteps(l)}`;
 // Auto-update marks (scripts/auto-update.mjs). The script moves pins; it never reviews them.
-const autoLine = (l) => (l.autoUpdated ? `\nAuto-updated on ${l.autoUpdated} by T3 Swap's scheduled check, not reviewed by a person. The description was written for an earlier commit.` : "");
+const autoLine = (l) => (l.autoUpdated ? `\nAuto-updated on ${l.autoUpdated} by T3 Swap's automatic check, not reviewed by a person.${l.staleText ? " The description was written for an earlier commit." : ""}` : "");
 const newerLine = (l) => (l.newer ? `\nNewer version available, not reviewed: ${l.install.repo}/commit/${l.newer.commit}. These steps install the pinned commit.` : "");
 
 function markdown(l) {
@@ -384,7 +385,7 @@ function detail(l) {
       <h1 class="h-detail">${esc(l.title)}</h1>
       <p class="by-lg">${avatar(l.author, 28)}<span>by <a href="https://github.com/${esc(l.author)}">@${esc(l.author)}</a> · updated ${esc(l.lastUpdated)}</span></p>
       <p class="lead left">${esc(l.summary)}</p>${l.autoUpdated ? `
-      <p class="note">Auto-updated on ${esc(l.autoUpdated)} to the author's newer commit by an automatic check. Not reviewed by a person. The description was written for an earlier commit.</p>` : ""}${l.newer ? `
+      <p class="note">Auto-updated on ${esc(l.autoUpdated)} to the author's newer commit by an automatic check. Not reviewed by a person.${l.staleText ? " The description was written for an earlier commit." : ""}</p>` : ""}${l.newer ? `
       <p class="note warn-note">Newer version available, not reviewed: <a href="${esc(i.repo)}/commit/${l.newer.commit}">${l.newer.commit.slice(0, 10)}</a>. It didn't pass the automatic check, so the prompt still installs the pinned commit.</p>` : ""}
       <div class="pv-lg">${preview(l, true)}</div>
       ${l.features.length ? `<h2 class="h3">What changes</h2>

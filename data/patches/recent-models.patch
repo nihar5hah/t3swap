@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/chat/ModelPickerContent.tsx b/apps/web/src/components/chat/ModelPickerContent.tsx
-index eb1ec0e0..3532d448 100644
+index 47709ea80a6f1124497d9e97b26ef3ad2e0d9581..14acff60c903d963d6bce63557a80105514bc4fd 100644
 --- a/apps/web/src/components/chat/ModelPickerContent.tsx
 +++ b/apps/web/src/components/chat/ModelPickerContent.tsx
-@@ -73,7 +73,9 @@ import {
+@@ -75,7 +75,9 @@ import {
    shouldShowInstanceBadge,
    type ProviderInstanceEntry,
  } from "../../providerInstances";
@@ -13,7 +13,7 @@ index eb1ec0e0..3532d448 100644
  import { hasRuntimeModelCatalog } from "../../providerModels";
  
  type ModelPickerItem = {
-@@ -470,6 +472,17 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+@@ -475,6 +477,17 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
      instanceId: selectedInstanceId === "favorites" ? undefined : selectedInstanceId,
    });
    const favoritesSet = new Set(favorites.map((fav) => providerModelKey(fav.provider, fav.model)));
@@ -31,7 +31,7 @@ index eb1ec0e0..3532d448 100644
    const [expandedLegacyInstances, setExpandedLegacyInstances] = useState(
      () =>
        new Set<ProviderInstanceId>(
-@@ -656,7 +669,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+@@ -661,7 +674,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
      for (const model of flatModels) {
        if (!matchesLockedProvider(model)) continue;
        const isFavorite = favoritesSet.has(providerModelKey(model.instanceId, model.slug));
@@ -40,7 +40,7 @@ index eb1ec0e0..3532d448 100644
        if (model.isLegacy && !isFavorite) {
          tabsWithLegacyRow.add(model.instanceId);
        } else {
-@@ -720,12 +733,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+@@ -725,12 +738,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
      if (lockedProvider !== null) {
        result = result.filter((m) => matchesLockedProvider(m));
        if (selectedInstanceId === "favorites") {
@@ -55,7 +55,7 @@ index eb1ec0e0..3532d448 100644
      } else {
        result = result.filter((m) => m.instanceId === selectedInstanceId);
      }
-@@ -734,6 +747,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+@@ -739,6 +752,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
        favoriteModelKeys: favoritesSet,
        groupFavorites: selectedInstanceId !== "favorites",
        instanceOrder: selectedInstanceId === "favorites" ? instanceOrder : [],
@@ -63,7 +63,7 @@ index eb1ec0e0..3532d448 100644
      });
    })();
  
-@@ -882,6 +896,24 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+@@ -887,6 +901,24 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
        ),
      ))();
  
@@ -88,15 +88,15 @@ index eb1ec0e0..3532d448 100644
    const modelJumpLabelByKey = modelJumpLabelsByKey(
      modelJumpModelKeys,
      keybindings,
-@@ -895,6 +927,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
-   const modelListExtraData = {
+@@ -909,6 +941,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
      badgedInstanceIds,
+     badgeTextByInstanceId,
      favoritesSet,
 +    headingByKey,
      modelJumpLabelByKey,
      activeModelKey,
      selectedModelKeySet,
-@@ -1214,33 +1247,41 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
+@@ -1229,34 +1262,42 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                  }
                  const disabledReason =
                    getModelDisabledReason?.(model.instanceId, model.slug) ?? null;
@@ -122,6 +122,7 @@ index eb1ec0e0..3532d448 100644
 -                    }
 -                    favoriteStarOnHover={selectedInstanceId === "favorites" && !isSearching}
 -                    showInstanceBadge={badgedInstanceIds.has(model.instanceId)}
+-                    providerBadgeText={badgeTextByInstanceId.get(model.instanceId)}
 -                    showNewBadge={model.badge === "new"}
 -                    unavailable={model.isUnavailable === true}
 -                    jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
@@ -154,6 +155,7 @@ index eb1ec0e0..3532d448 100644
 +                      }
 +                      favoriteStarOnHover={selectedInstanceId === "favorites" && !isSearching}
 +                      showInstanceBadge={badgedInstanceIds.has(model.instanceId)}
++                      providerBadgeText={badgeTextByInstanceId.get(model.instanceId)}
 +                      showNewBadge={model.badge === "new"}
 +                      unavailable={model.isUnavailable === true}
 +                      jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
@@ -166,7 +168,7 @@ index eb1ec0e0..3532d448 100644
              />
 diff --git a/apps/web/src/modelOrdering.test.ts b/apps/web/src/modelOrdering.test.ts
 new file mode 100644
-index 00000000..dc2fee24
+index 0000000000000000000000000000000000000000..dc2fee2486e6980a87bd76239f346d3275c37823
 --- /dev/null
 +++ b/apps/web/src/modelOrdering.test.ts
 @@ -0,0 +1,40 @@
@@ -211,7 +213,7 @@ index 00000000..dc2fee24
 +  });
 +});
 diff --git a/apps/web/src/modelOrdering.ts b/apps/web/src/modelOrdering.ts
-index c8b5d9ce..0b6c1c16 100644
+index c8b5d9cec6435b0ee381f7703e4b318bc5393a68..0b6c1c16f26352845bb846cb3bdd5149e000b7b0 100644
 --- a/apps/web/src/modelOrdering.ts
 +++ b/apps/web/src/modelOrdering.ts
 @@ -61,9 +61,12 @@ export function sortProviderModelItems<T extends ProviderModelItem>(

@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 92813acf..69c11c68 100644
+index b44df176c378da215ca30776f312583f0f82fe0f..2a30713ea1e844af1520aa31d8a0225bf547dd69 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
-@@ -246,6 +246,7 @@ import {
+@@ -251,6 +251,7 @@ import {
    useThreadHandoffBannerItem,
  } from "./chat/ThreadHandoffBanner";
  import { BranchToolbar, type BranchToolbarHandle } from "./BranchToolbar";
@@ -10,7 +10,7 @@ index 92813acf..69c11c68 100644
  import { ComposerContextPermissions } from "./ComposerContextPermissions";
  import { makeWorkspaceFileDropHandlers } from "./chat/workspaceFileDrop";
  import { isEditableFocused } from "../lib/editableFocus";
-@@ -1257,6 +1258,18 @@ export default function ChatView(props: ChatViewProps) {
+@@ -1315,6 +1316,18 @@ export default function ChatView(props: ChatViewProps) {
    })();
    const activeThreadRef = useActiveThreadRef(activeThread);
    const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
@@ -29,8 +29,8 @@ index 92813acf..69c11c68 100644
    const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
      activeThreadRef?.environmentId ?? null,
    );
-@@ -4622,6 +4635,7 @@ export default function ChatView(props: ChatViewProps) {
-                     providers: providerStatuses,
+@@ -4824,6 +4837,7 @@ export default function ChatView(props: ChatViewProps) {
+                     model: activeUsageModel,
                      sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
                      contextWindow: activeContextWindow,
 +                    tokenStats,
@@ -38,10 +38,10 @@ index 92813acf..69c11c68 100644
                    taskList={detailsTaskList}
                  />
 diff --git a/apps/web/src/components/chat/ThreadDetailsPanel.tsx b/apps/web/src/components/chat/ThreadDetailsPanel.tsx
-index d166c8cb..fe630db1 100644
+index d26e4a1bc00ecff5f45b2addfd7f471024f630d1..b4dc9a4289f9b7799bb436f152b64274d7b543ff 100644
 --- a/apps/web/src/components/chat/ThreadDetailsPanel.tsx
 +++ b/apps/web/src/components/chat/ThreadDetailsPanel.tsx
-@@ -320,7 +320,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
+@@ -351,7 +351,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
            ) : null,
            context:
              visible.context && props.usage.contextWindow ? (
@@ -54,37 +54,35 @@ index d166c8cb..fe630db1 100644
            machineLoad: visible.machineLoad ? (
              <ThreadDetailsMachineLoad environmentId={props.environmentId} />
 diff --git a/apps/web/src/components/chat/ThreadDetailsUsage.tsx b/apps/web/src/components/chat/ThreadDetailsUsage.tsx
-index 773b66a6..86d0630a 100644
+index fba81238780d5f94c77e66d64e008975d5c1880c..db91092bfcf64ecd3f1c6a210987ded04c8e6714 100644
 --- a/apps/web/src/components/chat/ThreadDetailsUsage.tsx
 +++ b/apps/web/src/components/chat/ThreadDetailsUsage.tsx
-@@ -24,6 +24,7 @@ import { useClientSettings, usePrimarySettings } from "../../hooks/useSettings";
- import { useNowMinute } from "../../hooks/useNowMinute";
+@@ -31,6 +31,7 @@ import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
  import { useEnvironmentScope } from "../../state/session";
  import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
+ import { resolveProvidersForCwd } from "@t3tools/client-runtime/providerSkills";
 +import type { TokenStatsView } from "./tokenStats";
  import { useFormattingLocale } from "../../i18n/I18nProvider";
  import { formatContextWindowTokens } from "../../lib/contextWindow";
  import { cn } from "../../lib/utils";
-@@ -52,6 +53,7 @@ export interface ThreadDetailsUsageInput {
-   readonly providers: readonly ServerProvider[];
+@@ -72,6 +73,7 @@ export interface ThreadDetailsUsageInput {
+   readonly model: string | null;
    readonly sources: UsageLimitSourceSnapshots;
    readonly contextWindow: ContextWindowSnapshot | null;
 +  readonly tokenStats?: TokenStatsView;
  }
  
  export type UsageTone = "error" | "warning" | null;
-@@ -69,7 +71,9 @@ export function ThreadDetailsUsage({
+@@ -92,7 +94,7 @@ export function ThreadDetailsUsage({
    model,
-   providers,
    sources,
--}: Omit<ThreadDetailsUsageInput, "contextWindow"> & { readonly environmentId: EnvironmentId }) {
+   cwd,
+-}: Omit<ThreadDetailsUsageInput, "contextWindow"> & {
 +}: Omit<ThreadDetailsUsageInput, "contextWindow" | "tokenStats"> & {
-+  readonly environmentId: EnvironmentId;
-+}) {
-   const gt = useGT();
-   const nowMinute = useNowMinute();
-   const now = Date.parse(`${nowMinute}:00Z`);
-@@ -182,7 +186,13 @@ function UsageAccessRow({
+   readonly environmentId: EnvironmentId;
+   readonly cwd: string | null;
+ }) {
+@@ -346,7 +348,13 @@ function UsageAccessRow({
  }
  
  /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */
@@ -99,7 +97,7 @@ index 773b66a6..86d0630a 100644
    const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
    const used =
      maxTokens !== null && usage.usedPercentage !== null
-@@ -238,6 +248,32 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
+@@ -414,6 +422,32 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
              </>
            }
          />
@@ -134,7 +132,7 @@ index 773b66a6..86d0630a 100644
    );
 diff --git a/apps/web/src/components/chat/tokenStats.test.ts b/apps/web/src/components/chat/tokenStats.test.ts
 new file mode 100644
-index 00000000..378745a3
+index 0000000000000000000000000000000000000000..378745a3c633a4994b49426a96e9486b3626f0ea
 --- /dev/null
 +++ b/apps/web/src/components/chat/tokenStats.test.ts
 @@ -0,0 +1,198 @@
@@ -338,7 +336,7 @@ index 00000000..378745a3
 +});
 diff --git a/apps/web/src/components/chat/tokenStats.ts b/apps/web/src/components/chat/tokenStats.ts
 new file mode 100644
-index 00000000..0eef8318
+index 0000000000000000000000000000000000000000..0eef83180dbb10c7db3f974d8dcbe0f60eeeebb9
 --- /dev/null
 +++ b/apps/web/src/components/chat/tokenStats.ts
 @@ -0,0 +1,193 @@

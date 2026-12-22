@@ -68,9 +68,8 @@
       "type": "patch",
       "patch": "recent-models.patch"
     },
-    "baseVersion": "0.1.16-nightly.20261210.6017",
-    "testedOn": "0.1.16-nightly.20261210.6017",
-    "lastUpdated": "2026-12-11",
+    "baseVersion": "0.1.17",
+    "lastUpdated": "2026-12-22",
     "files": 3,
     "webOnly": true,
     "needsServer": false,
@@ -82,7 +81,7 @@
     "notes": [
       "A thread that switched models counts only for its last model."
     ],
-    "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; tests, lint and typecheck pass.",
+    "verified": "Rebased on 2026-12-22 onto v0.1.17: its 2 tests, the type check, lint and the web build pass there. It also applies cleanly to 0.1.18-nightly.20261222.6614. This version of the patch has not been opened in the app yet.",
     "shot": {
       "src": "/shots/recent-models.png",
       "alt": "Model picker Favorites tab with a Recent heading listing five recently used models",
@@ -105,9 +104,8 @@
       "type": "patch",
       "patch": "speed-and-cache.patch"
     },
-    "baseVersion": "0.1.16-nightly.20261210.6017",
-    "testedOn": "0.1.16-nightly.20261210.6017",
-    "lastUpdated": "2026-12-11",
+    "baseVersion": "0.1.17",
+    "lastUpdated": "2026-12-22",
     "files": 5,
     "webOnly": true,
     "needsServer": false,
@@ -120,7 +118,7 @@
       "Codex and OpenCode speed includes the wait for the first token, so it reads a little lower than Claude's.",
       "Checked against each provider's own logs: Claude exact, OpenCode within 2%, Codex within 0.5%."
     ],
-    "verified": "Patch applies cleanly on 0.1.16-nightly.20261210.6017; 11 tests, lint and typecheck pass.",
+    "verified": "Rebased on 2026-12-22 onto v0.1.17: its 11 tests, the type check, lint and the web build pass there. It also applies cleanly to 0.1.18-nightly.20261222.6614. This version of the patch has not been opened in the app yet.",
     "shot": {
       "src": "/shots/speed-and-cache.png",
       "alt": "Thread details card rows: Context 859k of 1m, Speed 101 tok/s, Cache 99%",
@@ -182,7 +180,8 @@
     "newer": {
       "commit": "8f73a4e3956fcdd103f76bb4a6aaad953caf0d2b",
       "on": "2026-12-22"
-    }
+    },
+    "staleText": true
   },
   {
     "slug": "right-sidebar-activity-bar",
@@ -220,7 +219,8 @@
     "notes": [],
     "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 4bdb232d2c. 3 commits by abdurahmon27 on top of T3 Code (from 4686cc9ca9); outside apps/web it changes scripts/haywan-release-ui.sh. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 066ff17c14, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "066ff17c14a1c91435a060091364601699433dfa",
-    "autoUpdated": "2026-12-14"
+    "autoUpdated": "2026-12-14",
+    "staleText": true
   },
   {
     "slug": "quota-sidebar",
@@ -513,7 +513,8 @@
     ],
     "verified": "Auto-updated on 2026-12-14 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 0547918897. 58 commits by rowoldtw on top of T3 Code (from 64fe9a63cd); outside apps/web it changes .github/README.md, OWO.md, owo-shell/icon.png, owo-shell/main.cjs, owo-shell/native.m, owo-shell/patch-boot.cjs and 3 more. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit c3ab8ba6cb, an earlier version. Not built or run by T3 Swap.",
     "reviewedCommit": "c3ab8ba6cbb21e0a612b52995183c17082eecfb8",
-    "autoUpdated": "2026-12-14"
+    "autoUpdated": "2026-12-14",
+    "staleText": true
   },
   {
     "slug": "bubble-screenshot",
@@ -941,7 +942,8 @@
       "credit": "Screenshot by @3li3 from his own build, posted on X on 10 Dec 2026 (app version 0.1.15, before the pinned commit)"
     },
     "reviewedCommit": "51bcfe2d480f97d8e1316b24a641e1ea6de9212e",
-    "autoUpdated": "2026-12-20"
+    "autoUpdated": "2026-12-20",
+    "staleText": true
   },
   {
     "slug": "luna",

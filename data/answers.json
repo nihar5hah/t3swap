@@ -47,5 +47,13 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Thanks for sending this. Split panels with colored groups, live speed and step times would be a welcome addition, and nothing on the wall is the same change. It can't be listed in its current form, though: the change is spread over 21 patches that build on each other, and a listing here installs only one patch file. The first patch alone would leave out most of what the README describes, including groups, speed, step times and computer load. The easy way to make it listable is a fork of T3 Code with all 21 patches applied on a branch, then send that branch. One combined patch file made against 0.1.17 could also work. The install script and ready-made downloads aren't needed for a listing."
+  },
+  "2026-12-23T16-19-14-740Z-review-a80998.json": {
+    "github": "https://github.com/esau-morais/t3c-home",
+    "commit": "2cfb3d8f5aa56404504df42eeeac71e48320c162",
+    "on": "2026-12-23",
+    "outcome": "listed",
+    "reason": "This is on the wall now. The listing installs only the patch, made for 0.1.18-nightly.20261221.6587. The T3C Home theme and its dithered image aren't part of that, so the notes say they come separately from the repo. Sending the theme through the form as its own listing would help people get the full look. Two small things that could be improved: pull requests and usage still load when their cards are hidden, so skipping those requests would save some work on each machine. And the \"Yours\" group shows every open pull request that isn't waiting on your review, so it may include other people's. Filtering by author or renaming it would make that clearer.",
+    "slug": "t3c-home-a-home-dashboard-and-machine-switcher"
   }
 }

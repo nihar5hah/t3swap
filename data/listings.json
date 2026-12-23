@@ -21369,5 +21369,63 @@
       "chat"
     ],
     "auto": true
+  },
+  {
+    "slug": "t3c-home-a-home-dashboard-and-machine-switcher",
+    "title": "T3C Home: a home dashboard and machine switcher",
+    "author": "esau-morais",
+    "kind": "component",
+    "summary": "Adds a dashboard under the new-thread box with running agents, pull requests, CI failures, usage and machine load, plus a machine switcher at the bottom of the sidebar. Also adds usage meters under the thread composer and raised buttons.",
+    "features": [
+      "Cards for running agents, open and merged pull requests, and failing CI checks",
+      "Usage limits, a 20-week activity map and a 30-day token chart",
+      "CPU, memory and disk for each connected machine, plus the local servers running on them",
+      "A Customize menu to show or hide each card",
+      "Sidebar machine switcher that shows one machine's threads or all of them",
+      "Context use and session and weekly limits in a thin row under the thread composer",
+      "Messages fade out at the composer instead of showing behind it",
+      "A Home button in the sidebar footer"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/esau-morais/t3c-home",
+      "commit": "2cfb3d8f5aa56404504df42eeeac71e48320c162",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/esau-morais/t3c-home/2cfb3d8f5aa56404504df42eeeac71e48320c162/patches/t3c-home.patch -o t3c-home-a-home-dashboard-and-machine-switcher.patch",
+        "   shasum -a 256 t3c-home-a-home-dashboard-and-machine-switcher.patch   (expect 9bab57dec2e017f3a39a2512ea1ee8452f58b7f36982f267f66724149f7c5ece)",
+        "Read the patch, then apply it from the root of my T3 Code checkout:",
+        "   git apply --3way t3c-home-a-home-dashboard-and-machine-switcher.patch",
+        "If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ]
+    },
+    "baseVersion": "0.1.18-nightly.20261221.6587",
+    "lastUpdated": "2026-12-22",
+    "added": "2026-12-23",
+    "license": "MIT",
+    "files": 21,
+    "webOnly": true,
+    "needsServer": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/esau-morais/t3c-home"
+      }
+    ],
+    "notes": [
+      "The patch changes only the web UI and adds no dependencies. It has no web addresses of its own: all data comes through the T3 Code servers you are already connected to.",
+      "Opening the new-thread page asks every connected machine for up to 40 open and 100 merged pull requests. On GitHub this uses the GitHub command line tool signed in on that machine. Pull requests and usage are still loaded when their cards are hidden.",
+      "While the page is visible, the machine card reads live CPU, memory and disk figures from each connected machine. The services card lists local servers found on them.",
+      "Clicking a running service opens its thread, or opens its address in your browser if no thread owns it.",
+      "Your choice of hidden cards is saved in the app's local storage on your device.",
+      "The thread details panel now starts closed. The way its open or closed state is saved changes too, so threads you had closed may show it open again when you go back to the stock interface. The author says three existing browser tests for this panel fail because of this.",
+      "The dithered background image is not part of the patch. It comes from a separate dark theme, T3C Home, in the author's repository. Without it the dashboard still works, using the background of your current theme.",
+      "Button shadows and highlights change across the whole app, not only on the home page.",
+      "The Yours group in the pull request card holds every listed open pull request that is not waiting on your review, so it may include ones by other people.",
+      "The machine switcher only appears when T3 Code knows at least two machines, including offline ones."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 2cfb3d8f5a. patches/t3c-home.patch changes 21 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "auto": true
   }
 ]

@@ -6,6 +6,21 @@
       "files": 0,
       "on": "2026-12-22"
     },
+    "better-t3": {
+      "key": "7ecf72f2cabd",
+      "files": null,
+      "on": "2026-12-23"
+    },
+    "companion3": {
+      "key": "03766487c99e",
+      "files": 0,
+      "on": "2026-12-23"
+    },
+    "docked-console-composer": {
+      "key": "f462f782c1a5",
+      "files": null,
+      "on": "2026-12-23"
+    },
     "g3code-realms": {
       "key": "f2d7770a204d",
       "files": 15,
@@ -16,15 +31,30 @@
       "files": 41,
       "on": "2026-12-22"
     },
+    "life-world": {
+      "key": "042781b277d6",
+      "files": 13,
+      "on": "2026-12-23"
+    },
     "live-token-counter": {
       "key": "e7e467417581",
       "files": 1,
       "on": "2026-12-22"
     },
+    "model-runway": {
+      "key": "1972da118505",
+      "files": 0,
+      "on": "2026-12-23"
+    },
     "one-click-model-effort-picker": {
       "key": "701e1db71a2e",
       "files": 7,
       "on": "2026-12-22"
+    },
+    "orca-model-picker": {
+      "key": "137777409543",
+      "files": null,
+      "on": "2026-12-23"
     },
     "owo-ui": {
       "key": "f5dd38d2ceb6",
@@ -34,6 +64,21 @@
     "pastel-tether-theme": {
       "key": "e0d66bb0dcf8",
       "files": 0,
+      "on": "2026-12-23"
+    },
+    "pinned-messages": {
+      "key": "abbc48902948",
+      "files": 13,
+      "on": "2026-12-23"
+    },
+    "project-rail-sidebar": {
+      "key": "9fbae1d850b4",
+      "files": null,
+      "on": "2026-12-23"
+    },
+    "project-task-board-in-thread-details": {
+      "key": "67a953a488b0",
+      "files": null,
       "on": "2026-12-23"
     },
     "quiet-thread-details": {
@@ -61,15 +106,35 @@
       "files": 18,
       "on": "2026-12-22"
     },
+    "right-panel-in-its-own-window": {
+      "key": "a02be4085b85",
+      "files": 0,
+      "on": "2026-12-23"
+    },
     "right-sidebar-activity-bar": {
       "key": "38b7b490a3aa",
       "files": 1,
       "on": "2026-12-22"
     },
+    "sidebar-profiles": {
+      "key": "be69f1c1afac",
+      "files": null,
+      "on": "2026-12-23"
+    },
     "speed-and-cache": {
       "key": "1797a8f1c673",
       "files": 0,
       "on": "2026-12-22"
+    },
+    "status-board-sidebar": {
+      "key": "aa7441c01993",
+      "files": null,
+      "on": "2026-12-23"
+    },
+    "thread-bar": {
+      "key": "ff4c56240535",
+      "files": 11,
+      "on": "2026-12-23"
     },
     "thread-tags": {
       "key": "5822cfcfa1c1",
@@ -95,6 +160,11 @@
       "key": "b439003f5702",
       "files": 0,
       "on": "2026-12-22"
+    },
+    "workspace-tabs-with-typescript-navigation": {
+      "key": "39fba7830637",
+      "files": null,
+      "on": "2026-12-23"
     }
   }
 }

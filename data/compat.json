@@ -11,6 +11,11 @@
       "files": null,
       "on": "2026-12-23"
     },
+    "compact-status-thread-status-as-an-icon-beside-t": {
+      "key": "d1bf9cd960d6",
+      "files": 0,
+      "on": "2026-12-23"
+    },
     "companion3": {
       "key": "03766487c99e",
       "files": 0,
@@ -131,6 +136,11 @@
       "files": null,
       "on": "2026-12-23"
     },
+    "t3c-home-a-home-dashboard-and-machine-switcher": {
+      "key": "bf571d828220",
+      "files": 1,
+      "on": "2026-12-23"
+    },
     "thread-bar": {
       "key": "ff4c56240535",
       "files": 11,
@@ -140,6 +150,11 @@
       "key": "5822cfcfa1c1",
       "files": 26,
       "on": "2026-12-22"
+    },
+    "usage-card-today-s-spend-and-rate-limits-in-the": {
+      "key": "08d4e6e3ff2e",
+      "files": 0,
+      "on": "2026-12-23"
     },
     "usage-limits-panel-t3-code-fork": {
       "key": "8e0b18e62637",

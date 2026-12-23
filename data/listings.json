@@ -1755,5 +1755,70 @@
       "alt": "T3 Code with six pixel-art captains at the top of the sidebar, threads in Working, Launch week and Ideas sections below, and a dithered planet behind the composer",
       "credit": "Screenshot from the author's README"
     }
+  },
+  {
+    "slug": "composer-hud",
+    "title": "Composer HUD: live tok/s, quota bars and a context ring",
+    "author": "Daizhdd",
+    "kind": "component",
+    "summary": "Puts a one-line HUD in the T3 Code composer footer: live decode tokens per second that leaves out tool wait, 5h and 7d quota bars with a pace tick, and a context ring that turns from green to blue to red. Click the ring for a context inspector with cache hit rate, a breakdown of what fills the context, and compact, clear and fork buttons.",
+    "features": [
+      "Live decode tok/s that counts only time spent writing, not tool calls or the wait for the first token",
+      "5h and 7d quota bars from T3 Code's own usage limits, with a pace tick and a click-through to the usage page",
+      "A small context ring with a percent whose color moves from green to blue to red",
+      "Click the ring for an inspector: used and left tokens, the auto-compact line, cache hit rate and a prompt-cache countdown",
+      "An estimated breakdown of context (system, tools, replies, your messages, thinking) and one-click compact, clear and fork",
+      "Fits the footer in a wide layout and a narrow one when the right panel is open"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/Daizhdd/t3code-composer-hud",
+      "steps": [
+        "Find my T3 Code version: read serverVersion in ~/.t3/userdata/server-runtime.json (on Windows %USERPROFILE%\\.t3\\userdata\\server-runtime.json). The patch was test-applied to v0.1.17 and the nightlies 0.1.18-nightly.20261219.6491, .20261222.6600, .6614, .6627, .6640 and .20261223.6652 and .6656. If mine is not one of these, tell me before going on. You need git and Node.",
+        "Clone https://github.com/Daizhdd/t3code-composer-hud into a folder I agree to and check out commit 12d876fcbf8a7964d8aba5c445afe0c9ddca3a1e (the one T3 Swap reviewed; if it is missing, stop and tell me).",
+        "Read AGENT_INSTALL.md, composer-hud.patch and the six files in custom-hud. Tell me what the steps do. They only touch apps/web. The AGENT_INSTALL.md file also suggests clicking through the T3 Code menu for me; do not do that, I will do it myself.",
+        "Clone T3 Code at my version's tag into a new folder: git clone --depth 1 --branch v<my serverVersion> https://github.com/pingdotgg/t3code.git t3code-custom. If that tag does not exist, stop and tell me instead of using main.",
+        "Copy custom-hud into t3code-custom/apps/web/src/components/custom-hud, then run git apply with composer-hud.patch from inside t3code-custom. If the patch does not apply, stop and tell me; do not hand-edit ChatView.tsx or ChatComposer.tsx on your own.",
+        "Tell me before running the next two commands: they download pnpm 12.26.0 through npx and the web app's dependencies. Then run: npx --yes pnpm@12.26.0 --filter @t3tools/web... install --config.engine-strict=false and then npx --yes pnpm@12.26.0 --filter @t3tools/web build. Check that apps/web/dist/index.html exists.",
+        "Tell me to save my drafts, open View → Use Custom Frontend… (on Windows or Linux press Alt to show the menu), paste the full path to t3code-custom/apps/web/dist and choose Trust and Use. To go back, use View → Restore Bundled Frontend."
+      ],
+      "commit": "12d876fcbf8a7964d8aba5c445afe0c9ddca3a1e"
+    },
+    "baseVersion": "0.1.17 and 0.1.18 nightlies 20261219.6491 to 20261223.6656",
+    "lastUpdated": "2026-12-23",
+    "files": 8,
+    "webOnly": true,
+    "needsServer": false,
+    "license": "MIT",
+    "autoUpdate": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/Daizhdd/t3code-composer-hud"
+      },
+      {
+        "label": "Interactive demo",
+        "url": "https://daizhdd.github.io/t3code-composer-hud/"
+      },
+      {
+        "label": "Post on X by @mofangEnthusias",
+        "url": "https://x.com/mofangEnthusias/status/2135588302141161900"
+      }
+    ],
+    "notes": [
+      "The inspector popover (the card that opens when you click the ring) and most tooltips are written in Chinese in the code, not translated. The numbers, tok/s readout, quota bars and ring show fine without it, but the card's labels are Chinese. The README is also in Chinese.",
+      "The quota bars use T3 Code's own usage-limit data, so they only show what your providers report. The tok/s figure is estimated from streaming activity in the app, and the context breakdown is the author's own estimate.",
+      "The compact, clear and fork buttons run T3 Code's own actions for the current thread. They only run when you click them.",
+      "It is built from the T3 Code source at your version's tag, so rebuild it after you update T3 Code. The patch edits two files, ChatView.tsx and ChatComposer.tsx.",
+      "The README says the install works on Windows, macOS and Linux. T3 Swap has not run it on any of them.",
+      "Pinned to commit 12d876fcbf from 2026-12-23. The repository was created the same day and the author is still pushing, so newer commits are not reviewed here and auto-update is off.",
+      "Not built or run by T3 Swap."
+    ],
+    "verified": "Checked by T3 Swap on 2026-12-23 against GitHub: Daizhdd/t3code-composer-hud at commit 12d876fcbf (2026-12-23), MIT, not a fork, four commits. It adds six files in custom-hud (about 1,700 lines) and one patch of 94 lines that edits two apps/web files, ChatView.tsx and ChatComposer.tsx. No package, lock, server or desktop file is touched. A pattern scan of the six new files found no fetch, WebSocket, external URL, eval, HTML injection, clipboard or storage use; they import T3 Code's own modules and use its router for the usage-page link. The compact, clear and fork buttons call T3 Code's existing actions. The patch test-applies cleanly to v0.1.17 and eight 0.1.18 nightlies from .6491 to .6656, and every file and name it needs exists in each of them. The demo page in docs/ has no scripts that make requests. AGENT_INSTALL.md only uses git, npx pnpm@12.26.0 (the version T3 Code pins) and the build. Not built or run by T3 Swap.",
+    "shot": {
+      "src": "/shots/composer-hud.jpg",
+      "alt": "The T3 Code composer with a HUD in its footer showing 153 tok/s, 5h and 7d quota bars and a 34% context ring, with the inspector card open above it listing token counts, cache hit rate and a context breakdown",
+      "credit": "Screenshot from the author's README (card text is Chinese)"
+    }
   }
 ]

@@ -26,5 +26,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Thanks for sending the Kanban board. It can't be listed yet because a listing here installs one patch file and nothing else. The 0.1.17 patch only wires the board into T3 Code: it imports the kanban components and the kanban route, but those files live in the separate overlay folder, so the patch alone won't build. Two ways to fix it: put the overlay files into the 0.1.17 patch as new files, or push the whole change to a branch on a fork of T3 Code, which is the easiest. One more thing to change: the update badge copies a terminal command that downloads and installs a prebuilt version. The wall only takes source builds, so please drop that button or have it just link to the release page. Then send it in again."
+  },
+  "2026-12-23T16-19-11-313Z-review-q9no5f.json": {
+    "github": "https://github.com/njpatel/aperture",
+    "commit": "12a274e6494bf468a740189f2e08af4da11fbdb5",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending Aperture. Channels with a coordinating thread are a welcome idea, but it can't be listed in its current shape. The wall installs one patch file and nothing else, and integration.patch only edits existing T3 Code files. It imports new ones, such as SpaceWorkspace, DemoMode, projectSections and the Aperture icon, that live in the separate overlay folder, so the patch alone won't build. To make it listable, they could put the whole change on a branch of a T3 Code fork, starting from v0.1.17. Or they could regenerate integration.patch so it also adds everything in the overlay folder. Either way, please send it again and it will get a fresh look."
   }
 }

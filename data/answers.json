@@ -113,5 +113,12 @@
     "outcome": "listed",
     "reason": "The compact status part of yerba is now on the wall: thread status as an icon beside the title, with the time still visible. It fits because it is one patch that works by itself. The spaces bar and the open in repository row aren't part of this listing. Their patches import files that live elsewhere in the repo, and a listing here installs a single patch and nothing else. To get those listed too, the easy way is a fork of T3 Code with each change on its own branch. A single patch per feature that also includes its new files, plus the shared config file where it's needed, would work as well.",
     "slug": "compact-status-thread-status-as-an-icon-beside-t"
+  },
+  "2026-12-23T16-19-23-662Z-review-ktoojp.json": {
+    "github": "https://github.com/maahirbr/t3code/tree/mocha",
+    "commit": "b684713275d2238b8111ee0c3aa5c2db51fa031f",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Commit 90a844ac0a is a merge with its own changes, and the install prompt skips merges. Rebasing your commits onto a T3 Code release would make it listable."
   }
 }

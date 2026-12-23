@@ -139,9 +139,9 @@ async function mirror() {
   if (!glass) return;
   if (!worn && !peek) {
     if (!$(".pic", glass).dataset.key) return; // still as it opened
-    const old = $(".pic img", glass);
+    const old = $(".pic img", glass), midway = $(".billow", glass);
     glass.replaceChildren(...asOpened.map((x) => x.cloneNode(true)));
-    return dither($(".pic", glass), old);
+    return billow($(".pic", glass), old, midway);
   }
   try { await openCloset(); } catch { return; }
   // Another press may have changed these meanwhile.
@@ -157,8 +157,9 @@ async function mirror() {
     if (shot) await Promise.race([next.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1000))]);
     if (pic.dataset.key !== key || !pic.isConnected) return;
     WEAR.forEach((name, i) => pic.style.setProperty(name, modes[m][i])); // the drawing takes its colors from here
+    const midway = $(".billow", pic);
     pic.replaceChildren(next);
-    dither(pic, old);
+    billow(pic, old, midway);
   }
   $("figcaption b", glass).textContent = theme.name;
   $("small", glass).textContent = `${on && worn.look ? `${look}. ` : ""}By ${theme.by}${shot ? "" : ". Drawn from its colors, not a screenshot"}`;
@@ -250,85 +251,52 @@ const hash = (x, y) => {
 };
 const accent = () => getComputedStyle(root).getPropertyValue("--accent-ink");
 
-// The matrix behind every page: squares light up along the pointer's path and fade, and a press sends a ring through them.
-let ring = () => {};
-if (!calm.matches) {
-  const canvas = make("canvas", { className: "matrix", ariaHidden: "true" }), ctx = canvas.getContext("2d");
-  document.body.prepend(canvas);
-  let cols = 0, rows = 0, heat = new Float32Array(0), rings = [], px = null, py = 0, raf = 0, last = 0, color = accent();
-  const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; cols = Math.ceil(innerWidth / CELL); rows = Math.ceil(innerHeight / CELL) + 1; heat = new Float32Array(cols * rows); };
-  const warm = (x, y, reach, most) => {
-    const c0 = Math.max(0, Math.floor((x - reach) / CELL)), c1 = Math.min(cols - 1, Math.floor((x + reach) / CELL)), r0 = Math.max(0, Math.floor((y - reach) / CELL)), r1 = Math.min(rows - 1, Math.floor((y + reach) / CELL));
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
-      const d = Math.hypot(c * CELL - x, r * CELL - y) / reach;
-      // Uneven on purpose, so it reads as pixels and not as a spotlight.
-      if (d < 1) heat[r * cols + c] = Math.max(heat[r * cols + c], most * (1 - d) ** 1.5 * (0.35 + 0.65 * hash(c, r)));
-    }
-  };
-  const draw = (now) => {
-    const fade = 0.93 ** Math.min(4, (now - last) / 16.7); // the same on a fast screen
-    last = now;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = color;
-    rings = rings.filter((x) => now - x.t < 900);
-    for (const { x, y, t } of rings) {
-      const age = (now - t) / 900, far = age * 420;
-      for (let a = 0, n = Math.max(12, (far * 6.28) / CELL); a < n; a++) {
-        const c = Math.floor((x + Math.cos((a / n) * 6.283) * far) / CELL), w = Math.floor((y + Math.sin((a / n) * 6.283) * far) / CELL);
-        if (c >= 0 && c < cols && w >= 0 && w < rows) heat[w * cols + c] = Math.max(heat[w * cols + c], (1 - age) * (0.3 + 0.7 * hash(c, w)));
-      }
-    }
-    // The squares belong to the page, so they keep to its grid while it scrolls.
-    const off = -(scrollY % CELL);
-    let live = rings.length > 0;
-    for (let i = 0; i < heat.length; i++) {
-      if (heat[i] < 0.02) continue;
-      live = true;
-      ctx.globalAlpha = heat[i] * 0.4;
-      ctx.fillRect((i % cols) * CELL, Math.floor(i / cols) * CELL + off, CELL - 2, CELL - 2);
-      heat[i] *= fade;
-    }
-    raf = live ? requestAnimationFrame(draw) : 0;
-  };
-  const wake = () => { raf ||= requestAnimationFrame(draw); };
-  ring = (x, y) => { rings.push({ x, y, t: performance.now() }); wake(); };
-  addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
-    const steps = px === null ? 1 : Math.min(12, Math.ceil(Math.hypot(e.clientX - px, e.clientY - py) / 24));
-    for (let i = 1; i <= steps; i++) warm((px ?? e.clientX) + (e.clientX - (px ?? e.clientX)) * (i / steps), (px === null ? e.clientY : py) + (e.clientY - (px === null ? e.clientY : py)) * (i / steps), 72, 0.8);
-    [px, py] = [e.clientX, e.clientY];
-    wake();
-  }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => { px = null; });
-  addEventListener("pointerdown", (e) => ring(e.clientX, e.clientY), { passive: true });
-  addEventListener("resize", size);
-  addEventListener("dressed", () => { color = accent(); });
-  size();
-}
+// The clouds: smooth noise in two sizes, about 0.2 to 0.8. The nebula drifts through them, and pictures change along them.
+const noise = (x, y) => {
+  const i = Math.floor(x), j = Math.floor(y), u = (x - i) ** 2 * (3 - 2 * (x - i)), v = (y - j) ** 2 * (3 - 2 * (y - j));
+  const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
+  return a + (b - a) * u + (c - a + (d - c - b + a) * u) * v;
+};
+const cloud = (x, y, t) => noise(x * 0.045 + t * 0.05, y * 0.09) * 0.65 + noise(x * 0.13 - t * 0.04, y * 0.2 + 40) * 0.35;
 
-// A picture comes in square by square, in the order of a dither pattern. `old`: what was there before, an image; without
-// one it comes out of the plain ground.
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function dither(pic, old) {
+// A picture changes the way the clouds go: they pass over it in glowing squares, and the new one is there once they have
+// passed. `old`: the image before it; without one it comes out of the plain ground. `midway`: the canvas of a change that
+// was still running, so this one goes on from what is on the screen.
+function billow(pic, old, midway) {
   if (calm.matches || document.hidden || !pic.clientWidth) return;
-  $(".dither", pic)?.remove();
-  const w = pic.clientWidth, h = pic.clientHeight, cell = Math.max(10, Math.round(w / 44)), cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
-  const canvas = make("canvas", { className: "dither", width: w, height: h }), ctx = canvas.getContext("2d");
+  const w = pic.clientWidth, h = pic.clientHeight, canvas = make("canvas", { className: "billow", width: w, height: h }), ctx = canvas.getContext("2d");
+  const ground = getComputedStyle(root).getPropertyValue("--ground"), glow = accent(); // the site's, as in the hero, not the picture's
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, w, h);
   if (old?.naturalWidth) {
     // As object-fit: cover from the top left shows it.
     const k = Math.max(w / old.naturalWidth, h / old.naturalHeight);
     ctx.drawImage(old, 0, 0, w / k, h / k, 0, 0, w, h);
-  } else {
-    ctx.fillStyle = getComputedStyle(pic).backgroundColor;
-    ctx.fillRect(0, 0, w, h);
   }
+  if (midway) ctx.drawImage(midway, 0, 0, w, h);
   pic.append(canvas);
-  const left = Array.from({ length: cols * rows }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return [((c + r) / (cols + rows)) * 0.6 + (BAYER[(r % 4) * 4 + (c % 4)] / 16) * 0.4, c * cell, r * cell]; }).sort((a, b) => b[0] - a[0]);
-  const start = performance.now();
+  // A square's turn is its place in the clouds. Sorted, so as many change at any moment; elsewhere in the sky each time.
+  const cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), n = cols * rows, sky = Math.floor(Math.random() * 400);
+  const order = Array.from({ length: n }, (_, i) => [cloud((i % cols) * 0.6 + sky, Math.floor(i / cols) * 0.6 + sky, 0) + hash(i, 3) * 0.05, i]).sort((a, b) => b[0] - a[0]);
+  const SPREAD = 620, LIT = 340, start = performance.now();
+  let done = 0;
   const step = (now) => {
-    const t = (now - start) / 460;
-    while (left.length && left.at(-1)[0] <= t) { const [, x, y] = left.pop(); ctx.clearRect(x, y, cell, cell); }
-    if (left.length && canvas.isConnected) requestAnimationFrame(step);
+    if (!canvas.isConnected) return;
+    const t = now - start;
+    for (let k = done; k < n; k++) {
+      const age = (t - (k / n) * SPREAD) / LIT, i = order[k][1], x = (i % cols) * CELL, y = Math.floor(i / cols) * CELL;
+      if (age <= 0) break;
+      ctx.clearRect(x, y, CELL, CELL);
+      if (age >= 1) { done = k + 1; continue; }
+      // First the ground hides the old picture, then it thins out over the new one, with the square glowing in it.
+      ctx.globalAlpha = Math.min(1, (1 - age) * 2);
+      ctx.fillStyle = ground;
+      ctx.fillRect(x, y, CELL, CELL);
+      ctx.globalAlpha = Math.sin(age * Math.PI) * (0.35 + 0.65 * hash(i, 5));
+      ctx.fillStyle = glow;
+      ctx.fillRect(x, y, CELL - 2, CELL - 2);
+    }
+    if (t < SPREAD + LIT) requestAnimationFrame(step);
     else canvas.remove();
   };
   requestAnimationFrame(step);
@@ -339,7 +307,7 @@ if (!calm.matches && "IntersectionObserver" in window) {
     for (const { isIntersecting, target: pic } of seen) {
       if (!isIntersecting) continue;
       first.unobserve(pic);
-      const image = $("img", pic), show = () => { image.style.opacity = ""; dither(pic); };
+      const image = $("img", pic), show = () => { image.style.opacity = ""; billow(pic); };
       if (image.complete) show();
       else image.onload = image.onerror = show;
     }
@@ -413,32 +381,52 @@ function burst(el) {
   addEventListener("dressed", wake);
 }
 
-// --- The pixel nebula, in whatever color the site is wearing. Still under reduced motion, paused offscreen.
+// --- The pixel nebula, in whatever color the site is wearing. In the hero and on an empty spot the pointer uncovers more of
+// it: a soft patch opens where it comes in, glides after it, and closes when it leaves. Still under reduced motion, paused
+// offscreen.
 for (const canvas of $$(".nebula")) {
-  const ctx = canvas.getContext("2d"), cell = 8;
-  const noise = (x, y) => {
-    const i = Math.floor(x), j = Math.floor(y), u = (x - i) ** 2 * (3 - 2 * (x - i)), v = (y - j) ** 2 * (3 - 2 * (y - j));
-    const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
-    return a + (b - a) * u + (c - a + (d - c - b + a) * u) * v;
-  };
-  let seen = false, last = 0, raf = 0;
+  const ctx = canvas.getContext("2d"), area = canvas.parentElement, hero = area.matches(".intro"), REACH = hero ? 300 : 190;
+  let seen = false, last = 0, raf = 0, mx = 0, my = 0, x = 0, y = 0, open = 0, wanted = 0;
   const draw = (t) => {
-    const w = canvas.width, h = canvas.height;
+    const w = canvas.width, h = canvas.height, reach = REACH * (0.35 + 0.65 * open);
     ctx.clearRect(0, 0, w, h);
-    for (let y = 0; y * cell < h; y++) for (let x = 0; x * cell < w; x++) {
-      const k = (noise(x * 0.045 + t * 0.05, y * 0.09) * 0.65 + noise(x * 0.13 - t * 0.04, y * 0.2 + 40) * 0.35 - 0.46) * 3.4;
-      if (k <= 0) continue;
-      ctx.globalAlpha = Math.min(0.95, k) * (0.72 + 0.28 * Math.sin(t * 1.4 + hash(x, y) * 6.28));
-      ctx.fillRect(x * cell, y * cell, cell - 2, cell - 2);
+    for (let r = 0; r * CELL < h; r++) for (let c = 0; c * CELL < w; c++) {
+      const px = c * CELL, py = r * CELL;
+      // Left alone, the hero shows clouds in its top left corner only.
+      const rest = hero ? 0.5 * Math.max(0, 1 - px / (w * 0.46)) * Math.min(1, Math.max(0, (420 - py) / 290)) : 0.55;
+      const near = open < 0.01 ? 0 : Math.max(0, 1 - Math.hypot(px - x, py - y) / reach + (hash(c, r) - 0.5) * 0.16) * open;
+      if (rest < 0.02 && near < 0.02) continue;
+      const n = cloud(c, r, t), k = Math.min(0.95, Math.max(0, (n - 0.46) * 3.4)) * rest + Math.min(1, Math.max(0, (n - 0.36) * 3)) * Math.min(1, near * 1.5) * (hero ? 0.42 : 0.6);
+      if (k < 0.02) continue;
+      ctx.globalAlpha = Math.min(0.85, k) * (0.72 + 0.28 * Math.sin(t * 1.4 + hash(c, r) * 6.28));
+      ctx.fillRect(px, py, CELL - 2, CELL - 2);
     }
   };
-  const tick = (ms) => { raf = requestAnimationFrame(tick); if (ms - last > 66) { last = ms; draw(ms / 1000); } };
+  const tick = (ms) => {
+    raf = requestAnimationFrame(tick);
+    const dt = ms - last;
+    if (dt < (open > 0.01 || wanted ? 15 : 66)) return;
+    last = ms;
+    const ease = 1 - 0.91 ** Math.min(6, dt / 16.7);
+    open += (wanted - open) * ease * 0.7;
+    x += (mx - x) * ease;
+    y += (my - y) * ease;
+    draw(ms / 1000);
+  };
   const run = () => {
     cancelAnimationFrame(raf);
     ctx.fillStyle = accent();
     draw(calm.matches ? 0 : performance.now() / 1000);
     if (seen && !calm.matches) raf = requestAnimationFrame(tick);
   };
+  area.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const box = canvas.getBoundingClientRect();
+    [mx, my] = [e.clientX - box.left, e.clientY - box.top];
+    if (open < 0.02) [x, y] = [mx, my];
+    wanted = 1;
+  }, { passive: true });
+  area.addEventListener("pointerleave", () => { wanted = 0; });
   new ResizeObserver(() => { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; run(); }).observe(canvas);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(canvas);
   addEventListener("dressed", run);

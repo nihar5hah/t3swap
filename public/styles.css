@@ -60,7 +60,8 @@ a { color: inherit; }
 .intro { position: relative; display: grid; grid-template: "say mirror" auto "map mirror" 1fr / minmax(300px, 25vw) minmax(0, 1fr); gap: 28px clamp(28px, 3.4vw, 56px); padding: 14px var(--gut) 44px; }
 .say { grid-area: say; } .mirror { grid-area: mirror; } .map { grid-area: map; align-self: end; }
 .nebula { position: absolute; z-index: -1; pointer-events: none; }
-.intro > .nebula { inset: calc(-1 * var(--bar)) 0 auto; width: 100%; height: 420px; opacity: .5; -webkit-mask-image: linear-gradient(100deg, #000, transparent 46%), linear-gradient(#000 30%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(100deg, #000, transparent 46%), linear-gradient(#000 30%, transparent); mask-composite: intersect; }
+.say p, .map h2 { text-shadow: 0 0 5px var(--ground), 0 0 5px var(--ground), 0 0 10px var(--ground); } /* the clouds can open behind these */
+.intro > .nebula { inset: calc(-1 * var(--bar)) 0 0; width: 100%; height: calc(100% + var(--bar)); }
 h1 { font: 750 clamp(42px, 4.5vw, 68px)/.96 var(--sans); letter-spacing: -.05em; }
 h1 .px { display: block; font-size: .94em; letter-spacing: -.055em; color: var(--accent-ink); }
 .say p { margin-top: 18px; max-width: 36ch; font-size: 16px; color: var(--soft); }
@@ -187,7 +188,7 @@ h1 .px { display: block; font-size: .94em; letter-spacing: -.055em; color: var(-
 /* The empty spot, with the site's pixel nebula in it. */
 .empty-spot .pic { isolation: isolate; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 16px; text-align: center; background: none; box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; }
 .pic:has(> .nebula)::before { display: none; }
-.empty-spot .nebula { inset: 0; width: 100%; height: 100%; opacity: .55; }
+.empty-spot .nebula { inset: 0; width: 100%; height: 100%; }
 .empty-spot strong { padding: 6px 10px; border-radius: 4px; background: var(--ground); font: 500 clamp(20px, 2vw, 28px)/1.1 var(--pixel); letter-spacing: -.02em; }
 .more { display: block; margin: 44px auto 0; min-width: 220px; }
 .none { flex: 1 0 100%; padding: 40px 0 60px; text-align: center; color: var(--soft); }
@@ -381,9 +382,8 @@ section[id] { scroll-margin-top: calc(var(--bar) + 12px); } .hall { scroll-margi
 /* Short windows, or a lot of zoom: the bars scroll away instead of filling the screen. */
 @media (max-height: 500px) { .bar, .tools { position: static; } }
 
-/* Effects (app.js): the matrix behind the page, a picture coming in, pixels off a button, the sign at the end */
-.matrix { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; pointer-events: none; image-rendering: pixelated; }
-.dither { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+/* Effects (app.js): a picture coming in, pixels off a button, the sign at the end */
+.billow { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .bit { position: fixed; z-index: 40; width: 6px; height: 6px; background: var(--accent-ink); pointer-events: none; }
 .sign { display: block; width: calc(100% - 2 * var(--gut)); aspect-ratio: 130 / 28; margin: clamp(72px, 9vw, 130px) var(--gut) 0; touch-action: pan-y; }
 .sign + .foot { margin-top: clamp(28px, 4vw, 56px); }
@@ -396,7 +396,6 @@ section[id] { scroll-margin-top: calc(var(--bar) + 12px); } .hall { scroll-margi
   .bar .search { grid-area: search; } .bar .btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
   .bar.inner { --bar: 56px; grid-template: "brand btn" 56px / 1fr auto; } .bar.inner .search { display: none; }
   .intro { grid-template: "say" "mirror" "map" / minmax(0, 1fr); gap: 20px; padding-top: 8px; padding-bottom: 30px; }
-  .intro > .nebula { height: 330px; }
   h1 { font-size: clamp(42px, 13vw, 64px); } .say p { margin-top: 12px; }
   .mirror .pic { aspect-ratio: 1.5; }
   .strip { margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); scroll-padding: 0 var(--gut); } .pick { width: 108px; }

@@ -1063,7 +1063,11 @@
     },
     "reviewedCommit": "51bcfe2d480f97d8e1316b24a641e1ea6de9212e",
     "autoUpdated": "2026-12-20",
-    "staleText": true
+    "staleText": true,
+    "newer": {
+      "commit": "131943fed5ff7c7a935a8dfa7003e0372ebe1e6c",
+      "on": "2026-12-23"
+    }
   },
   {
     "slug": "luna",

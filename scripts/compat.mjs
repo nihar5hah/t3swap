@@ -28,6 +28,7 @@ export const installKey = (l) =>
 // What the install prompt does to a T3 Code checkout, or null when a script can't try it.
 export function change(l) {
   const i = l.install;
+  if (i.type === "theme") return null;
   if (i.type === "branch") return { pick: i.range.split("..") };
   if (i.type === "patch") return { patches: [patchFile(l)] };
   const steps = i.steps.join("\n");

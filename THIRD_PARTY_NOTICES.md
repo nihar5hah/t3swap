@@ -28,6 +28,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## T3 Code
+
+The rule in `scripts/themes.mjs` that tells whether a theme's CSS loads files is T3 Code's own
+(`packages/shared/src/themeCss.ts` in github.com/pingdotgg/t3code), under the MIT License, the same terms as above:
+Copyright (c) 2026 T3 Tools Inc.
+
 ## Fonts
 
 Mona Sans, Geist Mono and Geist Pixel Square are under the SIL Open Font License 1.1. Their licence texts are in `public/fonts/`.

@@ -73,7 +73,7 @@ export async function listingPrint(l) {
 export async function printsFor(listings, stored, max = Infinity) {
   const out = {};
   const todo = [];
-  for (const l of listings) {
+  for (const l of listings.filter((x) => x.install.type !== "theme")) {
     const at = l.install.commit ?? null;
     if (stored[l.slug]?.at === at && (at || max !== Infinity)) out[l.slug] = stored[l.slug];
     else todo.push(l);

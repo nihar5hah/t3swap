@@ -16,6 +16,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkListing } from "../listing-rules.mjs";
+import { followThemes } from "./themes.mjs";
 import { gh, ownChanges, UPSTREAM } from "./submissions.mjs";
 
 const root = join(import.meta.dirname, "..");
@@ -303,6 +304,11 @@ async function inspect(l, { tags, today }) {
   const head = branch.commit.sha;
   const old = l.install.commit;
   if (head === old) return { same: true };
+  if (l.install.type === "theme") {
+    const r = await followThemes(l, { owner, name, head, date: branch.commit.commit.committer.date, today });
+    if (r.bump) checkListing(r.bump, root); // a broken rule stops this listing for this run
+    return { ...r, head };
+  }
   if (l.newer?.commit === head) return { waiting: true };
   const since = await gh(`repos/${owner}/${name}/compare/${old}...${head}`);
   if (!since) return { hold: [`GitHub can't compare the pinned commit with ${tick(branchName)} any more.`], head };
@@ -356,10 +362,10 @@ export async function plan(listings, { today, issues = [] }) {
   const next = structuredClone(listings);
   const log = [];
   const actions = [];
-  // Four listings at a time: quick, and gentle on GitHub's limits.
+  // Eight listings at a time: quick, and gentle on GitHub's limits.
   const results = [];
-  for (let i = 0; i < listings.length; i += 4) {
-    results.push(...(await Promise.all(listings.slice(i, i + 4).map((l) => (l.install.repo && l.install.commit ? inspect(l, { tags, today }).catch((e) => ({ failed: e.message })) : null)))));
+  for (let i = 0; i < listings.length; i += 8) {
+    results.push(...(await Promise.all(listings.slice(i, i + 8).map((l) => (l.install.repo && l.install.commit ? inspect(l, { tags, today }).catch((e) => ({ failed: e.message })) : null)))));
   }
   for (const [i, l] of listings.entries()) {
     const r = results[i];
@@ -381,7 +387,7 @@ export async function plan(listings, { today, issues = [] }) {
       else actions.push({ create: HELD + l.slug, body: heldBody(l, r) });
     } else if (r.gone || r.skip) {
       if (r.gone && !l.gone) next[i] = { ...l, gone: today };
-      log.push(`${l.slug}: ${r.gone ? "taken off the shelf, its code is gone from GitHub" : r.skip}`);
+      log.push(`${l.slug}: ${r.gone ? "taken off the site, its code is gone from GitHub" : r.skip}`);
       if (issue) actions.push({ close: issue.number, body: r.gone ? "The code is gone from GitHub, so the listing is off the site. It comes back by itself if the code does." : `Nothing to do: ${r.skip}.` });
     } else if (r.same && (l.newer || issue)) {
       delete next[i].newer;

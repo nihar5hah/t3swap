@@ -15,6 +15,8 @@
 //   T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/submissions.mjs remove <slug>  (take a listing down)
 import { dirname, posix } from "node:path";
 import { addedOn, checkListing, checkSubmittedText, FEATURE, isPlainProse, SUMMARY, TITLE } from "../listing-rules.mjs";
+import { imageSize } from "../look.mjs";
+import { isCopy, makers, themeParts, themesIn } from "./themes.mjs";
 
 export const DATA_REPO = "nihar5hah/t3swap-submissions";
 const TAG = "submissions";
@@ -23,6 +25,8 @@ export const UPSTREAM = "pingdotgg/t3code";
 // Custom frontends shipped in 0.1.16-nightly.20261208.5927. Older work was made for patched builds, not this.
 export const CUSTOM_FRONTEND_SHIPPED = "2026-12-08";
 export const MAX_PER_OWNER = 5;
+export const MAX_THEMES = 10;
+const TAKEN_DOWN = "This was taken down. To bring it back, open an issue on GitHub.";
 const MAX_IMAGE = 8e6;
 // Where a demo link may point: places people post demos. Anything else could be a phishing page.
 const DEMO_HOSTS = ["x.com", "twitter.com", "youtube.com", "www.youtube.com", "youtu.be", "loom.com", "www.loom.com", "reddit.com", "www.reddit.com", "github.com"];
@@ -52,7 +56,7 @@ const https = (link) => {
   return !text || /^\w+:/.test(text) ? text.replace(/^http:/i, "https:") : `https://${text}`;
 };
 const BRANCH = /^[\w.\/-]{1,200}$/;
-// A repo link (its default branch), a branch link or a pull request, and/or a demo link. Nothing else: the link builds
+// A repo link (its default branch), a branch link, a pull request or a theme's .json file, and/or a demo link. Nothing else: the link builds
 // API paths. With no GitHub link, owner is null and only the demo counts.
 export function parseLinks({ github, demo }) {
   let gitText = https(github).split(/[?#]/)[0].replace(/^https:\/\/www\.github\.com\//i, "https://github.com/");
@@ -60,7 +64,7 @@ export function parseLinks({ github, demo }) {
   // A demo post pasted in the first box.
   if (!demoText && URL.canParse(gitText) && new URL(gitText).hostname !== "github.com" && DEMO_HOSTS.includes(new URL(gitText).hostname)) [gitText, demoText] = ["", https(github)];
   if (!gitText && !demoText) throw new Error("Paste a GitHub link to your code, a link to your demo post, or both.");
-  const m = /^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/([\w.-]{1,100})(?:\/(?:tree|commits)\/([\w.\/-]{1,200})|\/pull\/(\d{1,9})(?:\/\w+)?)?\/?$/.exec(gitText.replace(/\.git$/, ""));
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/([\w.-]{1,100})(?:\/(?:tree|commits)\/([\w.\/-]{1,200})|\/pull\/(\d{1,9})(?:\/\w+)?|\/blob\/([\w.-]{1,100})\/([\w.%\/-]{1,300}\.json))?\/?$/.exec(gitText.replace(/\.git$/, ""));
   if (gitText && !m) throw new Error("Paste a GitHub link to your repo, like https://github.com/you/t3code or https://github.com/you/t3code/tree/your-branch.");
   let demoUrl = null;
   if (demoText) {
@@ -69,7 +73,7 @@ export function parseLinks({ github, demo }) {
       throw new Error("The demo link must be an https link to X, YouTube, Loom, Reddit or GitHub.");
     }
   }
-  return { owner: m?.[1] ?? null, name: m?.[2] ?? null, branch: m?.[3]?.replace(/\/$/, "") ?? null, pull: m?.[4] ?? null, demo: demoUrl?.href ?? null };
+  return { owner: m?.[1] ?? null, name: m?.[2] ?? null, branch: m?.[5] ?? m?.[3]?.replace(/\/$/, "") ?? null, pull: m?.[4] ?? null, file: m?.[6] ? decodeURIComponent(m[6]) : null, demo: demoUrl?.href ?? null };
 }
 
 export const slugify = (title) => title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48).replace(/-$/, "") || "listing";
@@ -156,8 +160,9 @@ export function imageUrl(src, { owner, name, sha, readmePath }) {
 }
 
 // Magic bytes, so a file named .png is really one.
+// Only one whose size can be read: a cut-off file would break the page it is on.
 export const imageType = (b) =>
-  b.length > 12 && b.length <= MAX_IMAGE &&
+  b.length > 12 && b.length <= MAX_IMAGE && imageSize(b)?.every((n) => n > 0) &&
   (b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) ? "png"
     : b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? "jpg"
     : b.subarray(0, 4).toString() === "GIF8" ? "gif"
@@ -214,10 +219,10 @@ export async function ownChanges(repo, owner, name, sha) {
 //                                 choose from, changes is GitHub's compare, for the search for copies (scripts/prints.mjs)
 //   { review, github, commit }    reasons it needs a closer look
 //   { spotted }                   a demo link with no code
-//   { reasons, url?, branches? }  rejected; `url` when it is on the shelf already, `branches` when another one has work
+//   { reasons, url?, branches? }  rejected; `url` when it is on the wall already, `branches` when another one has work
 
 // Other branches of a fork with recent work by its owner, for someone who pasted the repo and not the branch. A fork can
-// carry hundreds of T3 Code's own branches, so this reads what the owner pushed, newest first. `listed`: commits on the shelf.
+// carry hundreds of T3 Code's own branches, so this reads what the owner pushed, newest first. `listed`: commits on the wall.
 async function otherBranches(owner, name, listed) {
   const pushes = (await gh(`repos/${owner}/${name}/activity?actor=${owner}&per_page=100`).catch(() => null)) ?? [];
   const heads = new Map(); // branch -> its newest commit
@@ -225,6 +230,80 @@ async function otherBranches(owner, name, listed) {
   const mine = [...heads].filter(([branch, sha]) => BRANCH.test(branch) && !/^0+$/.test(sha) && !listed.has(sha)).slice(0, 4);
   const ahead = await Promise.all(mine.map(async ([branch, sha]) => ({ branch, commits: (await gh(`repos/${UPSTREAM}/compare/main...${owner}:${name}:${sha}?per_page=1`).catch(() => null))?.ahead_by ?? 0 })));
   return ahead.filter((b) => b.commits > 0);
+}
+
+// A theme listing. The rules in scripts/themes.mjs are T3 Code's own, and a theme can't run code, so one that passes goes
+// live. `all`: the themes found; `file`: the one the link names. `changed`: the files a fork changed, since it also carries T3 Code's README.
+async function themeListing({ input, own, repo, owner, name, branch, branchName, sha, demo, all, file, changed }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const accepted = await loadAccepted();
+  const home = `https://github.com/${owner}/${name}`;
+  const same = accepted.find((l) => l.install.type === "theme" && l.install.repo.toLowerCase() === home.toLowerCase() && (l.install.branch ?? repo.default_branch) === branchName);
+  // A link to one file lists that one, next to what the listing has already: anyone can send a link, so it never takes any away.
+  const themes = file ? all.filter((t) => t.path === file || same?.install.themes.some((x) => x.path === t.path)) : all;
+  if (themes.length < all.length) changed ??= [];
+  const twin = [...own, ...accepted].find((l) => l !== same && l.install.themes?.some((t) => themes.some((x) => isCopy(x, t))));
+  if (twin?.hidden || twin?.gone) return { reasons: [TAKEN_DOWN] };
+  if (twin) return { reasons: [`This theme is already on the wall as "${twin.title}" by ${twin.author}.`], url: `/f/${twin.slug}/` };
+  if (!same && [...accepted, ...own.filter((l) => l.auto)].filter((l) => l.install.type === "theme" && l.author.toLowerCase() === owner.toLowerCase()).length >= MAX_THEMES) return { reasons: [`${owner} already has ${MAX_THEMES} theme listings, the most one account can add. More themes can go in one repo: they share a listing.`] };
+  const readme = await gh(`repos/${owner}/${name}/readme?ref=${sha}`);
+  const readmeMd = readme && (!changed || changed.includes(readme.path)) ? Buffer.from(readme.content, "base64").toString("utf8") : "";
+  const { heading, paragraph } = readmeText(readmeMd);
+  const one = themes.length === 1 ? themes[0].name : null;
+  const modes = [...new Set(themes.flatMap((t) => Object.keys(t.modes)))].sort();
+  const titles = allPlain([one, heading, /^t3-?code$/i.test(name) ? null : humanize(name), one && `${one} theme`, `${owner}'s T3 Code themes`], TITLE, false);
+  const summaries = allPlain([changed ? null : repo.description, paragraph, `${themes.length === 1 ? "A theme" : `${themes.length} themes`} for T3 Code by @${owner}, ${modes.join(" and ")}${themes.some((t) => t.animated) ? ", with motion" : ""}.`], SUMMARY);
+  const pick = (all, ...wanted) => wanted.find((t) => all.includes(t)) ?? all[0];
+  const title = pick(titles, input.title, same?.title), summary = pick(summaries, input.summary, same?.summary);
+  const demoLink = same?.links?.find((x) => x.label.startsWith("Demo")) ?? (demo && { label: "Demo, sent with the link", url: demo });
+  const listing = {
+    slug: same?.slug ?? freeSlug(title, new Set([...own, ...accepted].map((l) => l.slug))), title, author: owner, kind: "theme", added: same ? addedOn(same) : today, summary, features: [],
+    ...themeParts({ owner, name, branch: branchName === repo.default_branch ? null : branchName, commit: sha, date: branch.commit.commit.committer.date, themes }, today),
+    license: repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION" ? repo.license.spdx_id : "Not stated",
+    links: [{ label: "Repository", url: branchName === repo.default_branch ? home : `${home}/tree/${branchName}` }, ...(demoLink ? [demoLink] : [])],
+  };
+  try {
+    checkSubmittedText(listing);
+    checkListing(listing, process.cwd());
+  } catch (e) {
+    return { reasons: [`The theme can't be listed as it is: ${e.message}.`] };
+  }
+  const image = await coverFor(listing, { owner, name, sha, readme, readmeMd, files: changed, added: changed ?? [] });
+  checkListing(listing, process.cwd());
+  return { listing, image, updated: !!same, titles, summaries };
+}
+
+// Finds a picture for `listing`, sets its `shot`, and returns the bytes; null when there is none. `files`: the ones a fork's
+// author changed; without it, the whole repo is theirs. `added`: image files worth a look when nothing else is found.
+async function coverFor(listing, { owner, name, sha, readme, readmeMd, files, added }) {
+  // The cover: the repo's own social preview if the author set one, then images the author added to the README,
+  // then image files the author added (outside apps/). Otherwise the site shows a drawing.
+  const candidates = [];
+  const og = await gh("graphql", { method: "POST", body: { query: `{ repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { usesCustomOpenGraphImage openGraphImageUrl } }` } }).catch(() => null);
+  const r = og?.data?.repository;
+  if (r?.usesCustomOpenGraphImage && new URL(r.openGraphImageUrl).hostname === "repository-images.githubusercontent.com") {
+    candidates.push({ url: r.openGraphImageUrl, alt: `${listing.title}, cover image`, credit: `Cover image of ${owner}/${name}` });
+  }
+  for (const { src, alt } of readmeMd ? readmeImages(readmeMd) : []) {
+    const url = imageUrl(src, { owner, name, sha, readmePath: readme.path });
+    // An image file in the repo counts only if the author added or changed it (not T3 Code's own logo).
+    const inRepo = url?.startsWith(`https://raw.githubusercontent.com/${owner}/${name}/${sha}/`) && decodeURIComponent(url.slice(url.indexOf(sha) + 41));
+    if (url && (!inRepo || !files || files.includes(inRepo))) candidates.push({ url, alt, credit: `From the README of ${owner}/${name}` });
+  }
+  for (const f of added) {
+    if (/\.(png|jpe?g|gif|webp)$/i.test(f) && !f.startsWith("apps/")) {
+      candidates.push({ url: `https://raw.githubusercontent.com/${owner}/${name}/${sha}/${f}`, alt: "", credit: `From ${owner}/${name}` });
+    }
+  }
+  let image = null;
+  for (const c of candidates.slice(0, 6)) {
+    image = await download(c.url);
+    if (!image) continue;
+    const alt = firstPlain([c.alt], [1, 200]) ?? `${listing.title}, screenshot`;
+    listing.shot = { src: `/shots/${listing.slug}.${image.type}`, alt, credit: c.credit };
+    break;
+  }
+  return image;
 }
 
 // `own` is data/listings.json: the listings added by hand. `input.title` and `input.summary` pick one of the texts found in
@@ -252,14 +331,25 @@ export async function check(input, own = []) {
   const isThis = (l) => l.install.repo?.toLowerCase() === `https://github.com/${owner}/${name}`.toLowerCase() && branchName === (l.install.branch ?? repo.default_branch);
   const upstream = repo.full_name === UPSTREAM;
   const listedByHand = own.find((l) => l.install.commit === sha || (!upstream && isThis(l)));
-  if (listedByHand?.hidden || listedByHand?.gone) return { reasons: ["This was taken off the shelf. To bring it back, open an issue on GitHub."] };
-  if (listedByHand) return { reasons: ["This is already on the shelf. New commits are checked every few hours, so there is nothing to send again."], url: `/f/${listedByHand.slug}/` };
+  if (listedByHand?.hidden || listedByHand?.gone) return { reasons: [TAKEN_DOWN] };
+  if (listedByHand) return { reasons: ["This is already on the wall. New commits are checked every few hours, so there is nothing to send again."], url: `/f/${listedByHand.slug}/` };
   if (upstream) return { reasons: ["That branch is in T3 Code's own repo. Paste a link to your fork or your branch."] };
   // Before anything else, so throwaway accounts can't fill the review queue either.
   const user = await gh(`users/${owner}`);
   if (!user || Date.now() - Date.parse(user.created_at) < 7 * 864e5) return { reasons: [`The GitHub account ${owner} must be at least 7 days old.`] };
 
   const cmp = await ownChanges(repo, owner, name, sha);
+  // Themes: a repo of its own with theme files, or a fork that adds theme files and nothing to the app.
+  const tree = cmp === false || (cmp?.ahead_by > 0 && !cmp.files.some((f) => /^(apps|packages)\//.test(f.filename)));
+  const found = tree || link.file ? await themesIn(owner, name, sha, cmp ? { only: cmp.files.map((f) => f.filename).filter((f) => f.endsWith(".json")) } : {}) : { themes: [], refused: [] };
+  // A gallery: themes by different people. Listing it would put them all under its owner's name.
+  if (makers(found.themes) > 1) return { reasons: [`${owner}/${name} has themes by different people. Each author can share their own from their own repo, so the credit is right.`] };
+  if (link.file && !found.themes.some((t) => t.path === link.file)) return { reasons: [`${link.file} can't be used as a T3 Code theme: ${found.refused.find((x) => x.path === link.file)?.why ?? "no theme was found there"}.`] };
+  if (found.themes.length && !(cmp === false && !link.file && found.patches)) {
+    if (cmp === false && repo.fork) return { reasons: [`${owner}/${name} is a fork of ${repo.source?.full_name ?? "another repo"}, so its author would get no credit. If the theme is your own, share it from a repo of its own.`] };
+    return themeListing({ input, own, repo, owner, name, branch, branchName, sha, demo, all: found.themes, file: link.file, changed: cmp ? cmp.files.map((f) => f.filename) : null });
+  }
+  if (cmp === false && found.refused.length && !found.patches) return { reasons: found.refused.slice(0, 4).map((x) => `${x.path} can't be used as a T3 Code theme: ${x.why}.`) };
   if (cmp === false) return { review: [`${owner}/${name} doesn't share any history with T3 Code, so the checker can't tell what you changed.`], github, commit: sha };
   if (!cmp || cmp.ahead_by < 1) return { reasons: [`The branch ${branchName} has no commits of its own on top of T3 Code.`], branches: wanted ? [] : await otherBranches(owner, name, new Set([...own, ...(await loadAccepted())].map((l) => l.install.commit))) };
 
@@ -277,11 +367,11 @@ export async function check(input, own = []) {
   if (headDate < CUSTOM_FRONTEND_SHIPPED) reasons.push(`The branch was last changed on ${headDate}, before T3 Code added Use Custom Frontend (${CUSTOM_FRONTEND_SHIPPED}).`);
 
   const accepted = await loadAccepted();
-  const same = accepted.find(isThis);
+  const same = accepted.find((l) => l.kind !== "theme" && isThis(l));
   const twin = !same && accepted.find((l) => l.install.commit === sha);
-  if (twin) return { reasons: ["This is already on the shelf, from another branch with the same code."], url: `/f/${twin.slug}/` };
+  if (twin) return { reasons: ["This is already on the wall, from another branch with the same code."], url: `/f/${twin.slug}/` };
   // The queue (scripts/queue.mjs) publishes into data/listings.json, marked `auto`.
-  if (!same && [...accepted, ...own.filter((l) => l.auto)].filter((l) => l.author.toLowerCase() === owner.toLowerCase()).length >= MAX_PER_OWNER) {
+  if (!same && [...accepted, ...own.filter((l) => l.auto)].filter((l) => l.kind !== "theme" && l.author.toLowerCase() === owner.toLowerCase()).length >= MAX_PER_OWNER) {
     reasons.push(`${owner} already has ${MAX_PER_OWNER} listings, the most one account can add automatically.`);
   }
   if (reasons.length) return { reasons };
@@ -320,7 +410,7 @@ export async function check(input, own = []) {
     slug,
     title,
     author: owner,
-    // ponytail: a size rule. A small change to the web app is probably one component, a big one a whole UI.
+    // ponytail: a size rule. A small change to the web app is probably one component, a big one a frontend.
     kind: webFiles <= 25 ? "component" : "frontend",
     summary,
     features,
@@ -342,33 +432,7 @@ export async function check(input, own = []) {
     return { review: [`The checker couldn't write a safe title and summary from the repo (${e.message})`], github, commit: sha };
   }
 
-  // The cover: the repo's own social preview if the author set one, then images the author added to the README,
-  // then image files the author added (outside apps/). Otherwise the site shows its dot loader.
-  const candidates = [];
-  const og = await gh("graphql", { method: "POST", body: { query: `{ repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { usesCustomOpenGraphImage openGraphImageUrl } }` } }).catch(() => null);
-  const r = og?.data?.repository;
-  if (r?.usesCustomOpenGraphImage && new URL(r.openGraphImageUrl).hostname === "repository-images.githubusercontent.com") {
-    candidates.push({ url: r.openGraphImageUrl, alt: `${title}, cover image`, credit: `Cover image of ${owner}/${name}` });
-  }
-  for (const { src, alt } of readmeMd ? readmeImages(readmeMd) : []) {
-    const url = imageUrl(src, { owner, name, sha, readmePath: readme.path });
-    // An image file in the repo counts only if the author added or changed it (not T3 Code's own logo).
-    const inRepo = url?.startsWith(`https://raw.githubusercontent.com/${owner}/${name}/${sha}/`) && decodeURIComponent(url.slice(url.indexOf(sha) + 41));
-    if (url && (!inRepo || files.includes(inRepo))) candidates.push({ url, alt, credit: `From the README of ${owner}/${name}` });
-  }
-  for (const f of cmp.files) {
-    if (f.status === "added" && /\.(png|jpe?g|gif|webp)$/i.test(f.filename) && !f.filename.startsWith("apps/")) {
-      candidates.push({ url: `https://raw.githubusercontent.com/${owner}/${name}/${sha}/${f.filename}`, alt: "", credit: `From ${owner}/${name}` });
-    }
-  }
-  let image = null;
-  for (const c of candidates.slice(0, 6)) {
-    image = await download(c.url);
-    if (!image) continue;
-    const alt = firstPlain([c.alt], [1, 200]) ?? `${title}, screenshot`;
-    listing.shot = { src: `/shots/${slug}.${image.type}`, alt, credit: c.credit };
-    break;
-  }
+  const image = await coverFor(listing, { owner, name, sha, readme, readmeMd, files, added: cmp.files.filter((f) => f.status === "added").map((f) => f.filename) });
   checkListing(listing, process.cwd());
   return { listing, image, updated: !!same, titles, summaries, changes: cmp };
 }

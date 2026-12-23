@@ -182,8 +182,8 @@ const robCode = Array.from({ length: 30 }, (_, i) => `export const robSetting${i
 const [site, origin, Q, bin] = ["site", "origin.git", "queue", "bin"].map((x) => join(tmp, x));
 const sh = (dir, ...args) => spawnSync("git", ["-c", "user.name=x", "-c", "user.email=x@x", "-C", dir, ...args], { encoding: "utf8" }).stdout;
 const put = (path, body) => { mkdirSync(join(site, path, ".."), { recursive: true }); writeFileSync(join(site, path), body); };
-for (const p of ["scripts/queue.mjs", "scripts/auto-update.mjs", "scripts/submissions.mjs", "scripts/prints.mjs", "listing-rules.mjs"]) { mkdirSync(join(site, "scripts"), { recursive: true }); cpSync(join(root, p), join(site, p)); }
-const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, ...Array(20).fill(0)]);
+for (const p of ["scripts/queue.mjs", "scripts/auto-update.mjs", "scripts/submissions.mjs", "scripts/prints.mjs", "scripts/themes.mjs", "listing-rules.mjs", "look.mjs"]) { mkdirSync(join(site, "scripts"), { recursive: true }); cpSync(join(root, p), join(site, p)); }
+const png = Buffer.concat([Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"), Buffer.from("0000050000000320", "hex")]);
 for (const [p, body] of [
   ["data/listings.json", `${JSON.stringify([branch, { ...repo, newer }], null, 2)}\n`], ["data/answers.json", "{}\n"], ["data/spotted.json", "[]\n"], ["data/prints.json", JSON.stringify({ "rob-mode": { at: A, ...printOf(robCode) } })], ["README.md", readme],
   ["public/styles.css", "a { color: red }\n"], ["public/app.js", "let a;\n"], ["public/shots/calm.png", png], ["build.mjs", "let b;\n"], ["check-queue.mjs", ""],
@@ -430,7 +430,7 @@ const plainRepo = { "repos/bob/nothing": { full_name: "bob/nothing", name: "noth
   let shelf;
   const r = await run(w, { first: list }, { collect: () => { shelf = readFileSync(join(Q, "1/shelf.txt"), "utf8"); } });
   const l = r.listing("calm-sidebar-2");
-  ok("both opinions on a submission see what is on the shelf already", shelf.includes("calm-sidebar | ") && shelf.includes("rob-mode | ") && r.asked.every((x) => x.prompt.includes("shelf.txt has every listing")) && !r.asked[0].prompt.includes("a newer version of"));
+  ok("both opinions on a submission see what is on the wall already", shelf.includes("calm-sidebar | ") && shelf.includes("rob-mode | ") && r.asked.every((x) => x.prompt.includes("shelf.txt has every listing")) && !r.asked[0].prompt.includes("a newer version of"));
   ok("a submission is read, judged twice and listed, with commands from code", r.asked.length === 2 && l?.auto && l.install.type === "repo" && l.author === "bob" && JSON.parse(r.main("data/answers.json"))["2026-12-22-review-a.json"].slug === "calm-sidebar-2" && r.main("README.md").includes("/f/calm-sidebar-2/"));
   ok("names strangers chose stay out of the prompts", !r.asked.some((x) => x.prompt.includes("approved it")) && r.asked[0].prompt.includes("left-out.txt") && r.items[0].out > 0);
   const copies = { ...sent, "2026-12-22-review-b.json": { github: "http://github.com/Bob/calm/", commit: A, at: at(2) } };
@@ -464,13 +464,15 @@ const plainRepo = { "repos/bob/nothing": { full_name: "bob/nothing", name: "noth
   const both = await run(world({ inbox: { ...sent, "2026-12-22-review-b.json": { github: "https://github.com/bob/tidy", commit: A, at: at(2) } }, gets: { ...offer, ...twin, ...four } }), { first: list });
   ok("also when two are sent at once", both.asked.length === 4 && Object.values(JSON.parse(both.main("data/answers.json"))).map((x) => x.outcome).join() === "listed,declined");
   const reason = async (gets) => { const r = await run(world({ inbox: sent, gets }), { first: list }); return r.asked.length === 0 && JSON.parse(r.main("data/answers.json"))["2026-12-22-review-a.json"].reason; };
+  const treeAt = Object.keys(offer).find((k) => k.includes("git/trees"));
+  ok("a theme that lands here is sent to the form, without Claude", /That's a theme/.test(await reason({ ...offer, [treeAt]: { tree: [{ path: "night.json", type: "blob", mode: "100644", size: 90 }] }, "/night.json": '{"name":"Night","appearance":"dark","colors":{"canvas":"#000000"}}' })));
   const hidden = { "/releases/tags/submissions": { assets: [{ name: "x.json", browser_download_url: "https://api.github.com/x.json" }] }, "x.json": { ...repo, slug: "x", author: "bob", hidden: today, install: { ...repo.install, repo: "https://github.com/bob/calm" } } };
-  ok("what was taken down can't come back through the form", /taken off the shelf/.test(await reason({ ...offer, ...hidden })));
+  ok("what was taken down can't come back through the form", /was taken down/.test(await reason({ ...offer, ...hidden })));
   const merge = { ahead_by: 1, files: [{ filename: "apps/web/a.css", status: "modified", patch: "+b" }], merge_base_commit: { sha: B, commit: { committer: { date: "2026-12-10T00:00:00Z" } } }, commits: [{ sha: A, parents: [{ sha: B }, { sha: D }], commit: { tree: { sha: "t" } } }], url: "https://api.github.com/the-diff" };
   ok("nor can a branch with a merge that changes code", /is a merge with its own changes/.test(await reason({ ...offer, "repos/bob/calm": { ...offer["repos/bob/calm"], source: { full_name: "pingdotgg/t3code" } }, [`compare/main...bob:calm:${A}`]: merge, "the-diff": patch })));
   const rob = { "repos/Rob/mode": { full_name: "Rob/mode", name: "mode", owner: { login: "Rob" }, default_branch: "main" }, [`repos/Rob/mode/commits/${C}`]: offer[`repos/bob/calm/commits/${A}`] };
   const known = await run(world({ inbox: { "2026-12-22-review-a.json": { github: "https://github.com/Rob/mode", commit: C, at: at(1) } }, gets: rob }));
-  ok("what is on the shelf already isn't read again", known.asked.length === 0 && /already on the shelf/.test(JSON.parse(known.main("data/answers.json"))["2026-12-22-review-a.json"].reason));
+  ok("what is on the wall already isn't read again", known.asked.length === 0 && /already on the wall/.test(JSON.parse(known.main("data/answers.json"))["2026-12-22-review-a.json"].reason));
   ok("five listings per account, wherever they were published", !five.listing("calm-sidebar-2") && !five.asked[0].prompt.includes("- list:"));
 }
 {

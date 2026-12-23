@@ -1,17 +1,17 @@
 <h1 align="center">T3 Swap</h1>
 
-<p align="center"><b>Frontends people actually swapped in.</b><br>
-A community shelf of custom frontends and components for <a href="https://t3.codes">T3 Code</a>.<br>
-Copy a prompt, or hand your agent the link.</p>
+<p align="center"><b>Try on a new T3 Code.</b><br>
+Themes, custom frontends and components people made for <a href="https://t3.codes">T3 Code</a>, on one wall.<br>
+Copy one line, copy a prompt, or hand your agent the link.</p>
 
 <p align="center">
   <a href="https://t3swap.vercel.app"><b>t3swap.vercel.app</b></a> ·
   <a href="https://t3swap.vercel.app/launch.mp4">Watch the launch video</a> ·
-  <a href="https://t3swap.vercel.app/submit/">Share a frontend</a>
+  <a href="https://t3swap.vercel.app/submit/">Share yours</a>
 </p>
 
 <p align="center">
-  <a href="https://t3swap.vercel.app/launch.mp4"><img src="docs/launch.gif" alt="The T3 Swap launch video: listing cards fly past, then land on one shelf" width="720"></a><br>
+  <a href="https://t3swap.vercel.app/launch.mp4"><img src="docs/launch.gif" alt="The T3 Swap launch video: listing cards fly past, then land in one place" width="720"></a><br>
   <sub>Click for the full 41-second video with sound.</sub>
 </p>
 
@@ -19,90 +19,120 @@ Copy a prompt, or hand your agent the link.</p>
 
 ## What it is
 
-T3 Code's desktop app can load your own build of its web UI (**View → Use Custom Frontend…**). People have started
-building their own: a faster model picker, a workspace sidebar, a quiet reading mode.
+People keep changing how T3 Code looks and works. T3 Swap hangs all of it on one wall, and says up front how much work each
+piece is for you:
 
-T3 Swap puts them on one shelf. Each listing is a change to T3 Code's web UI, packaged so a coding agent can apply
-it to your checkout.
+| Kind | What it is | What you do |
+| --- | --- | --- |
+| **Theme** | One JSON file with colors, sometimes with CSS and a background picture | Seconds. Copy one line, pick it in **Settings → Appearance** |
+| **Frontend** | A change to the whole window, as code | A build. Copy the prompt; your agent reads the code, applies it and builds it |
+| **Component** | A change to one part: the sidebar, the message box, usage | The same |
+| **Spotted** | Only a picture somebody posted, with no code | A rebuild. The prompt gives your agent the picture, and it builds something like it |
 
-## How it works
+**Try on** puts a theme's colors on the whole site, so you can see it before you install it.
 
-1. **Copy the prompt.** Search the shelf or pick a topic (sidebar, usage, looks, boards…), then paste the listing's prompt
-   to an agent in T3 Code. If you have no `t3code` checkout yet, the prompt tells your agent to clone it.
-2. **Let the agent apply it.** It makes a branch on your version, applies the change, checks the types and builds.
-3. **Swap it in.** In T3 Code, choose **View → Use Custom Frontend…** and pick `apps/web/dist`.
+## How to get one
 
-You can also skip the prompt and give your agent one link:
+1. **Find it.** Search ("left menu", "usage", "pixel"), pick a kind, or point at the part of T3 Code you want to change.
+2. **A theme:** copy the line into a terminal, then pick the theme in **Settings → Appearance**. There is a prompt for your
+   agent too, and steps for Windows.
+3. **Anything else:** paste the prompt to an agent in T3 Code. It makes a branch on your version, applies the change, checks
+   the types and builds. Then choose **View → Use Custom Frontend…** and pick `apps/web/dist`.
+
+You can also give your agent one link:
 
 ```text
-Read https://t3swap.vercel.app/llms.txt, pick the listing that adds recent models to the picker,
-and apply it to my T3 Code checkout following its instructions.
+Read https://t3swap.vercel.app/llms.txt and find me a calm dark theme and something that shows my usage.
+Show me the options before you install anything.
 ```
 
 Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [`/llms.txt`](https://t3swap.vercel.app/llms.txt) lists them all.
 
-## On the shelf
+## On the wall
+
+The themes are too many for a table: [browse them on the site](https://t3swap.vercel.app/?kind=theme). These are the frontends and components:
 
 <!-- listings:start -->
-The 31 listings below were added one by one, from 29 authors, as of 2026-12-23. New ones arrive through
+The 45 listings below live in this repo, from 40 authors, as of 2026-12-23. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
 | Listing | Kind | By |
 | --- | --- | --- |
-| [One-click model and effort picker](https://t3swap.vercel.app/f/one-click-model-effort-picker/) | Whole UI | [@Deepusleepy](https://github.com/Deepusleepy) |
+| [One-click model and effort picker](https://t3swap.vercel.app/f/one-click-model-effort-picker/) | Frontend | [@Deepusleepy](https://github.com/Deepusleepy) |
 | [Recent models in the picker](https://t3swap.vercel.app/f/recent-models/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
 | [Speed and cache rate per thread](https://t3swap.vercel.app/f/speed-and-cache/) | Component | [@nihar5hah](https://github.com/nihar5hah) |
-| [Ascend: run every agent from one workspace](https://t3swap.vercel.app/f/workspace-shell/) | Whole UI | [@thelaggingway](https://github.com/thelaggingway) |
+| [Ascend: run every agent from one workspace](https://t3swap.vercel.app/f/workspace-shell/) | Frontend | [@thelaggingway](https://github.com/thelaggingway) |
 | [Right-hand sidebar with activity bar](https://t3swap.vercel.app/f/right-sidebar-activity-bar/) | Component | [@abdurahmon27](https://github.com/abdurahmon27) |
 | [Subscription quota cards in the sidebar](https://t3swap.vercel.app/f/quota-sidebar/) | Component | [@Nnnnobel](https://github.com/Nnnnobel) |
-| [Dio Mode + Persian typography](https://t3swap.vercel.app/f/dio-mode/) | Whole UI | [@omid3098](https://github.com/omid3098) |
+| [Dio Mode + Persian typography](https://t3swap.vercel.app/f/dio-mode/) | Frontend | [@omid3098](https://github.com/omid3098) |
 | [Thread details starts closed](https://t3swap.vercel.app/f/quiet-thread-details/) | Component | [@mateusfbsoares](https://github.com/mateusfbsoares) |
 | [Usage rings in the sidebar](https://t3swap.vercel.app/f/usage-rings/) | Component | [@juliobsz](https://github.com/juliobsz) |
-| [Liquid Glass: gliding selection, reasoning slider and graphite](https://t3swap.vercel.app/f/glide-and-graphite/) | Whole UI | [@AllenReder](https://github.com/AllenReder) |
-| [owo: a raised, rounder reskin](https://t3swap.vercel.app/f/owo-ui/) | Whole UI | [@rowoldtw](https://github.com/rowoldtw) |
+| [Liquid Glass: gliding selection, reasoning slider and graphite](https://t3swap.vercel.app/f/glide-and-graphite/) | Frontend | [@AllenReder](https://github.com/AllenReder) |
+| [owo: a raised, rounder reskin](https://t3swap.vercel.app/f/owo-ui/) | Frontend | [@rowoldtw](https://github.com/rowoldtw) |
 | [Export chosen messages as one long screenshot](https://t3swap.vercel.app/f/bubble-screenshot/) | Component | [@tomatofqy](https://github.com/tomatofqy) |
 | [GraphView: a board of your sessions](https://t3swap.vercel.app/f/graphview/) | Component | [@HonorCodes](https://github.com/HonorCodes) |
 | [TAKT Web UI inside T3 Code](https://t3swap.vercel.app/f/takt-web-ui/) | Component | [@eiei114](https://github.com/eiei114) |
 | [Thread tags in the sidebar](https://t3swap.vercel.app/f/thread-tags/) | Component | [@Guria](https://github.com/Guria) |
-| [t3+: pixel-art bots, dithered glow and usage widgets](https://t3swap.vercel.app/f/t3plus/) | Whole UI | [@arjundgupta](https://github.com/arjundgupta) |
-| [Repo pages and Linear-style PRs](https://t3swap.vercel.app/f/repo-pages/) | Whole UI | [@reazndev](https://github.com/reazndev) |
+| [t3+: pixel-art bots, dithered glow and usage widgets](https://t3swap.vercel.app/f/t3plus/) | Frontend | [@arjundgupta](https://github.com/arjundgupta) |
+| [Repo pages and Linear-style PRs](https://t3swap.vercel.app/f/repo-pages/) | Frontend | [@reazndev](https://github.com/reazndev) |
 | [T3 Grid (Fleet): one canvas for every agent and machine](https://t3swap.vercel.app/f/t3-grid/) | Component | [@Lxvi101](https://github.com/Lxvi101) |
-| [Arabic, right to left](https://t3swap.vercel.app/f/arabic-rtl/) | Whole UI | [@3ssiri](https://github.com/3ssiri) |
-| [Luna: a quieter T3 Code](https://t3swap.vercel.app/f/luna/) | Whole UI | [@masonxxyz](https://github.com/masonxxyz) |
-| [Redesign, layer 1: shell, menus and dialogs](https://t3swap.vercel.app/f/redesign-shell/) | Whole UI | [@maria-rcks](https://github.com/maria-rcks) |
+| [Arabic, right to left](https://t3swap.vercel.app/f/arabic-rtl/) | Frontend | [@3ssiri](https://github.com/3ssiri) |
+| [Luna: a quieter T3 Code](https://t3swap.vercel.app/f/luna/) | Frontend | [@masonxxyz](https://github.com/masonxxyz) |
+| [Redesign, layer 1: shell, menus and dialogs](https://t3swap.vercel.app/f/redesign-shell/) | Frontend | [@maria-rcks](https://github.com/maria-rcks) |
 | [Aperture: edit a passage of a reply in place](https://t3swap.vercel.app/f/aperture/) | Component | [@RolandSherwin](https://github.com/RolandSherwin) |
 | [Realms and virtual folders for the sidebar](https://t3swap.vercel.app/f/g3code-realms/) | Component | [@gsemet](https://github.com/gsemet) |
 | [bot2bot inbox: bring a message from another bot into a thread](https://t3swap.vercel.app/f/bot2bot-inbox/) | Component | [@zabrodsk](https://github.com/zabrodsk) |
 | [Live agent tokens per second chart in the sidebar](https://t3swap.vercel.app/f/agent-throughput/) | Component | [@paukraft](https://github.com/paukraft) |
 | [Vim mode for the composer, and Vimium keys for the chat](https://t3swap.vercel.app/f/vim-mode/) | Component | [@radiantjade](https://github.com/radiantjade) |
+| [Quota tanks and a strategy tab](https://t3swap.vercel.app/f/quota-tanks/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
+| [Live token counter in thread details](https://t3swap.vercel.app/f/live-token-counter/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
 | [OpenBot agents above your thread list](https://t3swap.vercel.app/f/t3-openbot/) | Component | [@MateuszJuszczyk](https://github.com/MateuszJuszczyk) |
 | [Captains: permanent agents with pixel faces in the sidebar](https://t3swap.vercel.app/f/captains/) | Component | [@SoulSniper-V2](https://github.com/SoulSniper-V2) |
 | [Composer HUD: live tok/s, quota bars and a context ring](https://t3swap.vercel.app/f/composer-hud/) | Component | [@Daizhdd](https://github.com/Daizhdd) |
-| [Quota tanks and a strategy tab](https://t3swap.vercel.app/f/quota-tanks/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
-| [Live token counter in thread details](https://t3swap.vercel.app/f/live-token-counter/) | Component | [@camsaudiovisual](https://github.com/camsaudiovisual) |
+| [Better T3](https://t3swap.vercel.app/f/better-t3/) | Frontend | [@paolo-auletta](https://github.com/paolo-auletta) |
+| [Workspace tabs with TypeScript navigation](https://t3swap.vercel.app/f/workspace-tabs-with-typescript-navigation/) | Component | [@ropbastos](https://github.com/ropbastos) |
+| [Sidebar profiles](https://t3swap.vercel.app/f/sidebar-profiles/) | Component | [@1bye](https://github.com/1bye) |
+| [Pinned messages](https://t3swap.vercel.app/f/pinned-messages/) | Component | [@vladknysh](https://github.com/vladknysh) |
+| [Thread bar](https://t3swap.vercel.app/f/thread-bar/) | Component | [@me-safty](https://github.com/me-safty) |
+| [Model runway: pick a model on a 3D catwalk](https://t3swap.vercel.app/f/model-runway/) | Component | [@cgutierr-zgz](https://github.com/cgutierr-zgz) |
+| [Status board sidebar](https://t3swap.vercel.app/f/status-board-sidebar/) | Component | [@AlexDemzz](https://github.com/AlexDemzz) |
+| [Orca model picker](https://t3swap.vercel.app/f/orca-model-picker/) | Component | [@AlexDemzz](https://github.com/AlexDemzz) |
+| [Docked console composer](https://t3swap.vercel.app/f/docked-console-composer/) | Component | [@AlexDemzz](https://github.com/AlexDemzz) |
+| [Project rail sidebar](https://t3swap.vercel.app/f/project-rail-sidebar/) | Component | [@AlexDemzz](https://github.com/AlexDemzz) |
+| [Project task board in thread details](https://t3swap.vercel.app/f/project-task-board-in-thread-details/) | Component | [@valenxi0](https://github.com/valenxi0) |
+| [Life World: agents in a 3D office](https://t3swap.vercel.app/f/life-world/) | Frontend | [@augustocollerone](https://github.com/augustocollerone) |
+| [Companion3: rail, board and floating windows](https://t3swap.vercel.app/f/companion3/) | Frontend | [@QuentinPN](https://github.com/QuentinPN) |
+| [Right panel in its own window](https://t3swap.vercel.app/f/right-panel-in-its-own-window/) | Component | [@markos3d](https://github.com/markos3d) |
 <!-- listings:end -->
 
 ## Spotted in the wild
 
-23 more builds people showed off on X, with no code to install. They are on the home page with the author's
-screenshot, credit and a link to the post. Each one has a prompt too: your agent downloads the screenshot and
-rebuilds something like it in T3 Code's web UI, crediting the author. The data is in `data/spotted.json`, the
-images in `public/spotted/`, and every card has an agent page at `/s/<handle>.md`. Want yours taken down, or
-moved to the shelf? [Open an issue](https://github.com/nihar5hah/t3swap/issues), or share the code through the form.
+Builds people showed off on X and Reddit, with no code to install. They hang on the same wall with the author's screenshot,
+credit and a link to the post. Each one has a prompt too: your agent downloads the screenshot and rebuilds something
+like it in T3 Code's web UI, crediting the author. The data is in `data/spotted.json`, the images in `public/spotted/`,
+and every one has a page at `/s/<handle>/` and an agent page at `/s/<handle>.md`. Want yours taken down, or made
+installable? [Open an issue](https://github.com/nihar5hah/t3swap/issues), or share the code through the form.
 
 ## How listings are checked
 
-There are two ways onto the shelf, and each listing page says which one it took:
+There are two ways onto the wall, and each listing page says which one it took:
 
 - **Added one by one.** Each listing in `data/listings.json` was checked against GitHub before it went on, mostly by AI
   agents working for the owner. Its page says what was checked and what wasn't.
 - **Added automatically.** Someone pastes a GitHub link into the form, a program checks it (below), and it goes
-  live if it passes. **No person reads it first.** Its page says "Added automatically … not reviewed by a person".
+  live if it passes. **No person reads it first.** Its page says "Added automatically" or "Checked automatically", and "not
+  reviewed by a person".
 - **Auto-updated.** When the author of a listing pushes newer work, a scheduled check can move the listing to it
   ([below](#auto-updates)). The page then says "Auto-updated on … not reviewed by a person".
 
-What every listing gets, either way:
+**Themes** are checked by a program alone ([`scripts/themes.mjs`](scripts/themes.mjs)). A theme is data that can't run code, and
+the program uses T3 Code's own rules: size limits, a known shape, and no CSS that loads anything from the internet. Each one
+is pinned to a commit and a SHA-256. A repo that collects other people's themes is turned down, so the credit stays right.
+A theme in this repo's list follows its author's newer commits by itself; one sent with the form updates when its link is
+sent again. One without a screenshot is drawn from its colors, and says so.
+
+What every frontend and component gets, either way:
 
 - **Web UI only.** A listing must load in the stock T3 Code app. If part of one needs the server, or it runs its own
   background service, its card and page say so. For every branch listing, the changed files
@@ -130,14 +160,14 @@ submission gets one outcome:
 
 | Outcome | When | What happens |
 | --- | --- | --- |
-| **Accepted** | T3 Code with your changes on GitHub (a fork, or a copy that kept T3 Code's history), changing nothing in `apps/server` or `apps/desktop`, newer than Use Custom Frontend | Live in about a minute. Resubmitting the same branch updates it. |
+| **Accepted** | A theme T3 Code can load, or T3 Code with your changes on GitHub (a fork, or a copy that kept T3 Code's history), changing nothing in `apps/server` or `apps/desktop`, newer than Use Custom Frontend | Live in about a minute. Resubmitting the same branch updates it. |
 | **Review** | There is code, but it also changes the server or desktop app, doesn't share T3 Code's history, or is too big to check | Saved for an AI agent on GitHub ([the queue](#the-queue)), which lists it or says why not. The form page shows the answer. |
 | **Spotted** | Only a demo post or video, no code | Saved as a suggestion for Spotted, which is picked by hand. |
-| **Rejected** | Broken link, older than 8 December 2026, a GitHub account under 7 days old, more than 5 listings per account, or already listed | Not listed; the form gives every reason, and links the listing or suggests a branch where it can. |
+| **Rejected** | Broken link, older than 8 December 2026, a GitHub account under 7 days old, more than 5 listings (or 10 themes) per account, or already listed | Not listed; the form gives every reason, and links the listing or suggests a branch where it can. |
 
 - For a copy that isn't a GitHub fork, the checker walks its history (up to 300 commits) to find the commit it
   shares with T3 Code, then reads the changes from there.
-- A change that is mostly the same code as a listing on the shelf doesn't go live by itself, whoever committed it:
+- A change that is mostly the same code as a listing on the wall doesn't go live by itself, whoever committed it:
   [`scripts/prints.mjs`](scripts/prints.mjs) compares the lines, and a close match goes to [the queue](#the-queue).
 - It pins the exact commits, like every other listing. The install prompt cherry-picks them and skips merge commits.
 - The title, summary and list of changes come from the repo: its README (only if the author changed it), its
@@ -146,7 +176,7 @@ submission gets one outcome:
   offers up to three titles and descriptions found this way. It takes no free text, because anyone can send anyone's link.
 - The cover is the repo's own social preview image, an image the author added to the README, or an image file
   the author added, in that order. Badges, SVGs and images from other sites are skipped. With none, the card
-  shows the T3 dot loader. The image is copied, so it can't be swapped later.
+  shows a drawing of T3 Code. The image is copied, so it can't be swapped later.
 - Accepted listings are not committed to this repo. They live in the `submissions` release of
   [nihar5hah/t3swap-submissions](https://github.com/nihar5hah/t3swap-submissions), which the site build downloads.
   Every attempt is also saved, as one small file, in its `inbox` release: what was pasted, the outcome and the
@@ -231,7 +261,7 @@ gives it your T3 Code permissions. The prompt tells your agent to read it first,
 
 ## Share yours
 
-Built something for your T3 Code? Paste a link to your repo, branch or pull request into
+Built something for your T3 Code? Paste a link to your repo, branch, pull request or theme file into
 [the form](https://t3swap.vercel.app/submit/). It shows your card first. Publish it and it is live about a minute later;
 if the code needs a closer look, the page follows it until there is an answer. No fork needed if your repo kept T3 Code's
 history. For a good card, give your repo a description and a social preview image. To update a listing
@@ -254,23 +284,25 @@ T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/serve.mjs   # http://localhost
 | `data/listings.json` | Every listing: what it changes, where it lives, the reviewed commit |
 | `data/patches/` | Patch files for listings hosted here |
 | `build.mjs` | Turns the listings into pages, agent Markdown and `llms.txt` |
-| `data/spotted.json` | Builds spotted on X: post link, screenshot, caption |
+| `data/spotted.json` | Builds spotted on X and Reddit: post link, screenshot, caption |
+| `look.mjs` | A theme's look from its colors: the drawn T3 Code window, and readable colors for the site |
 | `listing-rules.mjs` | The rules every listing must pass, shared by the build and the checker |
 | `api/submit.mjs`, `scripts/submissions.mjs` | The form's endpoint and the automatic checker it runs |
+| `scripts/themes.mjs` | Finds and checks the themes in a repo, and follows them |
 | `scripts/compat.mjs`, `data/compat.json` | Tries each listing on the current stable T3 Code; the results behind the labels |
 | `scripts/prints.mjs`, `data/prints.json` | A fingerprint of each listing's code, to find copies |
 | `scripts/auto-update.mjs`, `.github/workflows/auto-update.yml` | Moves pins to newer commits that pass the checks, every 4 hours |
 | `scripts/queue.mjs`, `.github/workflows/queue.yml` | Answers held updates, submissions, issues and pull requests by itself |
 | `data/answers.json` | What the queue answered to people who used the form |
-| `public/` | Styles, the one script, fonts, screenshots and the launch video |
+| `public/` | Styles, the page script, `wear.js` (puts your theme back on before the page shows), fonts, screenshots and the launch video |
 | `og/og.html` | Source of the share image |
 | `vercel.json` | Build settings and security headers |
 
 ## Credits
 
 - **The builders.** Every listing links to its author's repo. The work is theirs.
-- **Design references.** The header and the motion were designed after studying aisdkagents.com, transitions.dev,
-  dotmatrix.zzzzshawn.cloud and componentry.dev. Only measured values and ideas were used. The code here was
+- **Design references.** The motion was designed after studying aisdkagents.com, transitions.dev, dotmatrix.zzzzshawn.cloud and
+  componentry.dev. Only measured values and ideas were used. The code here was
   written for this site.
 - **Fonts.** Mona Sans, Geist Mono and Geist Pixel Square, all under the SIL Open Font License
   (licence texts in `public/fonts/`).

@@ -7,6 +7,7 @@
 // One that needs a closer look wakes the queue on GitHub (scripts/queue.mjs).
 // Needs T3SWAP_GITHUB_TOKEN, T3SWAP_QUEUE_TOKEN and VERCEL_DEPLOY_HOOK. T3SWAP_DRY_RUN=1 checks for real but saves nothing (local preview).
 import { readFileSync } from "node:fs";
+import { paint } from "../look.mjs";
 import { fillLines } from "../scripts/auto-update.mjs";
 import { linesOf, printOf, printsFor, twinOf } from "../scripts/prints.mjs";
 import { check, loadAccepted, rebuild, record, save, wake } from "../scripts/submissions.mjs";
@@ -20,7 +21,7 @@ const answers = Object.values(JSON.parse(readFileSync(new URL("../data/answers.j
 const choices = (found, picked) => [picked, ...found.filter((t) => t !== picked)].slice(0, 3);
 const MAX_COVER = 3e6; // the reply carries the cover as text, and Vercel stops at 4.5 MB
 
-// The listing on the shelf that this change is mostly a copy of, or null. Prints of listings newer than the last updater run
+// The listing on the wall that this change is mostly a copy of, or null. Prints of listings newer than the last updater run
 // are made here, a few at most. A file or a listing GitHub won't show just now is left out of the comparison.
 async function copyOf(r) {
   const [, owner, name] = /github\.com\/([^/]+)\/([^/]+)$/.exec(r.listing.install.repo);
@@ -51,9 +52,9 @@ export default {
     let preview = input?.preview === true;
     try {
       const r = await check({ github, demo, title: input?.title, summary: input?.summary }, own);
-      const twin = r.listing && (await copyOf(r));
+      const twin = r.changes && (await copyOf(r)); // themes have none: their files are compared by hash
       if (twin) {
-        r.review = [twin.hidden || twin.gone ? "Much of its code is the same as a listing that was taken off the shelf." : `Much of its code is the same as "${twin.title}" by ${twin.author}, which is on the shelf already.`];
+        r.review = [twin.hidden || twin.gone ? "Much of its code is the same as a listing that was taken down." : `Much of its code is the same as "${twin.title}" by ${twin.author}, which is on the wall already.`];
         [r.github, r.commit, r.listing] = [github, r.listing.install.commit, undefined];
       }
       const l = r.listing;
@@ -62,16 +63,16 @@ export default {
       preview ||= moved;
       const answered = r.review && answers.find((a) => a.commit === r.commit && a.outcome !== "suggested");
       if (l && preview) {
-        const { title, author, summary, files, install, webOnly, shot } = l;
+        const { title, author, summary, files, install, webOnly, shot, kind } = l;
         const cover = r.image && r.image.bytes.length <= MAX_COVER ? { type: r.image.type === "jpg" ? "jpeg" : r.image.type, data: r.image.bytes.toString("base64") } : null;
-        answer = { ok: true, outcome: r.updated ? "updated" : "accepted", moved, listing: { title, author, summary, files, webOnly, titles: choices(r.titles, title), summaries: choices(r.summaries, summary), commits: install.commits, branch: install.branch, commit: install.commit, credit: shot?.credit ?? null }, cover };
+        answer = { ok: true, outcome: r.updated ? "updated" : "accepted", moved, listing: { title, author, summary, files, webOnly, kind, themes: kind === "theme" ? install.themes.map(({ name, modes }) => ({ name, paint: paint(...Object.entries(modes)[0].reverse()) })) : undefined, titles: choices(r.titles, title), summaries: choices(r.summaries, summary), commits: install.commits, branch: install.branch, commit: install.commit, credit: shot?.credit ?? null }, cover };
       } else if (l) {
         if (!dry) {
           await save(l, r.image);
           if (!(await rebuild())) console.error("the deploy hook did not start a build");
         }
         answer = { ok: true, outcome: r.updated ? "updated" : "accepted", title: l.title, url: `/f/${l.slug}/`, slug: l.slug, commit: l.install.commit };
-      } else if (answered?.outcome === "listed") answer = { ok: false, outcome: "rejected", reasons: ["This is already on the shelf."], url: `/f/${answered.slug}/` };
+      } else if (answered?.outcome === "listed") answer = { ok: false, outcome: "rejected", reasons: ["This is already on the wall."], url: `/f/${answered.slug}/` };
       else if (answered) answer = { ok: false, outcome: "rejected", reasons: [answered.reason] };
       else if (r.review) answer = { ok: true, outcome: "review", reasons: r.review, commit: r.commit };
       else if (r.spotted) answer = { ok: true, outcome: "spotted" };

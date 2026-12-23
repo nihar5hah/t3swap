@@ -12,5 +12,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "This link points to the T3 Swap site's own code, not to a change to T3 Code's web UI, so it isn't something a visitor could install as a frontend. The repo does hold three patch files (recent models in the picker, speed and cache rate per thread, and the live tokens per second chart), but its README shows all three already have their own listings, so adding one again would only make a duplicate. If you have a different change to share, send a link to the code for that change. The easy way is a fork of T3 Code with your change on its own branch, touching only the web UI. If you meant to update one of those three listings, open an issue on this repo naming the listing and what should change."
+  },
+  "2026-12-23T16-19-10-961Z-review-izrfaw.json": {
+    "github": "https://github.com/elijahbutler/working-overview",
+    "commit": "5ab511e18caeecd839533d6b3efaf0af0dacc875",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending Working Overview. It can't be listed in its current form, for two reasons. A listing installs exactly one patch file, and this add-on needs two: the main patch and the translations patch. The main patch, about 700 KB, was also too large to be read here. Only the translations patch could be, and on its own it just adds text, not the overview. The easy way forward is a public fork of T3 Code with both patches applied and committed on a branch, then submitting that branch. Joining the two patches into one file would fix the first problem, but that file would still be too large. Keeping the README's clear note about what the optional AI summaries send, and to whom, would help with the listing."
   }
 }

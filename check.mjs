@@ -8,6 +8,7 @@ import { join } from "node:path";
 import submit from "./api/submit.mjs";
 import { checkListing, checkSubmittedText, TOPICS, topicsOf } from "./listing-rules.mjs";
 import { bump, isNetwork, judge, patchParts, plan, unsafeMerge } from "./scripts/auto-update.mjs";
+import { alike, COPY, linesOf, printOf, twinOf } from "./scripts/prints.mjs";
 import { apply, change, installKey, pick, run } from "./scripts/compat.mjs";
 import { check, commitText, firstPlain, humanize, imageUrl, parseLinks, readmeImages, readmeText, sharedBase, slugify } from "./scripts/submissions.mjs";
 
@@ -178,6 +179,11 @@ expect("makes a clean slug", slugify("One-click Model & Effort Picker!") === "on
   expect("a closer look wakes the queue once it is saved, with the token made for that", JSON.stringify(look.woke) === '[["Bearer queue-token",1,"{\\"ref\\":\\"main\\"}"]]' && asked.woke.length === 0);
   expect("a queue that can't be woken doesn't lose the submission", down.woke.length === 1 && down.answer.outcome === "review" && !!down.answer.id);
   expect("a closer look is saved under the name the page follows", look.answer.outcome === "review" && /^[\w-]+-review-\w+\.json$/.test(look.answer.id) && look.wrote.includes(`"commit": "${sha}"`));
+  // Nihar's recent-models patch, committed again in Ann's fork: other commit, other author, same lines.
+  const theirs = readFileSync(join(import.meta.dirname, "data/patches/recent-models.patch"), "utf8").split(/^(?=diff --git )/m).filter((x) => x.startsWith("diff")).map((x) => ({ filename: / b\/(\S+)/.exec(x)[1], status: "modified", patch: x.slice(x.indexOf("\n@@") + 1) }));
+  answers[compare] = { ...was, files: theirs };
+  const [seen, copied] = [await post({ preview: true }), await post({})];
+  expect("a web-only copy of a listing goes to the queue instead of live", seen.answer.outcome === "review" && copied.answer.outcome === "review" && /Much of its code/.test(copied.answer.reasons[0]) && copied.woke.length === 1 && !copied.wrote.includes('"slug"') && copied.wrote.includes(`"commit": "${sha}"`));
   answers[compare] = was;
   expect("a listing that goes live by itself wakes nothing", (await post({})).woke.length === 0);
   delete process.env.T3SWAP_QUEUE_TOKEN;
@@ -192,6 +198,14 @@ expect("makes a clean slug", slugify("One-click Model & Effort Picker!") === "on
   expect("a push after the preview shows a new preview instead of publishing", moved.answer.moved === true && moved.answer.preview === true && moved.wrote === "");
 }
 
+{
+  const code = (n, from = 0) => Array.from({ length: n }, (_, i) => `const setting${i + from} = useSetting("name-${i + from}");`);
+  const mine = printOf(code(100));
+  expect("finds a copy that was reindented, padded or cut down", [code(100).map((l) => `    ${l}`), [...code(100), ...code(90, 900)], code(40)].every((x) => alike(printOf(x), mine) >= COPY));
+  expect("finds a copy of a big change by a sample", printOf(code(9000)).lines.length <= 400 && alike(printOf(code(8000)), printOf(code(9000))) > 0.9);
+  expect("leaves other work alone", alike(printOf([...code(20), ...code(200, 900)]), mine) < COPY && twinOf(printOf(["});", "return null;"]), { a: mine }) === null && twinOf(mine, { a: mine }, "a") === null);
+  expect("compares code, not docs", linesOf([{ filename: "README.md", patch: "+a line of the documentation" }, { filename: "a.tsx", patch: "+const x = 1" }]).join() === "const x = 1");
+}
 // The auto-updater's rules (scripts/auto-update.mjs).
 const auto = (name, ok) => { console.log(`${ok ? "ok  " : "FAIL"} auto-update: ${name}`); failed += !ok; };
 const f = (filename, patch, status = "modified") => ({ filename, status, patch });

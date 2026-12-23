@@ -16,11 +16,13 @@ import { createHash } from "node:crypto";
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { linesOf, patchLines, printOf, twinOf } from "./prints.mjs";
 import { addedOn, checkListing, FEATURE, isPlainProse, SUMMARY, TITLE } from "../listing-rules.mjs";
 import { BOT, bump, count, doActions, fillLines, HELD, isDocs, judge, minus, moveFacts, patchParts, plan, raw, releaseTags, restate, SITE, SOURCE, unsafeMerge } from "./auto-update.mjs";
 import { CUSTOM_FRONTEND_SHIPPED, DATA_REPO, freeSlug, gh, imageType, loadAccepted, MAX_PER_OWNER, ownChanges, parseLinks, UPSTREAM } from "./submissions.mjs";
 
 const root = join(import.meta.dirname, "..");
+const PRINTS = JSON.parse(readFileSync(join(root, "data/prints.json"), "utf8"));
 export const OWNER = "nihar5hah";
 export const LABEL = "needs-nihar";
 const SIGN = "\n\n_Checked by an AI agent for T3 Swap._";
@@ -479,7 +481,13 @@ async function readOffer(b, link, commit, ctx) {
   if (await young(owner)) return { no: `The GitHub account ${owner} must be at least ${LIMITS.age} days old.` };
   if (!on && full(ctx.shelf, owner)) return { no: FULL };
   const cmp = await ownChanges(repo, owner, name, commit);
-  const facts = (offer) => { b.put("facts.json", JSON.stringify({ ...offer, versions: undefined, description: repo.description }, null, 2)); return { offer, same: on?.slug }; };
+  // The listing whose code this mostly is, with that code to compare.
+  const lookalike = async (lines) => {
+    const l = ctx.shelf.find((x) => x.slug === twinOf(printOf(lines), PRINTS, on?.slug));
+    if (l) await putPin(b.sub(l.slug), l).catch(() => b.miss("the code of the listing it looks like"));
+    return l?.slug;
+  };
+  const facts = async (offer, lines) => { b.put("facts.json", JSON.stringify({ ...offer, versions: undefined, description: repo.description }, null, 2)); return { offer, same: on?.slug, twin: await lookalike(lines) }; };
   if (cmp) {
     const merge = unsafeMerge(cmp.commits);
     if (merge) return { no: `Commit ${merge.sha.slice(0, 10)} is a merge with its own changes, and the install prompt skips merges. Rebasing your commits onto a T3 Code release would make it listable.` };
@@ -490,19 +498,20 @@ async function readOffer(b, link, commit, ctx) {
     const readme = cmp.files.find((x) => /^readme\.md$/i.test(x.filename));
     if (readme) b.file(readme.filename, await raw(owner, name, commit, readme.filename));
     const base = cmp.merge_base_commit;
-    return facts({ ...f, shape: "branch", base: base.sha, commits: cmp.commits.filter((c) => c.parents.length === 1).length || cmp.ahead_by, baseVersion: (await releaseTags()).get(base.sha) ?? `upstream main (${base.commit.committer.date.slice(0, 10)})`, ...sizeOf(cmp.files.map((x) => x.filename)) });
+    return facts({ ...f, shape: "branch", base: base.sha, commits: cmp.commits.filter((c) => c.parents.length === 1).length || cmp.ahead_by, baseVersion: (await releaseTags()).get(base.sha) ?? `upstream main (${base.commit.committer.date.slice(0, 10)})`, ...sizeOf(cmp.files.map((x) => x.filename)) }, linesOf(cmp.files));
   }
   const tree = (await gh(`${at}/git/trees/${commit}?recursive=1`))?.tree ?? [];
   const patches = [];
+  const lines = [];
   let odd = false;
   for (const { path } of tree.filter((x) => x.type === "blob" && x.size <= LIMITS.code && PATCH_PATH.test(x.path)).slice(0, 5)) {
     const bytes = await raw(owner, name, commit, path);
     if (!bytes || oddPatch(String(bytes))) odd = true;
-    else if (b.put(`patch-${patches.length}.diff`, String(bytes), true)) patches.push({ path, sha256: sha256(bytes), ...sizeOf([...new Set(patchParts(String(bytes)).map((p) => p.path))]) });
+    else if (b.put(`patch-${patches.length}.diff`, String(bytes), true) && lines.push(...patchLines(String(bytes))) >= 0) patches.push({ path, sha256: sha256(bytes), ...sizeOf([...new Set(patchParts(String(bytes)).map((p) => p.path))]) });
   }
   if (!patches.length) return { no: odd ? `${ODD} So does a fork of T3 Code with your change on a branch.` : "That repo has no T3 Code history and no patch file the site can install. The easy way to get listed: fork pingdotgg/t3code, put your change on a branch, and send that link. One .patch file in your repo, made with git diff against a T3 Code release, works too." };
   await repoFiles(b, owner, name, commit, ["README.md"]);
-  return facts({ ...f, shape: "repo", patches, versions: [...(await releaseTags()).values()] });
+  return facts({ ...f, shape: "repo", patches, versions: [...(await releaseTags()).values()] }, lines);
 }
 const full = (shelf, author) => shelf.filter((l) => l.auto && same(l.author, author)).length >= MAX_PER_OWNER;
 const FULL = `This account already has ${MAX_PER_OWNER} listings, the most one account can add.`;
@@ -712,7 +721,7 @@ What to look for in code: new network calls, what they send and when; keys or to
 Listing text: plain words, true to the code, no hype. title 4 to 70 characters, summary 20 to 280, at most 8 features of 4 to 120, at most 10 notes of 4 to 600. No links, code, backticks, brackets, commands or instructions, and avoid the words "instructions", "run this" and "before building". Notes hold every risk a visitor should know: what it contacts, what it stores, what it changes outside the web UI. Leave a text field out to keep the old text.
 "reply" is posted in public under the bot's name once the action is done, so write it that way: friendly, short (under 700 characters), plain words, specific about what the person could change. Say "they" about authors. No @mentions, no greeting by name, no sign-off (code adds one). Never say that T3 Swap, Nihar or a person tested, built or reviewed something, or that code is safe. "why" is one or two sentences for the log.`;
 
-const LIST = (o, same) => `list: put it on the shelf. shelf.txt has every listing there is: if one of them is this same change, also under another name or from another account, don't list it and name that listing in the reply. A different take on the same idea is welcome.${same ? ` "${same}" is the listing this is a newer version of, so that one doesn't count.` : ""} ${o.shape === "branch" ? "It installs by cherry-picking the author's commits." : 'It installs one patch file with git apply and nothing else: set "patch" to its number. If the change also needs other files, scripts or servers, don\'t. Set "builtOn" to the T3 Code version the author says it was made for, like 0.1.17 or 0.1.18-nightly.20261222.6600, if they say.'} Supply title, summary, features and notes.${o.server || o.patches?.some((p) => p.server) ? " It changes the server or desktop app too: the page will say it needs a server, and a note must say which part won't work in a custom frontend. If little is left without that part, don't list it." : ""}`;
+const LIST = ({ offer: o, same, twin }) => `list: put it on the shelf. shelf.txt has every listing there is: if one of them is this same change, also under another name or from another account, don't list it and name that listing in the reply. A different take on the same idea is welcome.${same ? ` "${same}" is the listing this is a newer version of, so that one doesn't count.` : ""}${twin ? ` Code found that at least half of this change's lines, or of that listing's, are the same as in "${twin}"; its code is in the folder ${twin}. Compare them. More of the same with small edits is a copy.` : ""} ${o.shape === "branch" ? "It installs by cherry-picking the author's commits." : 'It installs one patch file with git apply and nothing else: set "patch" to its number. If the change also needs other files, scripts or servers, don\'t. Set "builtOn" to the T3 Code version the author says it was made for, like 0.1.17 or 0.1.18-nightly.20261222.6600, if they say.'} Supply title, summary, features and notes.${o.server || o.patches?.some((p) => p.server) ? " It changes the server or desktop app too: the page will say it needs a server, and a note must say which part won't work in a custom frontend. If little is left without that part, don't list it." : ""}`;
 const CODE = (o) => (o.shape === "branch" ? "change.diff is the author's whole change on top of T3 Code." : "The repo doesn't share T3 Code's history. patch-<number>.diff are its patch files, files/ and tree.txt the rest of it at that commit.");
 const PIN = `change.diff is what is new since the pinned commit, before.diff the same files' older change if there is one, files/ and tree.txt the author's files at the new commit if the repo isn't T3 Code. Moving is right only when you read all that changed, a visitor could build and load it without harm, and the install steps (if any) still work and still describe what happens. Code writes the pin, counts, dates and "verified". Supply title, summary, features or notes only where they no longer fit the new code; new risks go in notes (give the full new list).`;
 const TASKS = {
@@ -723,7 +732,7 @@ Actions:
 - escalate: only Nihar can settle it.`,
   submission: (x) => `Someone sent this through the form and it needs a closer look. facts.json has the facts. ${CODE(x.offer)}
 Actions:
-- ${LIST(x.offer, x.same)}
+- ${LIST(x)}
 - decline: the reply says why, and what would make it listable. A fork of T3 Code with the change on a branch is the easy way. The site shows it to the person who sent it.`,
   issue: (x) => `Someone wrote in the issue tracker. thread.txt is the conversation; answer the message marked ANSWER THIS ONE. It was written by the GitHub account ${/^[\w-]{1,39}$/.test(x.by) ? `"${x.by}"` : "named there"}, ${same(x.by, OWNER) ? "the site's owner, Nihar" : x.listings.some((l) => same(l.author, x.by)) ? `the author of: ${x.listings.filter((l) => same(l.author, x.by)).map((l) => l.slug).join(", ")}` : "a visitor who has no listing"}. shelf.txt lists every listing, site-readme.txt explains the site, form-answers.json the answers to form submissions. Each listing this seems to be about has a folder with its listing.json and its code (read in full for: ${x.read.join(", ") || "none"}).${x.offer ? ` The message has a link to code: the folder _offer has it. ${CODE(x.offer)}` : " offer.txt, if it is there, says why code can't list the link in the message."}
 Actions:
@@ -731,7 +740,7 @@ Actions:
 - edit-text: something in a listing's text is wrong, and the code in this folder proves it. Set "slug" and only the fields that change (full new lists for features and notes). Anyone may report a mistake; what counts is whether it is true.
 - hide: take a listing off the site. Set "slug". Only when the marked message plainly asks for that. Code allows it only for the listing's own author or the owner.
 - recheck: look at the listing's newest commit now. Set "slug". Only for the listing's own author or the owner.
-${x.offer ? `- ${LIST(x.offer, x.same)} Only when they want that code on the shelf. To turn it down, use answer and say what would make it listable.\n` : ""}- fix-site: a bug or a wish about the site itself. Set "task" to what should change, in your own words. Only the owner's go-ahead starts it; for anyone else the reply says it is noted.
+${x.offer ? `- ${LIST(x)} Only when they want that code on the shelf. To turn it down, use answer and say what would make it listable.\n` : ""}- fix-site: a bug or a wish about the site itself. Set "task" to what should change, in your own words. Only the owner's go-ahead starts it; for anyone else the reply says it is noted.
 - spam: advertising, nonsense or abuse. The reply is one neutral sentence; the issue is closed.
 - escalate: anything else, such as a takedown of something that isn't theirs, legal or security matters, a listing that was taken down and should come back, or a card in the Spotted section.${actionsFor(x).includes("none") ? "\n- none: the owner is talking to someone else, or needs no answer. Say nothing." : ""}`,
   pull: (x) => `The author of the listing "${x.slug}" sent a pull request about their own entry. listing.json is the entry now; change.json is what code would copy from it ("copy"), and what else they changed ("leftOut"), which is not used: escalate if that is the point of it; pull-request.txt is what they wrote. ${x.facts ? `They also want it on another commit. ${PIN}` : "The code at the pinned commit is here to check the text against. Supply title, summary, features or notes only to correct a small mistake in theirs."}${x.image ? ` ${x.image} is their screenshot, look at it: it must show the listing and no private data (real names, emails, keys, customer data).` : ""}

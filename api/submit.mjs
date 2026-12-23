@@ -7,15 +7,29 @@
 // One that needs a closer look wakes the queue on GitHub (scripts/queue.mjs).
 // Needs T3SWAP_GITHUB_TOKEN, T3SWAP_QUEUE_TOKEN and VERCEL_DEPLOY_HOOK. T3SWAP_DRY_RUN=1 checks for real but saves nothing (local preview).
 import { readFileSync } from "node:fs";
-import { check, rebuild, record, save, wake } from "../scripts/submissions.mjs";
+import { fillLines } from "../scripts/auto-update.mjs";
+import { linesOf, printOf, printsFor, twinOf } from "../scripts/prints.mjs";
+import { check, loadAccepted, rebuild, record, save, wake } from "../scripts/submissions.mjs";
 
 export const config = { maxDuration: 60 };
 
 const own = JSON.parse(readFileSync(new URL("../data/listings.json", import.meta.url), "utf8"));
+const prints = JSON.parse(readFileSync(new URL("../data/prints.json", import.meta.url), "utf8"));
 const answers = Object.values(JSON.parse(readFileSync(new URL("../data/answers.json", import.meta.url), "utf8")));
 // The picked text first, and at most two others.
 const choices = (found, picked) => [picked, ...found.filter((t) => t !== picked)].slice(0, 3);
 const MAX_COVER = 3e6; // the reply carries the cover as text, and Vercel stops at 4.5 MB
+
+// The listing on the shelf that this change is mostly a copy of, or null. Prints of listings newer than the last updater run
+// are made here, a few at most. A file or a listing GitHub won't show just now is left out of the comparison.
+async function copyOf(r) {
+  const [, owner, name] = /github\.com\/([^/]+)\/([^/]+)$/.exec(r.listing.install.repo);
+  await fillLines(r.changes, owner, name, r.listing.install.commit).catch((e) => console.error("copies:", e.message));
+  const shelf = [...own.filter((l) => l.install.commit), ...(await loadAccepted())].filter((l) => l.slug !== r.listing.slug);
+  const known = { ...prints, ...(await printsFor(shelf, prints, 4)) };
+  const slug = twinOf(printOf(linesOf(r.changes.files)), known, r.listing.slug);
+  return slug && ([...own, ...shelf].find((l) => l.slug === slug) ?? null);
+}
 
 export default {
   async fetch(request) {
@@ -37,6 +51,11 @@ export default {
     let preview = input?.preview === true;
     try {
       const r = await check({ github, demo, title: input?.title, summary: input?.summary }, own);
+      const twin = r.listing && (await copyOf(r));
+      if (twin) {
+        r.review = [twin.hidden || twin.gone ? "Much of its code is the same as a listing that was taken off the shelf." : `Much of its code is the same as "${twin.title}" by ${twin.author}, which is on the shelf already.`];
+        [r.github, r.commit, r.listing] = [github, r.listing.install.commit, undefined];
+      }
       const l = r.listing;
       // Pushed since the preview: show it again instead of publishing something its author hasn't seen.
       const moved = !!l && !preview && typeof input?.commit === "string" && input.commit !== l.install.commit;

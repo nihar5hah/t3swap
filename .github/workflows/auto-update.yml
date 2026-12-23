@@ -72,10 +72,16 @@ jobs:
           node scripts/compat.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Refresh the prints the form uses to find copies
+        if: ${{ !cancelled() }}
+        run: node scripts/prints.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Commit the labels
+        if: ${{ !cancelled() }}
         run: |
-          git diff --quiet data/compat.json && exit 0
+          git diff --quiet data/compat.json data/prints.json && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh the applies-cleanly labels" data/compat.json
+          git commit -m "Refresh the applies-cleanly labels and the prints" data/compat.json data/prints.json
           git push

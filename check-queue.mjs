@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 import { checkListing } from "./listing-rules.mjs";
 import * as queue from "./scripts/queue.mjs";
 
+const { printOf } = await import("./scripts/prints.mjs");
 const { bare, box, claims, clean, claudeArgs, claudeEnv, fixProblem, LABEL, leaks, LIMITS, marker, newEntry, oddPatch, OWNER, pendingOf, plainReason, proposed, publicReply, pullChange, readmeRow, safeLink, settle, syncReadme, takenEntry, textProblem, threadText } = queue;
 const root = import.meta.dirname;
 const BOT = "github-actions[bot]";
@@ -175,15 +176,16 @@ ok("leaves a README without markers alone", syncReadme("no markers", [repo], "20
   ok("every try counts: the artifact with the number is saved whatever happens", /if: always\(\)[^\n]*\n\s+with:\n\s+name: decisions-\$\{\{ steps\.decide\.outputs\.asked/.test(decide) && /actions: read/.test(collect));
 }
 
+const robCode = Array.from({ length: 30 }, (_, i) => `export const robSetting${i} = readTheSetting(${i});`);
 // Whole runs: a copy of the scripts in a repo of its own, a pretend GitHub that remembers what was written, and a pretend
 // Claude that answers from a file.
 const [site, origin, Q, bin] = ["site", "origin.git", "queue", "bin"].map((x) => join(tmp, x));
 const sh = (dir, ...args) => spawnSync("git", ["-c", "user.name=x", "-c", "user.email=x@x", "-C", dir, ...args], { encoding: "utf8" }).stdout;
 const put = (path, body) => { mkdirSync(join(site, path, ".."), { recursive: true }); writeFileSync(join(site, path), body); };
-for (const p of ["scripts/queue.mjs", "scripts/auto-update.mjs", "scripts/submissions.mjs", "listing-rules.mjs"]) { mkdirSync(join(site, "scripts"), { recursive: true }); cpSync(join(root, p), join(site, p)); }
+for (const p of ["scripts/queue.mjs", "scripts/auto-update.mjs", "scripts/submissions.mjs", "scripts/prints.mjs", "listing-rules.mjs"]) { mkdirSync(join(site, "scripts"), { recursive: true }); cpSync(join(root, p), join(site, p)); }
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, ...Array(20).fill(0)]);
 for (const [p, body] of [
-  ["data/listings.json", `${JSON.stringify([branch, { ...repo, newer }], null, 2)}\n`], ["data/answers.json", "{}\n"], ["data/spotted.json", "[]\n"], ["README.md", readme],
+  ["data/listings.json", `${JSON.stringify([branch, { ...repo, newer }], null, 2)}\n`], ["data/answers.json", "{}\n"], ["data/spotted.json", "[]\n"], ["data/prints.json", JSON.stringify({ "rob-mode": { at: A, ...printOf(robCode) } })], ["README.md", readme],
   ["public/styles.css", "a { color: red }\n"], ["public/app.js", "let a;\n"], ["public/shots/calm.png", png], ["build.mjs", "let b;\n"], ["check-queue.mjs", ""],
   ["check.mjs", `import { readFileSync } from "node:fs";\nif (readFileSync(new URL("data/listings.json", import.meta.url), "utf8").includes("Break the site")) throw new Error("broken");\n`],
 ]) put(p, body);
@@ -443,6 +445,11 @@ const plainRepo = { "repos/bob/nothing": { full_name: "bob/nothing", name: "noth
   const kept = newer_.listing("calm-old");
   ok("a newer version of a listing isn't taken for a copy of itself", newer_.asked[0].prompt.includes('"calm-old" is the listing this is a newer version of'));
   ok("a newer version of a form listing keeps its date, topics, picture and demo", kept?.install.commit === A && kept.added === "2026-12-11" && kept.topics.join() === "usage" && kept.shot.src === "/shots/calm-old.png" && kept.links.at(-1).url === "https://x.com/bob/status/1" && sh(origin, "ls-tree", "-r", "--name-only", "main").includes("public/shots/calm-old.png"));
+  // The same lines as Rob's listing, in a patch from another account.
+  const copied = `diff --git a/apps/web/n.ts b/apps/web/n.ts\n--- /dev/null\n+++ b/apps/web/n.ts\n@@ -0,0 +1,${robCode.length} @@\n${robCode.map((l) => `+${l}`).join("\n")}\n`;
+  let folder;
+  const like = await run(world({ inbox: sent, gets: { ...offer, "/calm.patch": copied, "repos/Rob/mode": { full_name: "Rob/mode" }, "repos/Rob/mode/commits": [] } }), { first: { action: "decline" } }, { collect: () => { folder = existsSync(join(Q, "1/rob-mode")); } });
+  ok("a change made of another listing's lines comes with that listing's code", like.items[0].twin === "rob-mode" && folder && like.asked[0].prompt.includes("folder rob-mode") && !r.asked[0].prompt.includes("Code found that"));
   const refused = await run(world({ inbox: sent, gets: offer }), { first: list, second: { agree: false, reply: "It needs a server." } });
   ok("a no from the second opinion becomes the answer", !refused.listing("calm-sidebar-2") && JSON.parse(refused.main("data/answers.json"))["2026-12-22-review-a.json"].reason === "It needs a server.");
   const odd = await run(world({ inbox: sent, gets: { ...offer, "/calm.patch": `${patch}diff --git "a/apps/server/b\\151n.ts" "b/apps/server/b\\151n.ts"\nnew file mode 100644\n` } }), { first: list });

@@ -137,6 +137,8 @@ submission gets one outcome:
 
 - For a copy that isn't a GitHub fork, the checker walks its history (up to 300 commits) to find the commit it
   shares with T3 Code, then reads the changes from there.
+- A change that is mostly the same code as a listing on the shelf doesn't go live by itself, whoever committed it:
+  [`scripts/prints.mjs`](scripts/prints.mjs) compares the lines, and a close match goes to [the queue](#the-queue).
 - It pins the exact commits, like every other listing. The install prompt cherry-picks them and skips merge commits.
 - The title, summary and list of changes come from the repo: its README (only if the author changed it), its
   description, its branch name and its commit messages. They must be short plain prose: no links, code, commands
@@ -256,6 +258,7 @@ T3SWAP_GITHUB_TOKEN=$(gh auth token) node scripts/serve.mjs   # http://localhost
 | `listing-rules.mjs` | The rules every listing must pass, shared by the build and the checker |
 | `api/submit.mjs`, `scripts/submissions.mjs` | The form's endpoint and the automatic checker it runs |
 | `scripts/compat.mjs`, `data/compat.json` | Tries each listing on the current stable T3 Code; the results behind the labels |
+| `scripts/prints.mjs`, `data/prints.json` | A fingerprint of each listing's code, to find copies |
 | `scripts/auto-update.mjs`, `.github/workflows/auto-update.yml` | Moves pins to newer commits that pass the checks, every 4 hours |
 | `scripts/queue.mjs`, `.github/workflows/queue.yml` | Answers held updates, submissions, issues and pull requests by itself |
 | `data/answers.json` | What the queue answered to people who used the form |

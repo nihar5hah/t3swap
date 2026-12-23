@@ -210,7 +210,8 @@ export async function ownChanges(repo, owner, name, sha) {
 }
 
 // --- Check a submission. Returns one of:
-//   { listing, image, updated, titles, summaries }  publish it; the last two are the texts its author can choose from
+//   { listing, image, updated, titles, summaries, changes }  publish it; titles and summaries are the texts its author can
+//                                 choose from, changes is GitHub's compare, for the search for copies (scripts/prints.mjs)
 //   { review, github, commit }    reasons it needs a closer look
 //   { spotted }                   a demo link with no code
 //   { reasons, url?, branches? }  rejected; `url` when it is on the shelf already, `branches` when another one has work
@@ -369,7 +370,7 @@ export async function check(input, own = []) {
     break;
   }
   checkListing(listing, process.cwd());
-  return { listing, image, updated: !!same, titles, summaries };
+  return { listing, image, updated: !!same, titles, summaries, changes: cmp };
 }
 
 // --- Storage: the "submissions" release of the data repo. One <slug>.json per listing, so two submissions at

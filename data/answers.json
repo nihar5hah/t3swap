@@ -83,5 +83,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Thanks for sending this. It can't be listed in its current form because the wall installs one patch file and nothing else. The 0.1.17 patch here imports the captains folder, and the black hole clip is in that folder too. Neither is in the patch, so it wouldn't build on its own. The easy fix is a fork of T3 Code 0.1.17 with everything committed on a branch: the captains folder, the clip and any dependency updates. The clip only plays with the Abyssal Ocean theme, which can be sent separately through the theme form. Much of the code matches Captains, which is already listed, so it would help to lead with what's new: the moving background and its switch, and the T3 Classic layout."
+  },
+  "2026-12-23T16-19-19-749Z-review-lu7ti1.json": {
+    "github": "https://github.com/augustinbegue/agent-horizon",
+    "commit": "00ca6cd86e3ff989f00970718a234d037ca2a1fe",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending Agent Horizon. The role bots and the planet with a sun per role are a fresh take, and similar ideas on the wall don't rule it out. It can't be listed yet because the repo is a full copy of T3 Code without its git history, so the change can't be separated from the rest. The only patch files found are for other packages, not for the web UI, and the profiles code couldn't be read in this check. To make it listable, fork T3 Code on GitHub, put the change on a branch that starts from version 0.1.16, and send that branch. One patch file in this repo with all the web UI changes against 0.1.16 works too. It should work without the extra scripts in the .profiles folder."
   }
 }

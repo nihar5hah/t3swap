@@ -19,5 +19,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Thanks for sending Working Overview. It can't be listed in its current form, for two reasons. A listing installs exactly one patch file, and this add-on needs two: the main patch and the translations patch. The main patch, about 700 KB, was also too large to be read here. Only the translations patch could be, and on its own it just adds text, not the overview. The easy way forward is a public fork of T3 Code with both patches applied and committed on a branch, then submitting that branch. Joining the two patches into one file would fix the first problem, but that file would still be too large. Keeping the README's clear note about what the optional AI summaries send, and to whom, would help with the listing."
+  },
+  "2026-12-23T16-19-11-214Z-review-bc118j.json": {
+    "github": "https://github.com/fingerless-527/t3code-kanban",
+    "commit": "3e7f6b5c575a40934f028754d1cf15c803daf453",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending the Kanban board. It can't be listed yet because a listing here installs one patch file and nothing else. The 0.1.17 patch only wires the board into T3 Code: it imports the kanban components and the kanban route, but those files live in the separate overlay folder, so the patch alone won't build. Two ways to fix it: put the overlay files into the 0.1.17 patch as new files, or push the whole change to a branch on a fork of T3 Code, which is the easiest. One more thing to change: the update badge copies a terminal command that downloads and installs a prebuilt version. The wall only takes source builds, so please drop that button or have it just link to the release page. Then send it in again."
   }
 }

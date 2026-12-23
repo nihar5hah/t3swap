@@ -36,8 +36,10 @@ export function wear(colors, mode) {
   const grounds = [f.c, f.s, f.sf, f.ra].map((g) => (ratio(ink, g) >= 5.5 ? g : mix(f.c, back, 0.06)));
   return [...grounds, f.b, readable(f.t, grounds), readable(f.m, grounds), f.a, readable(f.ao, [f.a]), readable(f.a, grounds), f.k, readable(f.kt, [f.k])];
 }
-// A button or a rack spine that is a sample of the theme.
-export const swatch = (colors, mode) => { const f = full(colors, mode); return `--c:${f.c};--s:${f.mb};--a:${f.a};--t:${readable(f.t, [f.c])}`; };
+// A button that is a sample of the theme.
+export const swatch = (colors, mode) => { const f = full(colors, mode); return `--c:${f.c};--a:${f.a};--t:${readable(f.t, [f.c])}`; };
+// A thumbnail of T3 Code in the theme, one element painted by .mini in the CSS. public/app.js makes the same from wear.json.
+export const mini = (colors, mode) => { const [c, s, , r, , t, m, a] = wear(colors, mode); return `--c:${c};--s:${s};--r:${r};--t:${t};--m:${m};--a:${a}`; };
 
 // The same window in the colors the site is wearing.
 export const SITE_PAINT = "--c:var(--ground);--s:var(--rail);--sf:var(--surface);--ra:var(--raised);--b:var(--line);--t:var(--ink);--m:var(--soft);--a:var(--accent-ink);--ao:var(--ground);--mb:var(--raised);--mt:var(--ink);--k:var(--code);--kt:var(--code-ink);--st:var(--ink);--sm:var(--soft);--w:var(--soft);--e:var(--accent-ink)";

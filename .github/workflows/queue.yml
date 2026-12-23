@@ -42,6 +42,7 @@ jobs:
     outputs:
       work: ${{ steps.collect.outputs.work }}
       ai: ${{ steps.collect.outputs.ai }}
+      more: ${{ steps.collect.outputs.more }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,7 +68,7 @@ jobs:
     needs: collect
     if: needs.collect.outputs.work == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     permissions:
       contents: read
     outputs:
@@ -110,6 +111,8 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    outputs:
+      done: ${{ steps.apply.outputs.done }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,6 +129,20 @@ jobs:
           name: decisions-${{ needs.decide.outputs.asked }}
           path: ${{ runner.temp }}/queue
       - name: Check it all again, commit, push, then answer
+        id: apply
         run: node scripts/queue.mjs apply --dir "$RUNNER_TEMP/queue" ${{ inputs.dry && '--dry' || '' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+  # A run takes a few items. With more waiting, and at least one answered now, the next run starts right away.
+  again:
+    needs: [collect, apply]
+    if: needs.collect.outputs.more == 'true' && needs.apply.outputs.done == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run queue.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

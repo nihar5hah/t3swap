@@ -64,7 +64,7 @@ let failed = 0;
   const files = listings.filter((l) => l.kind === "theme").flatMap((l) => [...dist(`f/${l.slug}.md`).matchAll(/^- .*: id ([a-z0-9-]+), https/gm)].map((m) => m[1]).concat(l.install.themes.length === 1 ? /as ([a-z0-9-]+)\.json\.$/m.exec(dist(`f/${l.slug}.md`))[1] : []));
   say("no two themes install under one file name", files.length > 300 && new Set(files).size === files.length);
   // The site stays readable in every theme: --ink, --soft and --accent-ink on the four grounds, button text, code.
-  const hard = Object.entries(JSON.parse(dist("wear.json"))).flatMap(([slug, t]) => t.looks.flatMap(([id, , modes]) => Object.entries(modes).filter(([, c]) => ![5, 6, 9].every((i) => [0, 1, 2, 3].every((g) => ratio(c[i], c[g]) >= 4.4)) || ratio(c[8], c[7]) < 4.4 || ratio(c[11], c[10]) < 4.4).map(([m]) => `${slug}/${id}/${m}`)));
+  const hard = Object.entries(JSON.parse(dist("wear.json")).themes).flatMap(([slug, t]) => t.looks.flatMap(([id, , modes]) => Object.entries(modes).filter(([, c]) => ![5, 6, 9].every((i) => [0, 1, 2, 3].every((g) => ratio(c[i], c[g]) >= 4.4)) || ratio(c[8], c[7]) < 4.4 || ratio(c[11], c[10]) < 4.4).map(([m]) => `${slug}/${id}/${m}`)));
   if (hard.length) console.log(hard.join(" "));
   say("text stays readable in every theme the site can wear", hard.length === 0);
   const shot = listings.find((l) => l.shot && !l.shot.small);

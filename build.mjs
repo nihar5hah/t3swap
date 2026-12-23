@@ -2,7 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addedOn, checkListing, isPlainProse, STYLES, TOPICS, topicsOf } from "./listing-rules.mjs";
-import { drawn, imageSize, paint, SITE_PAINT, swatch, wear } from "./look.mjs";
+import { drawn, imageSize, mini, paint, SITE_PAINT, swatch, wear } from "./look.mjs";
 import { installKey } from "./scripts/compat.mjs";
 import { loadAccepted, MAX_PER_OWNER, MAX_THEMES } from "./scripts/submissions.mjs";
 
@@ -348,6 +348,7 @@ ${shot ? `<meta property="og:image" content="${SITE}${esc(shot.src)}">
   <a class="btn" href="/submit/">Share yours</a>
 </header>
 <main id="main" tabindex="-1">${body}</main>
+<canvas class="sign" aria-hidden="true"></canvas>
 <footer class="foot"><p>T3 Swap is a community wall of things people made for T3 Code. Not affiliated with T3 Tools.</p><nav aria-label="More"><a href="/#how">How it works</a><a href="/llms.txt">For agents</a><a href="https://github.com/${SOURCE_REPO}">Source ${icons.arrow}</a><a href="https://github.com/${SOURCE_REPO}/issues">Report a problem ${icons.arrow}</a></nav></footer>
 <span class="sr" role="status" data-said></span>
 <script src="/app.js" defer></script>
@@ -403,7 +404,7 @@ const spotCard = (s, late) => work({
 
 // The order the wall opens in: every kind spread along it, themes a little earlier. Within a kind these come first, then
 // pieces with a picture, then the newest.
-const LEAD = ["hokusai-for-t3-code", "nyx-night-sky-themes", "pastel-tether-theme", "lcars", "frosted", "t3-clawd", "stardew-valley-themes", "altamar", "charcoal-themes", "golden-spring", "cloudbreaker", "t3-islands", "t3-codex", "pixel-horizons", "deep-field", "sublime-monokai",
+const LEAD = ["hokusai-for-t3-code", "nyx-night-sky-themes", "stardew-valley-themes", "lcars", "pixel-horizons", "pastel-tether-theme", "golden-spring", "altamar", "t3-clawd", "t3-codex", "charcoal-themes", "frosted", "cloudbreaker", "sublime-monokai", "deep-field", "t3-islands",
   "workspace-shell", "t3plus", "captains", "graphview", "bot2bot-inbox", "ShamsheerBali", "RasmusHjulskov", "jake11moran", "Harsshavardan3", "nathanclark", "wildenfreetech"];
 const lead = (x) => (LEAD.indexOf(x.slug ?? x.handle) + LEAD.length + 1) % (LEAD.length + 1); // not in the list: last
 const newest = (a, b) => addedOn(b).localeCompare(addedOn(a)) || b.lastUpdated.localeCompare(a.lastUpdated);
@@ -422,12 +423,13 @@ const related = (l) => {
   const tone = (x) => { const { canvas = "#111113", accent = canvas } = lookOf(x).colors; return [canvas, accent].flatMap((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))); };
   const far = l.kind === "theme" && ((mine) => (x) => tone(x).reduce((n, v, i) => n + (v - mine[i]) ** 2, 0))(tone(l));
   const close = (x) => 2 * topicsOf(x).filter((t) => topicsOf(l).includes(t)).length + (x.kind === l.kind ? 1 : 0);
-  return listings.filter((x) => x !== l && (x.kind === "theme") === (l.kind === "theme")).sort((a, b) => (far ? far(a) - far(b) : close(b) - close(a)) || newest(a, b)).slice(0, 3);
+  return listings.filter((x) => x !== l && (x.kind === "theme") === (l.kind === "theme")).sort((a, b) => (far ? far(a) - far(b) : close(b) - close(a)) || Number(!!b.shot) - Number(!!a.shot) || newest(a, b)).slice(0, 3);
 };
 
 // --- Pages.
+const shortName = (l) => l.title.replace(/ (themes|for T3 Code)$/, "");
 function home() {
-  const first = themes[0], rack = themes.slice(0, 16);
+  const first = themes[0], modes = Object.keys(lookOf(first).look.modes);
   const tagged = (tag) => listings.filter((l) => (l.kind === "theme" ? tag === "looks" : topicsOf(l).includes(tag))).length + spotted.filter((s) => s.topics.includes(tag)).length;
   const SPOTS = { sidebar: ["Sidebar", "left:0;top:0;width:26%;height:100%"], boards: ["Boards", "left:26%;top:0;right:0;height:13%"], chat: ["Chat", "left:28%;top:15%;width:43%;height:54%"], usage: ["Usage", "right:1.5%;top:23%;width:25%;height:46%"], models: ["Message box", "left:28%;right:1.5%;bottom:2%;height:26%"] };
   const total = { all: listings.length + spotted.length, theme: themes.length, frontend: listings.filter((l) => l.kind === "frontend").length, component: listings.filter((l) => l.kind === "component").length, spotted: spotted.length };
@@ -436,9 +438,11 @@ function home() {
   const body = `
 <section class="intro" aria-label="Try a theme on">
   <canvas class="nebula" aria-hidden="true"></canvas>
-  <div class="say"><h1 aria-label="Try on a new T3 Code."><span aria-hidden="true">Try on a new <span class="px" data-scramble>T3 Code.</span></span></h1><p>Themes, frontends and components people made for T3 Code. Press a color below and this whole site puts it on.</p></div>
-  <div class="mirror"><figure data-mirror><div class="pic">${first.shot ? img(first.shot.src, first.shot.alt, true) : drawTheme(lookOf(first).look, lookOf(first).mode)}</div><figcaption><div><b>${esc(first.title)}</b><small>By ${esc(first.author)}</small></div>${effort(1)}<a class="btn" href="/f/${first.slug}/">Get it</a></figcaption></figure>
-    <div class="rack" role="group" aria-label="Themes to try on">${rack.map((l) => { const { mode, colors } = lookOf(l); return `<button class="spine" type="button" data-try="${l.slug}" aria-pressed="false" aria-label="Try ${esc(l.title)} on this site" style="${swatch(colors, mode)}"><span>${esc(l.title.replace(/ (themes|for T3 Code)$/, ""))}</span></button>`; }).join("")}</div></div>
+  <div class="say"><h1 aria-label="Try on a new T3 Code."><span aria-hidden="true">Try on a new <span class="px" data-scramble>T3 Code.</span></span></h1><p>Themes, frontends and components people made for T3 Code. Try the themes on right here: the whole site wears them.</p></div>
+  <div class="mirror"><figure data-mirror><div class="pic">${first.shot ? img(first.shot.src, first.shot.alt, true) : drawTheme(lookOf(first).look, lookOf(first).mode)}</div><figcaption><div><b>${esc(shortName(first))}</b><small>By ${esc(first.author)}</small></div>
+      <span class="modes" role="group" aria-label="Dark or light"${modes.length > 1 ? "" : " hidden"}>${["dark", "light"].map((m) => `<button type="button" data-do="${m}" aria-pressed="false">${cap(m)}</button>`).join("")}</span><button class="btn" type="button" data-do="off" hidden>Take off</button><a class="btn" href="/f/${first.slug}/">Get it</a></figcaption></figure>
+    <div class="strip-head"><h2>Press to wear it</h2><button class="btn" type="button" data-do="surprise">Surprise me</button><button class="btn" type="button" data-do="wardrobe" aria-haspopup="dialog">All ${themes.length} themes</button><button class="btn ar" type="button" data-slide="-1" aria-label="Earlier themes">←</button><button class="btn ar" type="button" data-slide="1" aria-label="More themes">→</button></div>
+    <div class="strip" role="group" aria-label="Themes to try on. Arrow keys move between them.">${themes.map((l, n) => { const { mode, colors } = lookOf(l); return `<button class="pick" type="button" data-try="${l.slug}" aria-pressed="false"${n ? ' tabindex="-1"' : ""}><i class="mini" style="${mini(colors, mode)}"></i><span>${esc(shortName(l))}</span></button>`; }).join("")}</div></div>
   <div class="map"><h2>Or point at the part you want to change</h2><div class="map-in">${drawn(SITE_PAINT, "A drawing of the T3 Code window")}${Object.entries(SPOTS).map(([tag, [name, at]]) => `<button class="spot" type="button" data-tag="${tag}" aria-pressed="false" style="${at}"><span>${name} ${tagged(tag)}</span></button>`).join("")}</div><button class="btn" type="button" data-tag="looks" aria-pressed="false">The whole look <span class="px">${tagged("looks")}</span></button></div>
   <template id="tw">${drawn(SITE_PAINT, "A small T3 Code window in the colors you are wearing")}</template>
 </section>
@@ -497,6 +501,8 @@ const more = (l) => `<section class="sec"><h2>Hanging nearby</h2><div class="wal
 const report = (title) => `<a href="https://github.com/${SOURCE_REPO}/issues/new?title=${encodeURIComponent(`Problem with ${title}`)}">Report a problem ${icons.arrow}</a>`;
 const head = ({ kind, title, by, summary, tags }) => `<div class="head"><a class="back" href="/#wall" data-back>Back to the wall</a><h1>${esc(title)}</h1>${meta(kind)}<p class="by">${by}</p><p>${esc(summary)}</p>${tags ? `<p class="tags">${tags}</p>` : ""}</div>`;
 const byLine = (l) => `${avatar(l.author, 24)}<span>by <a href="https://github.com/${esc(l.author)}">${esc(l.author)}</a>, updated ${ago(l.lastUpdated)}</span>`;
+// The first sentence says who checked it and when; the rest is for the careful reader.
+const checked = (text) => { const end = text.search(/[.:;] /) + 1; return text.length < 260 || !end ? esc(text) : `<details><summary>${esc(text.slice(0, end - 1))}</summary>${esc(text.slice(end).trim())}</details>`; };
 const linkBox = (link) => `<details><summary>Give your agent a link instead</summary><div class="cmd"><code id="md" tabindex="0">${esc(link)}</code>${copyBtn("", `data-copy="md" aria-label="Copy the link for agents"`, "Copy")}</div></details>`;
 const phone = `<p class="phone">This goes on your computer, where T3 Code runs. <button class="as-link" type="button" data-share hidden>Send this page there</button></p>`;
 
@@ -509,14 +515,8 @@ function themeDetail(l) {
   const { look, mode } = lookOf(l), all = l.install.themes, modes = Object.keys(look.modes), i = l.install;
   const says = (t) => `${Object.keys(t.modes).length === 2 ? "Dark and light" : t.modes.dark ? "Dark" : "Light"}${t.animated ? ", moves" : ""}`;
   const body = `
-<section class="piece">
+<section class="piece"><div class="left">
   ${head({ kind: "theme", title: l.title, by: byLine(l), summary: l.summary, tags: topicsOf(l).map((t) => `<a href="/?kind=theme&amp;tag=${t}#wall">${STYLES[t].label}</a>`).join("") })}
-  <figure class="stage" data-stage>
-    <div class="pic" data-face="shot"${l.shot ? "" : " hidden"}>${l.shot ? img(l.shot.src, l.shot.alt, true) : ""}</div>
-    <div class="pic" data-face="drawn"${l.shot ? " hidden" : ""}>${drawTheme(look, mode)}</div>
-    <figcaption><span data-caption>${l.shot ? `${esc(l.shot.credit ?? `Picture by ${l.author}`)}` : "Drawn from its colors, not a screenshot"}</span>
-      <span class="faces" role="group" aria-label="What to show">${l.shot ? `<button class="btn chip" type="button" data-show="shot" aria-pressed="true">Screenshot</button>` : ""}${["dark", "light"].map((m) => `<button class="btn chip" type="button" data-show="${m}" aria-pressed="${!l.shot && m === mode}"${modes.includes(m) ? "" : " hidden"}>${l.shot ? "Drawn, " : ""}${l.shot ? m : m === "dark" ? "Dark" : "Light"}</button>`).join("")}</span></figcaption>
-  </figure>
   <div class="act">
     <button class="btn btn-p btn-lg" type="button" data-try="${l.slug}" data-v="${look.id}" aria-pressed="false">Try it on this site</button>
     ${phone}
@@ -528,21 +528,28 @@ function themeDetail(l) {
       <details><summary>Do it by hand, or on Windows</summary><ol class="hand"><li>Download <a class="link" data-file href="${esc(rawUrl(l, look.path))}">the theme file</a><span data-picture${look.image ? "" : " hidden"}> and <a class="link" data-image href="${look.image ? esc(rawUrl(l, look.image)) : "#"}">its background picture</a></span>.</li><li>Save it as <code data-saveas>${esc(saveAs(l, look))}</code> in <code>~/.t3/userdata/themes</code>. On Windows that is <code>%USERPROFILE%\\.t3\\userdata\\themes</code>.</li><li>Open <b>Settings → Appearance</b> and pick it.</li></ol></details>
       ${linkBox(agentLink(l))}</div>
     <p class="fine">Changed your mind? Pick another theme in the same place, or run <code>t3 theme set t3-chat</code>. The phone app keeps its own themes.</p>
-  </div>
-</section>${all.length > 1 ? `
-<section class="sec"><h2>${all.length} looks</h2><p>Each is its own theme. Pick one and the install line above changes with it. The drawings show colors only: backgrounds and effects can differ.</p>
+  </div></div>
+  <div class="right">
+  <figure class="stage" data-stage>
+    <div class="pic" data-face="shot"${l.shot ? "" : " hidden"}>${l.shot ? img(l.shot.src, l.shot.alt, true) : ""}</div>
+    <div class="pic" data-face="drawn"${l.shot ? " hidden" : ""}>${drawTheme(look, mode)}</div>
+    <figcaption><span data-caption>${l.shot ? `${esc(l.shot.credit ?? `Picture by ${l.author}`)}` : "Drawn from its colors, not a screenshot"}</span>
+      <span class="faces" role="group" aria-label="What to show">${l.shot ? `<button class="btn chip" type="button" data-show="shot" aria-pressed="true">Screenshot</button>` : ""}${["dark", "light"].map((m) => `<button class="btn chip" type="button" data-show="${m}" aria-pressed="${!l.shot && m === mode}"${modes.includes(m) ? "" : " hidden"}>${l.shot ? "Drawn, " : ""}${l.shot ? m : m === "dark" ? "Dark" : "Light"}</button>`).join("")}</span></figcaption>
+  </figure>
+  <div class="more-about">${all.length > 1 ? `
+<section><h2>${all.length} looks</h2><p>Each is its own theme. Pick one and the install line changes with it. The drawings show colors only: backgrounds and effects can differ.</p>
   <div class="looks">${all.map((t, n) => `<button class="look" type="button" data-look="${n}" aria-pressed="${!n}" aria-label="${esc(`${t.name}: ${says(t).toLowerCase()}`)}"><span class="pic">${drawTheme(t, Object.keys(t.modes)[0])}</span><b>${esc(t.name)}</b><small>${says(t)}</small></button>`).join("")}</div></section>` : ""}
-<div class="sec two">
   <section><h2>Its colors</h2><ul class="colors" data-colors>${colorList(look.modes[mode])}</ul></section>
   <section><h2>About the file</h2><dl class="facts">
     <div><dt>Holds</dt><dd>${all.some((t) => t.css) ? "Colors and CSS" : "Colors only"}${all.some((t) => t.image) ? ", with a background picture" : ""}. T3 Code refuses a theme whose CSS loads anything from the internet.</dd></div>
     <div><dt>Pinned at</dt><dd><a class="link" href="${esc(i.repo)}/tree/${i.commit}">${esc(i.repo.slice(19))} at ${i.commit.slice(0, 7)}</a></dd></div>
     <div><dt>Works on</dt><dd>${esc(l.baseVersion)}</dd></div>
     <div><dt>License</dt><dd>${l.license === "Not stated" ? "Not stated. Ask the author before you share a changed copy." : esc(l.license)}</dd></div>
-    <div><dt>Checked</dt><dd>${esc(l.verified)}</dd></div>
+    <div><dt>Checked</dt><dd>${checked(l.verified)}</dd></div>
     <div><dt>On this site</dt><dd>The same colors. Where text would be hard to read, it is shifted a little.</dd></div></dl>
     <p class="sources">${(l.links ?? []).map((x) => `<a href="${esc(x.url)}">${esc(x.label)} ${icons.arrow}</a>`).join("")}<a href="/f/${l.slug}.md">Markdown for agents</a>${report(l.title)}</p></section>
-</div>
+  </div></div>
+</section>
 ${more(l)}
 ${data("looks", all.map((t) => ({ id: t.id, name: t.name, line: themeLine(l, t), prompt: themePrompt(l, t), file: rawUrl(l, t.path), image: t.image ? rawUrl(l, t.image) : null, as: saveAs(l, t), paint: Object.fromEntries(Object.entries(t.modes).map(([m, c]) => [m, paint(c, m)])), colors: Object.fromEntries(Object.entries(t.modes).map(([m, c]) => [m, SHOWN_COLORS.filter(([k]) => c[k]).map(([k, name]) => [name, c[k]])])) })))}`;
   return page({ title: `${l.title}, a theme for T3 Code · T3 Swap`, description: l.summary, path: `/f/${l.slug}/`, body, shot: l.shot?.small ? null : l.shot });
@@ -564,9 +571,8 @@ function detail(l) {
     : n ? `<p class="verdict"><b>${count(n, "file")} to merge on ${compat.version}.</b> Both T3 Code and the author changed ${n === 1 ? "it" : "them"}. Your agent sorts that out, so expect a ${n > 9 ? "long" : "slightly longer"} run.</p>`
     : `<p class="verdict"><b>${cap(fits(0))}.</b> No conflicts when our script tried it.</p>`;
   const body = `
-<section class="piece">
+<section class="piece"><div class="left">
   ${head({ kind: l.kind, title: l.title, by: byLine(l), summary: l.summary, tags: topicsOf(l).map((t) => `<a href="/?tag=${t}#wall">${TOPICS[t].label}</a>`).join("") })}
-  <figure class="stage">${l.shot ? `<div class="pic${l.shot.small ? " mat" : ""}">${img(l.shot.src, l.shot.alt, true)}</div><figcaption><span>${l.shot.credit ? esc(l.shot.credit) : `Picture of ${esc(l.title)}`}</span><a class="link" href="${esc(l.shot.src)}">Open full size</a></figcaption>` : `<div class="pic">${drawPart(l)}</div><figcaption>No picture yet. This is a drawing with ${PART[topicsOf(l)[0]].name} lit up.</figcaption>`}</figure>
   <div class="act">
     ${phone}
     ${copyBtn("btn-p btn-lg", 'data-copy="prompt"', "Copy the prompt")}
@@ -582,9 +588,10 @@ function detail(l) {
     <div><details><summary>Read the prompt</summary><pre class="prompt" id="prompt" tabindex="0">${esc(agentPrompt(l))}</pre></details>
     ${linkBox(agentLink(l))}
     <details><summary>Do it by hand</summary><pre class="prompt" tabindex="0">${diy}</pre></details></div>
-  </div>
-</section>
-<div class="sec two">
+  </div></div>
+  <div class="right">
+  <figure class="stage">${l.shot ? `<div class="pic${l.shot.small ? " mat" : ""}">${img(l.shot.src, l.shot.alt, true)}</div><figcaption><span>${l.shot.credit ? esc(l.shot.credit) : `Picture of ${esc(l.title)}`}</span><a class="link" href="${esc(l.shot.src)}">Open full size</a></figcaption>` : `<div class="pic">${drawPart(l)}</div><figcaption>No picture yet. This is a drawing with ${PART[topicsOf(l)[0]].name} lit up.</figcaption>`}</figure>
+  <div class="more-about">
   <section>${l.features.length ? `<h2>What changes</h2><ul class="list">${l.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
     ${l.notes?.length ? `<h2>Good to know</h2><ul class="list">${l.notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</section>
   <section><h2>Where it comes from</h2>${l.autoUpdated ? `
@@ -598,10 +605,11 @@ function detail(l) {
       <div><dt>Touches</dt><dd>${esc([l.webOnly ? "The web UI only" : "The web UI and shared client code", i.commits && count(i.commits, "commit"), l.files && count(l.files, "file")].filter(Boolean).join(" · "))}</dd></div>
       <div><dt>License</dt><dd>${esc(l.license)}</dd></div>
       ${l.tests?.length ? `<div><dt>Tests</dt><dd>${l.tests.map(esc).join("<br>")}</dd></div>` : ""}
-      ${l.verified ? `<div><dt>Checked</dt><dd>${esc(l.verified)}</dd></div>` : ""}
+      ${l.verified ? `<div><dt>Checked</dt><dd>${checked(l.verified)}</dd></div>` : ""}
     </dl>
     <p class="sources">${sources.map((s) => `<a href="${esc(s.url)}">${esc(s.label)} ${icons.arrow}</a>`).join("")}<a href="/f/${l.slug}.md">Markdown for agents</a>${report(l.title)}</p></section>
-</div>
+  </div></div>
+</section>
 ${more(l)}`;
   return page({ title: `${l.title}, a ${l.kind} for T3 Code · T3 Swap`, description: l.summary, path: `/f/${l.slug}/`, body, shot: l.shot?.small ? null : l.shot });
 }
@@ -609,9 +617,8 @@ ${more(l)}`;
 function spotDetail(s) {
   const path = `/s/${s.handle.toLowerCase()}`, near = hung(spotted, (a, b) => b.date.localeCompare(a.date)).filter((x) => x !== s).sort((a, b) => b.topics.filter((t) => s.topics.includes(t)).length - a.topics.filter((t) => s.topics.includes(t)).length).slice(0, 3);
   const body = `
-<section class="piece" data-kind="spotted">
+<section class="piece" data-kind="spotted"><div class="left">
   ${head({ kind: "spotted", title: s.title, summary: s.caption, by: `${s.avatar ? `<img class="avatar" src="${esc(s.avatar)}" width="24" height="24" alt="" loading="lazy" decoding="async">` : ""}<span>by <a href="${esc(s.url)}">@${esc(s.handle)}</a> on ${siteOf(s)}, ${esc(day(s.date))}</span>`, tags: s.topics.map((t) => `<a href="/?tag=${t}#wall">${TOPICS[t].label}</a>`).join("") })}
-  <figure class="stage"><div class="pic">${img(s.image, `Screenshot of ${s.title} by @${s.handle}`, true)}</div><figcaption><span>Screenshot by @${esc(s.handle)}</span><a class="link" href="${esc(s.image)}">Open full size</a></figcaption></figure>
   <div class="act">
     <p class="verdict"><b>There is no code to install, only this picture.</b> Your agent studies it and builds something like it in your own T3 Code.</p>
     ${phone}
@@ -620,6 +627,9 @@ function spotDetail(s) {
     <div><details><summary>Read the prompt</summary><pre class="prompt" id="prompt" tabindex="0">${esc(spotPrompt(s))}</pre></details>${linkBox(spotLink(s))}</div>
     <p class="sources"><a href="${esc(s.url)}">Their post on ${siteOf(s)} ${icons.arrow}</a>${s.writeup ? `<a href="${esc(s.writeup)}">Their write-up ${icons.arrow}</a>` : ""}<a href="${path}.md">Markdown for agents</a></p>
     <p class="fine">The design and picture are @${esc(s.handle)}'s, shown with credit. Is it yours? <a class="link" href="/submit/">Share the code</a> and it becomes installable, or <a class="link" href="https://github.com/${SOURCE_REPO}/issues/new?title=${encodeURIComponent(`Take down ${s.title}`)}">ask us to take it down</a>.</p>
+  </div></div>
+  <div class="right">
+  <figure class="stage"><div class="pic">${img(s.image, `Screenshot of ${s.title} by @${s.handle}`, true)}</div><figcaption><span>Screenshot by @${esc(s.handle)}</span><a class="link" href="${esc(s.image)}">Open full size</a></figcaption></figure>
   </div>
 </section>
 <section class="sec"><h2>Hanging nearby</h2><div class="wall">${near.map((x) => spotCard(x)).join("")}</div></section>`;
@@ -714,7 +724,13 @@ put("submit/index.html", submit());
 put("llms.txt", llms());
 cpSync(join(root, "data/answers.json"), join(out, "answers.json")); // what the queue answered (scripts/queue.mjs), for the share page
 // What app.js needs to put any theme on the site. The order is the one its arrows go through.
-put("wear.json", JSON.stringify(Object.fromEntries(themes.map((l) => [l.slug, { name: l.title, by: l.author, pic: l.shot ? [l.shot.src, ...sizeOf(l.shot.src), l.shot.alt] : null, looks: l.install.themes.map((t) => [t.id, t.name, Object.fromEntries(Object.entries(t.modes).map(([m, c]) => [m, wear(c, m)]))]) }]))));
+put("wear.json", JSON.stringify({
+  tags: { dark: "Dark", light: "Light", ...Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.label])) },
+  themes: Object.fromEntries(themes.map((l) => [l.slug, {
+    name: shortName(l), by: l.author, tags: topicsOf(l), pic: l.shot ? [l.shot.src, ...sizeOf(l.shot.src), l.shot.alt] : null,
+    looks: l.install.themes.map((t) => [t.id, t.name, Object.fromEntries(Object.entries(t.modes).map(([m, c]) => [m, wear(c, m)]))]),
+  }])),
+}));
 for (const l of listings) {
   put(`f/${l.slug}/index.html`, l.kind === "theme" ? themeDetail(l) : detail(l));
   put(`f/${l.slug}.md`, l.kind === "theme" ? themeMarkdown(l) : markdown(l));

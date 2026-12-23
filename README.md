@@ -29,7 +29,8 @@ piece is for you:
 | **Component** | A change to one part: the sidebar, the message box, usage | The same |
 | **Spotted** | Only a picture somebody posted, with no code | A rebuild. The prompt gives your agent the picture, and it builds something like it |
 
-**Try on** puts a theme's colors on the whole site, so you can see it before you install it.
+**Try on** puts a theme's colors on the whole site, so you can see it before you install it. The strip on the home page and
+the drawer behind "All themes", which opens on every page, hold all of them.
 
 ## How to get one
 
@@ -239,6 +240,7 @@ Three jobs, so that nothing which reads strangers' text can also write:
 1. **Collect** reads GitHub and puts each waiting item in a folder of plain text files. Nobody's code is run.
 2. **Decide** asks Claude about each folder. It can read those files and nothing else: no shell, no network tools, no write
    access. For anything that would be published, a second Claude tries to prove the first one wrong, and a "no" stops it.
+   If the only problem is the first one's own wording, it gets one chance to correct it.
 3. **Apply** has write access and no AI. It checks again who asked and what may change, runs the site checks, commits,
    pushes, and only then answers.
 
@@ -255,7 +257,7 @@ What it may do, and for whom:
 | A demo with no code | Not the queue's: Spotted is picked by hand (`node scripts/submissions.mjs inbox` lists them) |
 | Anything else, or in doubt | Labelled `needs-nihar` and left alone until the owner writes there. A pull request with that label is handled by hand |
 
-An entry it wrote says "Checked by an AI agent … not reviewed by a person". It takes 4 items per run and asks Claude about
+An entry it wrote says "Checked by an AI agent … not reviewed by a person". It takes 4 items per run, starts the next run itself when more are waiting, and asks Claude about
 at most 24 a day, 6 per person, and the form always leaves 8 of those for the rest. If Claude or GitHub is down, items wait. It needs one secret, `CLAUDE_CODE_OAUTH_TOKEN`
 (from `claude setup-token`); a run ends red when that token stops working.
 

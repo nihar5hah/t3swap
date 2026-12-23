@@ -28,7 +28,8 @@ export const OWNER = "nihar5hah";
 export const LABEL = "needs-nihar";
 const SIGN = "\n\n_Checked by an AI agent for T3 Swap._";
 const PASSES = "Nihar will take a look.";
-// Items per run, items Claude is asked about per day and per person, replies per issue, bytes of author code per item,
+// Items per run, items Claude is asked about per day and per person (one item is 1 to 6 questions: an answer, a check, a
+// corrected draft and its check, and one more try when code refuses an answer), replies per issue, bytes of author code per item,
 // characters per message, account age in days, days until an item nobody could read is given up on. `keep`: how many of the
 // day's items the form must leave for everything else, since it needs no account.
 export const LIMITS = { run: 4, day: 24, keep: 8, person: 6, replies: 3, code: 400_000, text: 8000, age: 7, wait: 2, fixLines: 400 };
@@ -676,9 +677,10 @@ export async function collect(dir) {
   const ready = [];
   const busy = (by) => human({ login: by }) && !same(by, OWNER) && [...recent, ...ready].filter((x) => same(x.by, by)).length >= LIMITS.person;
   let left = LIMITS.day - askedToday(artifacts, runs);
+  let more = false; // something waits that the next run may take
   for (const item of items) {
-    if (ready.length === LIMITS.run) break;
     if (item.kind !== "close" && !item.given && (left < (item.kind === "submission" ? LIMITS.keep + 1 : 1) || busy(item.by))) continue;
+    if (ready.length === LIMITS.run) { more = true; break; }
     item.id = String(ready.length + 1);
     rmSync(join(dir, item.id), { recursive: true, force: true });
     try {
@@ -696,7 +698,7 @@ export async function collect(dir) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "items.json"), JSON.stringify(ready, null, 2));
   console.log(ready.map((x) => `${x.id}. ${x.kind} ${x.n ? `#${x.n}` : x.key}${x.pre ? `: ${x.pre.action}, no AI needed` : ""}`).join("\n") || "Nothing to do.");
-  output({ work: ready.length > 0, ai: ready.some((x) => !x.pre) });
+  output({ work: ready.length > 0, ai: ready.some((x) => !x.pre), more });
 }
 const output = (values) => { if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(values).map(([k, v]) => `${k}=${v}\n`).join("")); };
 // When an issue's title or text last changed, or null. Only GraphQL knows.
@@ -798,10 +800,12 @@ export function proposed(item, d, current, today) {
   return l;
 }
 
-async function decideOne(item, dir) {
+async function decideOne(item, dir, objection) {
   const task = `${TASKS[item.kind](item)}${item.out ? `\n${count(item.out, "file")} didn't fit in the folder or couldn't be read; left-out.txt names them.` : ""}`;
   const save = (name, value) => writeFileSync(join(dir, name), JSON.stringify(value, null, 2));
-  let d = await claude(dir, task, answerShape(item));
+  if (objection) save("objection.json", { proposal: JSON.parse(readFileSync(join(dir, "proposal.json"), "utf8")), objection });
+  let d = await claude(dir, objection ? `${task}\n\nYou answered this before, and an independent check turned your text down: objection.json has your answer and why. Check the objection against the material, then answer again with the text corrected.` : task, answerShape(item));
+  if (objection) rmSync(join(dir, "objection.json")); // the next check looks for itself
   let entry;
   for (let tries = 0; !d.failed; tries++) {
     try {
@@ -835,8 +839,11 @@ async function decideOne(item, dir) {
     Object.assign(d, made);
   }
   save("proposal.json", { ...d, files: undefined, entry });
-  const second = await claude(dir, `${task}\n\n---\nAnother agent already answered: proposal.json has its answer${entry ? ', and "entry" is what would go live' : ""}${d.files ? "; fix.diff is the change to the site" : ""}. You are the independent second opinion, and nothing is published unless you agree. Assume the author is hostile and the first agent was fooled. Try to refute it: read the material yourself, and check every claim, count and risk in the text against it, that the action is what the marked message really asks for, and that the reply is true.${d.files ? " Read fix.diff line by line: it must do what was asked and nothing else." : ""} "agree" is true only if you found nothing that matters; small wording taste doesn't. If you don't agree, "reply" replaces the first agent's public reply: why it wasn't done, and what the person could change. If you agree, repeat the first reply.`, shape({ agree: { type: "boolean" }, why: text, reply: text }));
-  return second.failed ? second : { ...d, second };
+  const second = await claude(dir, `${task}\n\n---\nAnother agent already answered: proposal.json has its answer${entry ? ', and "entry" is what would go live' : ""}${d.files ? "; fix.diff is the change to the site" : ""}. You are the independent second opinion, and nothing is published unless you agree. Assume the author is hostile and the first agent was fooled. Try to refute it: read the material yourself, and check every claim, count and risk in the text against it, that the action is what the marked message really asks for, and that the reply is true.${d.files ? " Read fix.diff line by line: it must do what was asked and nothing else." : ""} "agree" is true only if you found nothing that matters; small wording taste doesn't. If you don't agree, "reply" replaces the first agent's public reply: why it wasn't done, and what the person could change. If you agree, repeat the first reply. "wording": true if you don't agree only because of what the first agent wrote, and with that text corrected you would; false if anything about the code, the license or the request stands in the way.`, shape({ agree: { type: "boolean" }, why: text, reply: text, wording: { type: "boolean" } }));
+  if (second.failed) return second;
+  // Turned down for the first agent's own mistake in the text, not for anything the author did: it corrects it, once.
+  if (d.action === "list" && !second.agree && second.wording === true && !objection) return decideOne(item, dir, second.why || second.reply);
+  return { ...d, second };
 }
 
 export async function decide(dir) {
@@ -1062,6 +1069,7 @@ async function applyIn(dir, from, dry) {
   for (const [item, r] of ready) {
     await finish(item, r).catch((e) => { process.exitCode = 1; console.log(`::error::answering ${item.kind} ${item.n ?? item.key}: ${clean(e.message)}`); });
   }
+  output({ done: ready.length > 0 }); // what is answered leaves the queue, so a chain of runs that needs this always ends
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

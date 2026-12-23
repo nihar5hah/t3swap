@@ -1682,7 +1682,7 @@
       "It needs an OpenBot account. You sign in with an email code, and chats then go between T3 Code and your OpenBot hosts through OpenBot's servers (api.openbot.run, a signal socket and WebRTC). Those parts run from OpenBot's own code, which T3 Swap did not review.",
       "A small connector runs on your computer outside T3 Code. It starts at login (a launchd agent on macOS, a systemd user service on Linux), listens on 127.0.0.1 port 28425 and passes only OpenBot's sign-in, directory and remote routes to api.openbot.run. It keeps no token of its own and takes requests from T3 Code and from local pages on 127.0.0.1 or localhost. The installer has an --uninstall flag.",
       "The build downloads OpenBot's source at v0.91.1 and builds it with bun. The author's README says OpenBot is under the PolyForm Noncommercial License, so check its terms before commercial use.",
-      "The repository states no licence of its own. The author said yes to being listed here. Ask him before reusing his code elsewhere.",
+      "The repository states no licence of its own. The author said yes to being listed here. Ask them before reusing their code elsewhere.",
       "It builds on T3 Code Nightly 0.1.18-nightly.20261221.6574 only, so another version means a rebuild at the author's pin or a new port. It adds a sidebar section, a route and a provider, and its setup fetches its own copy of T3 Code to build from.",
       "The optional Compact Sidebar theme is by Wojciech Sacewicz and is a separate theme file.",
       "Pinned to commit cb87b55723 from 2026-12-22. The repository is new and its author is still pushing, so newer commits are not reviewed here and auto-update is off.",

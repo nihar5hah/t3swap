@@ -11,9 +11,12 @@ const keep = (store, key, value) => { try { store().setItem(key, JSON.stringify(
 const session = () => sessionStorage, local = () => localStorage;
 
 // --- Trying a theme on: the whole site takes its colors and keeps them. `worn` is { t: listing, v: look, m: mode, c: colors,
-// name, other: whether it has the other mode too }. The closet has every theme's colors and comes when first needed.
-let closet = null;
-const openCloset = async () => (closet ??= await fetch("/wear.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+// name, look: its name when the listing has several, other: whether it has the other mode too }. The closet has every theme's colors and comes when first needed.
+let closet = null, tags = null;
+const openCloset = async () => {
+  if (!closet) ({ themes: closet, tags } = await fetch("/wear.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  return closet;
+};
 
 // A circle cut out of square pixels, as a polygon. Used frame by frame, so the edge moves in whole cells.
 function pixelDisc(x, y, r, cell) {
@@ -25,38 +28,63 @@ function pixelDisc(x, y, r, cell) {
   }
   return `polygon(${[...right, ...left.reverse()].map(([p, q]) => `${p}px ${q}px`).join(",")})`;
 }
+let dressing = null;
 async function dress(next, from) {
   if (next) {
     let theme;
     try { theme = (await openCloset())[next.t]; if (!theme) throw new Error("gone"); } catch { return say("Could not load that theme. Please try again."); }
     const [v, look, modes] = theme.looks.find(([id]) => id === next.v) ?? theme.looks[0];
     const m = modes[next.m] ? next.m : Object.keys(modes)[0];
-    next = { ...next, v, m, c: modes[m], name: theme.looks.length > 1 ? look : theme.name, other: Object.keys(modes).length > 1 };
+    next = { ...next, v, m, c: modes[m], name: theme.name, look: theme.looks.length > 1 && look !== theme.name ? look : "", other: Object.keys(modes).length > 1 };
   }
   const put = () => {
     worn = next;
     dressUp(worn);
     keep(local, "t3swap-wear", worn);
     showWorn();
-    say(worn ? `Wearing ${worn.name}` : "Back in this site's own colors");
+    say(worn ? `Wearing ${[worn.name, worn.look].filter(Boolean).join(", ")}` : "Back in this site's own colors");
   };
   if (!document.startViewTransition || calm.matches || document.hidden) return put();
   const box = from?.getBoundingClientRect(), x = box ? box.left + box.width / 2 : innerWidth / 2, y = box ? box.top + box.height / 2 : innerHeight;
   root.classList.add("dressing");
-  const change = document.startViewTransition(put);
+  const change = (dressing = document.startViewTransition(put));
   try {
     await change.ready;
     const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 80, cell = Math.max(28, Math.round(innerWidth / 26)), N = 20;
     root.animate({ clipPath: Array.from({ length: N }, (_, i) => pixelDisc(x, y, cell + far * (i / (N - 1)) ** 1.35, cell)) }, { duration: 560, easing: "linear", pseudoElement: "::view-transition-new(root)" });
     await change.finished;
-  } catch {} finally { root.classList.remove("dressing"); }
+  } catch {} finally { if (dressing === change) root.classList.remove("dressing"); } // else the next one is running already
 }
+// `step`: how far along the themes to go; without it, to any other one.
 async function flip(step, from) {
   try { await openCloset(); } catch { return say("Could not load the themes. Please try again."); }
-  const all = Object.keys(closet), i = all.indexOf(worn?.t);
-  dress({ t: all[(i + step + all.length) % all.length] }, from);
+  const all = Object.keys(closet), i = all.indexOf(worn?.t), t = all[(i + (step ?? 1 + Math.floor(Math.random() * (all.length - 1))) + all.length) % all.length];
+  if (!step) from = (await spin(t)) ?? from;
+  dress({ t }, from);
 }
-const isWorn = (b) => worn?.t === b.dataset.try && (!b.dataset.v || worn.v === b.dataset.v);
+// The strip runs past the themes like a slot machine and stops at the one it picked.
+let spinning = 0;
+function spin(t) {
+  const strip = $(".strip"), pick = $(`.strip [data-try="${t}"]`), turn = ++spinning;
+  if (calm.matches || document.hidden || !pick) return null;
+  const start = performance.now(), a = strip.scrollLeft, b = Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, pick.offsetLeft - (strip.clientWidth - pick.offsetWidth) / 2));
+  return new Promise((done) => {
+    const step = (now) => {
+      if (turn !== spinning) return done(pick);
+      const k = Math.min(1, (now - start) / 1100);
+      strip.scrollLeft = a + (b - a) * (1 - (1 - k) ** 4);
+      if (k < 1) requestAnimationFrame(step);
+      else done(pick);
+    };
+    requestAnimationFrame(step);
+  });
+}
+const isWorn = (b) => worn?.t === b.dataset.try && (!b.dataset.v || worn.v === b.dataset.v) && (!b.dataset.m || worn.m === b.dataset.m);
+// Null in a browser without popovers, which doesn't know the selector either.
+const openDrawer = () => (HTMLElement.prototype.showPopover ? $(".wardrobe:popover-open") : null);
+const button = (act, props, ...children) => { const b = make("button", { type: "button", className: "btn", ...props }, ...children); b.dataset.do = act; return b; };
+const MINI = { c: 0, s: 1, r: 3, t: 5, m: 6, a: 7 }; // as mini() in look.mjs
+const thumb = (c) => { const i = make("i", { className: "mini" }); for (const k in MINI) i.style.setProperty(`--${k}`, c[MINI[k]]); return i; };
 function showWorn() {
   $('meta[name="theme-color"]').content = worn?.c[0] ?? "#090714";
   document.body.classList.toggle("dressed", !!worn);
@@ -64,56 +92,328 @@ function showWorn() {
   if (!worn) bar?.remove();
   else {
     const focused = bar?.contains(document.activeElement) && document.activeElement.dataset.do;
-    if (!bar) document.body.append(bar = make("section", { className: "wearing", ariaLabel: "The theme this site is wearing" }));
+    if (!bar) (openDrawer() ?? document.body).append(bar = make("section", { className: "wearing", ariaLabel: "The theme this site is wearing" }));
     const other = worn.m === "dark" ? "light" : "dark", page = `/f/${worn.t}/`;
-    const button = (act, text, props = {}) => { const b = make("button", { type: "button", className: "btn", textContent: text, ...props }); b.dataset.do = act; return b; };
     bar.replaceChildren(
-      button("prev", "\u2190", { className: "btn ar", ariaLabel: "Previous theme" }),
-      make("p", {}, make("small", { textContent: "Wearing" }), make("b", { textContent: worn.name })),
-      button("next", "\u2192", { className: "btn ar", ariaLabel: "Next theme" }), make("hr"),
-      ...(worn.other ? [button("mode", other === "light" ? "Light" : "Dark")] : []),
+      button("prev", { className: "btn ar", ariaLabel: "Previous theme" }, "\u2190"),
+      button("wardrobe", { className: "btn now", ariaLabel: `Wearing ${worn.name}. Choose another theme`, ariaHasPopup: "dialog" }, thumb(worn.c), make("span", {}, make("small", { textContent: worn.look || "Wearing" }), make("b", { textContent: worn.name }))),
+      button("next", { className: "btn ar", ariaLabel: "Next theme" }, "\u2192"), make("hr"),
+      ...(worn.other ? [button(other, {}, other === "light" ? "Light" : "Dark")] : []),
       ...(location.pathname === page ? [] : [make("a", { className: "btn btn-p", href: page, textContent: "Get it" })]),
-      button("off", "Take off"),
+      button("off", {}, "Take off"),
     );
-    if (focused) $(`[data-do="${focused}"]`, bar)?.focus();
+    // The Dark button is the Light button after a press.
+    if (focused) ($(`[data-do="${focused}"]`, bar) ?? $(`[data-do="${{ dark: "light", light: "dark" }[focused]}"]`, bar) ?? $(".now", bar)).focus();
   }
   for (const b of $$("[data-try]")) {
-    b.dataset.say ??= b.textContent;
     const on = isWorn(b);
     b.setAttribute("aria-pressed", on);
-    if (!b.matches(".spine")) b.textContent = on ? "Wearing it" : b.dataset.say;
+    if (b.matches(".pick")) continue;
+    b.dataset.say ??= b.textContent;
+    b.textContent = on ? "Wearing it" : b.dataset.say;
   }
+  // Keep the worn one in sight, on the strip only when the pointer is elsewhere: another theme would slide under it.
+  $('.picks [aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+  const pick = $('.strip [aria-pressed="true"]'), strip = pick?.parentElement;
+  if (pick && !strip.matches(":hover") && (pick.offsetLeft < strip.scrollLeft || pick.offsetLeft + pick.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollTo({ left: pick.offsetLeft - (strip.clientWidth - pick.offsetWidth) / 2, behavior: calm.matches ? "auto" : "smooth" });
   mirror();
   dispatchEvent(new Event("dressed"));
 }
+const inMode = (m) => (b) => dress({ ...(worn ?? { t: $(".strip .pick").dataset.try }), m }, b);
+const ACTS = {
+  prev: (b) => flip(-1, b), next: (b) => flip(1, b), surprise: (b) => flip(undefined, b), dark: inMode("dark"), light: inMode("light"), wardrobe,
+  off: (b) => { const home = b.closest("[data-mirror]"); dress(null, b); (home ? $(".strip .pick") : $(".pick", openDrawer() ?? make("i")) ?? $(".brand")).focus({ preventScroll: true }); },
+};
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-try], [data-do]");
   if (!b) return;
+  if (b.dataset.try && e.detail > 1) return; // a double click would put it on and take it off again
   if (b.dataset.try) return dress(isWorn(b) ? null : { t: b.dataset.try, v: b.dataset.v, m: b.dataset.m }, b);
-  ({ prev: () => flip(-1, b), next: () => flip(1, b), mode: () => dress({ ...worn, m: worn.m === "dark" ? "light" : "dark" }, b), off: () => { dress(null, b); $(".brand").focus({ preventScroll: true }); } })[b.dataset.do]();
+  ACTS[b.dataset.do](b);
 });
-// The big picture on the home page: the theme you are wearing, or the one it opened with.
+
+// The big picture on the home page: the theme you point at, else the one you are wearing, else the one it opened with.
 const glass = $("[data-mirror]"), asOpened = glass && [...glass.cloneNode(true).children];
+let peek = null;
 async function mirror() {
   if (!glass) return;
-  if (!worn) return glass.replaceChildren(...asOpened.map((x) => x.cloneNode(true)));
+  if (!worn && !peek) {
+    if (!$(".pic", glass).dataset.key) return; // still as it opened
+    const old = $(".pic img", glass);
+    glass.replaceChildren(...asOpened.map((x) => x.cloneNode(true)));
+    return dither($(".pic", glass), old);
+  }
   try { await openCloset(); } catch { return; }
-  const theme = worn && closet[worn.t]; // another press may have changed it meanwhile
+  // Another press may have changed these meanwhile.
+  const t = peek ?? worn?.t, theme = closet[t];
   if (!theme) return;
+  const on = worn?.t === t, [id, look, modes] = (on && theme.looks.find(([v]) => v === worn.v)) || theme.looks[0], first = Object.keys(theme.looks[0][2])[0], m = on ? worn.m : first;
   // A screenshot shows one look, so any other look or mode is drawn.
-  const shot = worn.v === theme.looks[0][0] && worn.m === Object.keys(theme.looks[0][2])[0] && theme.pic;
-  $(".pic", glass).replaceChildren(shot ? make("img", { src: shot[0], width: shot[1], height: shot[2], alt: shot[3] }) : $("#tw").content.cloneNode(true));
-  $("figcaption b", glass).textContent = worn.name;
-  $("small", glass).textContent = `By ${theme.by}${shot ? "" : ". Drawn from its colors, not a screenshot"}`;
-  Object.assign($("a", glass), { href: `/f/${worn.t}/`, className: "btn btn-p" });
+  const shot = id === theme.looks[0][0] && m === first && theme.pic, pic = $(".pic", glass);
+  const key = `${t} ${id} ${m}`, old = $("img", pic), next = shot ? make("img", { src: shot[0], width: shot[1], height: shot[2], alt: shot[3] }) : $("#tw").content.cloneNode(true);
+  if (pic.dataset.key !== key) {
+    pic.dataset.key = key;
+    // The old picture stays until the new one is ready, for a second at most.
+    if (shot) await Promise.race([next.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1000))]);
+    if (pic.dataset.key !== key || !pic.isConnected) return;
+    WEAR.forEach((name, i) => pic.style.setProperty(name, modes[m][i])); // the drawing takes its colors from here
+    pic.replaceChildren(next);
+    dither(pic, old);
+  }
+  $("figcaption b", glass).textContent = theme.name;
+  $("small", glass).textContent = `${on && worn.look ? `${look}. ` : ""}By ${theme.by}${shot ? "" : ". Drawn from its colors, not a screenshot"}`;
+  $(".modes", glass).hidden = Object.keys(modes).length < 2;
+  for (const b of $$(".modes button", glass)) b.setAttribute("aria-pressed", on && b.dataset.do === m);
+  $('[data-do="off"]', glass).hidden = !on;
+  Object.assign($("a", glass), { href: `/f/${t}/`, className: on ? "btn btn-p" : "btn" });
 }
 
-// --- The pixel nebula, in whatever color the site is wearing. Still under reduced motion, paused offscreen.
+// One stop for the Tab key, arrow keys inside: for the strip and the wardrobe.
+function rove(box) {
+  box.addEventListener("focusin", (e) => { const b = e.target.closest(".pick"); if (b) for (const x of $$(".pick", box)) x.tabIndex = x === b ? 0 : -1; });
+  box.addEventListener("keydown", (e) => {
+    const all = $$(".pick", box), i = all.indexOf(e.target.closest(".pick"));
+    if (i < 0 || e.metaKey || e.ctrlKey || e.altKey) return;
+    const perRow = Math.max(1, all.filter((x) => x.offsetTop === all[0].offsetTop).length), step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -perRow, ArrowDown: perRow, Home: -i, End: all.length - 1 - i }[e.key];
+    if (step === undefined || (perRow === all.length && /Up|Down/.test(e.key))) return;
+    e.preventDefault();
+    all[i + step]?.focus();
+  });
+}
+const strip = $(".strip");
+if (strip) {
+  rove(strip);
+  let wait = 0;
+  const look = (t, after) => { clearTimeout(wait); wait = setTimeout(() => { if (peek !== t) { peek = t; mirror(); } }, after); };
+  strip.addEventListener("pointerover", (e) => { const b = e.pointerType === "mouse" && e.target.closest(".pick"); if (b) look(b.dataset.try, 90); });
+  strip.addEventListener("pointerleave", () => look(null, 160));
+  strip.addEventListener("focusin", (e) => { if (e.target.matches(".pick:focus-visible")) look(e.target.dataset.try, 90); });
+  strip.addEventListener("focusout", () => look(null, 160));
+  for (const b of $$("[data-slide]")) b.addEventListener("click", () => strip.scrollBy({ left: b.dataset.slide * strip.clientWidth * 0.85, behavior: calm.matches ? "auto" : "smooth" }));
+  // The picture has its own switches, so the bar at the bottom waits until you scroll away from it.
+  new IntersectionObserver(([e]) => document.body.classList.toggle("at-mirror", e.intersectionRatio > 0.3), { threshold: [0, 0.3, 0.6] }).observe(glass);
+}
+
+// The wardrobe: every theme, with a search and filters, in a drawer over the bottom of any page. The page stays in sight, so
+// you see each one on the site as you press it.
+async function wardrobe() {
+  if (!HTMLElement.prototype.showPopover) return void (location.href = "/?kind=theme#wall");
+  try { await openCloset(); } catch { return say("Could not load the themes. Please try again."); }
+  let drawer = $(".wardrobe");
+  if (!drawer) {
+    const find = make("input", { type: "search", placeholder: "Find a theme", autocomplete: "off", spellcheck: false, ariaLabel: "Find a theme" }), count = make("p", { className: "sr", role: "status" }), grid = make("div", { className: "picks" });
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-label", "Themes. Arrow keys move between them.");
+    let tag = "";
+    const has = (theme, k) => (k === "dark" || k === "light" ? theme.looks.some(([, , modes]) => modes[k]) : theme.tags.includes(k));
+    const chips = ["", ...Object.keys(tags)].filter((k) => !k || Object.values(closet).some((x) => has(x, k))).map((k) => { const b = make("button", { type: "button", className: "btn chip", textContent: k ? tags[k] : "All" }); b.onclick = () => { tag = k; fill(); }; b.dataset.only = k; return b; });
+    const fill = () => {
+      const words = find.value.toLowerCase().split(/\s+/).filter(Boolean), mode = tag === "dark" || tag === "light" ? tag : null;
+      const hits = Object.entries(closet).filter(([, x]) => (!tag || has(x, tag)) && words.every((w) => [x.name, x.by, ...x.looks.map(([, name]) => name), ...x.tags.map((k) => tags[k])].join(" ").toLowerCase().includes(w)));
+      for (const b of chips) b.setAttribute("aria-pressed", b.dataset.only === tag);
+      grid.replaceChildren(...hits.map(([t, x], i) => {
+        // Filtered to dark or light, a theme shows and puts on its first look that has it.
+        const [v, , modes] = (mode && x.looks.find((l) => l[2][mode])) || x.looks[0], m = mode ?? Object.keys(modes)[0];
+        const b = make("button", { type: "button", className: "pick", tabIndex: i ? -1 : 0 }, thumb(modes[m]), make("span", { textContent: x.name }));
+        Object.assign(b.dataset, { try: t, ...(mode ? { v, m } : {}) });
+        b.setAttribute("aria-pressed", isWorn(b));
+        return b;
+      }));
+      if (!hits.length) grid.append(make("p", { textContent: "No theme like that. Try a shorter word." }));
+      count.textContent = `${hits.length} themes`;
+      grid.scrollTop = 0;
+    };
+    const close = make("button", { type: "button", className: "btn ar", ariaLabel: "Close", textContent: "\u00d7" });
+    close.onclick = () => drawer.hidePopover();
+    drawer = make("div", { className: "wardrobe", popover: "auto", role: "dialog", ariaLabel: "All themes" }, make("div", { className: "wardrobe-head" }, make("h2", { textContent: "All themes" }), find, close), make("div", { className: "chips" }, ...chips), count, grid);
+    find.addEventListener("input", fill);
+    rove(grid);
+    fill();
+    // The bar with the worn theme moves in while the drawer is open, and back when it closes.
+    drawer.addEventListener("toggle", (e) => { const bar = $(".wearing"); if (bar) (e.newState === "open" ? drawer : document.body).append(bar);
+      if (e.newState !== "open" && (document.activeElement === document.body || drawer.contains(document.activeElement))) (bar ? $(".now", bar) : $(".strip .pick") ?? $(".brand")).focus({ preventScroll: true }); });
+    document.body.append(drawer);
+  }
+  drawer.showPopover();
+  const now = $('.pick[aria-pressed="true"]', drawer) ?? $(".pick", drawer);
+  now?.focus({ preventScroll: true });
+  now?.scrollIntoView({ block: "nearest" });
+}
+
+// --- Effects, all in the same square pixels and in the colors the site is wearing. None of them under reduced motion, and
+// none that runs while nothing happens.
+const CELL = 8;
 const hash = (x, y) => {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
+const accent = () => getComputedStyle(root).getPropertyValue("--accent-ink");
+
+// The matrix behind every page: squares light up along the pointer's path and fade, and a press sends a ring through them.
+let ring = () => {};
+if (!calm.matches) {
+  const canvas = make("canvas", { className: "matrix", ariaHidden: "true" }), ctx = canvas.getContext("2d");
+  document.body.prepend(canvas);
+  let cols = 0, rows = 0, heat = new Float32Array(0), rings = [], px = null, py = 0, raf = 0, last = 0, color = accent();
+  const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; cols = Math.ceil(innerWidth / CELL); rows = Math.ceil(innerHeight / CELL) + 1; heat = new Float32Array(cols * rows); };
+  const warm = (x, y, reach, most) => {
+    const c0 = Math.max(0, Math.floor((x - reach) / CELL)), c1 = Math.min(cols - 1, Math.floor((x + reach) / CELL)), r0 = Math.max(0, Math.floor((y - reach) / CELL)), r1 = Math.min(rows - 1, Math.floor((y + reach) / CELL));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const d = Math.hypot(c * CELL - x, r * CELL - y) / reach;
+      // Uneven on purpose, so it reads as pixels and not as a spotlight.
+      if (d < 1) heat[r * cols + c] = Math.max(heat[r * cols + c], most * (1 - d) ** 1.5 * (0.35 + 0.65 * hash(c, r)));
+    }
+  };
+  const draw = (now) => {
+    const fade = 0.93 ** Math.min(4, (now - last) / 16.7); // the same on a fast screen
+    last = now;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = color;
+    rings = rings.filter((x) => now - x.t < 900);
+    for (const { x, y, t } of rings) {
+      const age = (now - t) / 900, far = age * 420;
+      for (let a = 0, n = Math.max(12, (far * 6.28) / CELL); a < n; a++) {
+        const c = Math.floor((x + Math.cos((a / n) * 6.283) * far) / CELL), w = Math.floor((y + Math.sin((a / n) * 6.283) * far) / CELL);
+        if (c >= 0 && c < cols && w >= 0 && w < rows) heat[w * cols + c] = Math.max(heat[w * cols + c], (1 - age) * (0.3 + 0.7 * hash(c, w)));
+      }
+    }
+    // The squares belong to the page, so they keep to its grid while it scrolls.
+    const off = -(scrollY % CELL);
+    let live = rings.length > 0;
+    for (let i = 0; i < heat.length; i++) {
+      if (heat[i] < 0.02) continue;
+      live = true;
+      ctx.globalAlpha = heat[i] * 0.4;
+      ctx.fillRect((i % cols) * CELL, Math.floor(i / cols) * CELL + off, CELL - 2, CELL - 2);
+      heat[i] *= fade;
+    }
+    raf = live ? requestAnimationFrame(draw) : 0;
+  };
+  const wake = () => { raf ||= requestAnimationFrame(draw); };
+  ring = (x, y) => { rings.push({ x, y, t: performance.now() }); wake(); };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const steps = px === null ? 1 : Math.min(12, Math.ceil(Math.hypot(e.clientX - px, e.clientY - py) / 24));
+    for (let i = 1; i <= steps; i++) warm((px ?? e.clientX) + (e.clientX - (px ?? e.clientX)) * (i / steps), (px === null ? e.clientY : py) + (e.clientY - (px === null ? e.clientY : py)) * (i / steps), 72, 0.8);
+    [px, py] = [e.clientX, e.clientY];
+    wake();
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { px = null; });
+  addEventListener("pointerdown", (e) => ring(e.clientX, e.clientY), { passive: true });
+  addEventListener("resize", size);
+  addEventListener("dressed", () => { color = accent(); });
+  size();
+}
+
+// A picture comes in square by square, in the order of a dither pattern. `old`: what was there before, an image; without
+// one it comes out of the plain ground.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function dither(pic, old) {
+  if (calm.matches || document.hidden || !pic.clientWidth) return;
+  $(".dither", pic)?.remove();
+  const w = pic.clientWidth, h = pic.clientHeight, cell = Math.max(10, Math.round(w / 44)), cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+  const canvas = make("canvas", { className: "dither", width: w, height: h }), ctx = canvas.getContext("2d");
+  if (old?.naturalWidth) {
+    // As object-fit: cover from the top left shows it.
+    const k = Math.max(w / old.naturalWidth, h / old.naturalHeight);
+    ctx.drawImage(old, 0, 0, w / k, h / k, 0, 0, w, h);
+  } else {
+    ctx.fillStyle = getComputedStyle(pic).backgroundColor;
+    ctx.fillRect(0, 0, w, h);
+  }
+  pic.append(canvas);
+  const left = Array.from({ length: cols * rows }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return [((c + r) / (cols + rows)) * 0.6 + (BAYER[(r % 4) * 4 + (c % 4)] / 16) * 0.4, c * cell, r * cell]; }).sort((a, b) => b[0] - a[0]);
+  const start = performance.now();
+  const step = (now) => {
+    const t = (now - start) / 460;
+    while (left.length && left.at(-1)[0] <= t) { const [, x, y] = left.pop(); ctx.clearRect(x, y, cell, cell); }
+    if (left.length && canvas.isConnected) requestAnimationFrame(step);
+    else canvas.remove();
+  };
+  requestAnimationFrame(step);
+}
+// On the wall, each one does so the first time you see it.
+if (!calm.matches && "IntersectionObserver" in window) {
+  const first = new IntersectionObserver((seen) => {
+    for (const { isIntersecting, target: pic } of seen) {
+      if (!isIntersecting) continue;
+      first.unobserve(pic);
+      const image = $("img", pic), show = () => { image.style.opacity = ""; dither(pic); };
+      if (image.complete) show();
+      else image.onload = image.onerror = show;
+    }
+  }, { threshold: 0.1 });
+  for (const image of $$('.work .pic > img[loading="lazy"]')) { image.style.opacity = 0; first.observe(image.parentElement); }
+}
+
+// A few pixels fly off a button that did its job.
+function burst(el) {
+  if (calm.matches) return;
+  const box = el.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * 6.283 + Math.random() * 0.4, far = 34 + Math.random() * 46, bit = make("i", { className: "bit" });
+    bit.style.cssText = `left:${x + Math.cos(a) * box.width * 0.4}px;top:${y + Math.sin(a) * box.height * 0.4}px`;
+    (openDrawer() ?? document.body).append(bit);
+    const to = `${Math.round((Math.cos(a) * far) / CELL) * CELL}px ${Math.round((Math.sin(a) * far) / CELL) * CELL}px`;
+    bit.animate({ translate: ["0 0", to], opacity: [1, 0] }, { duration: 420 + Math.random() * 260, easing: "cubic-bezier(.16, 1, .3, 1)" }).finished.then(() => bit.remove(), () => bit.remove());
+  }
+}
+
+// The sign at the end of every page: the name in pixels. They move out of the pointer's way and spring back.
+{
+  const canvas = $(".sign"), ctx = canvas.getContext("2d");
+  let bits = [], cell = 8, mx = -999, my = -999, raf = 0, last = 0, seen = false;
+  const lay = () => {
+    const w = canvas.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2), probe = make("canvas", { width: 400, height: 40 }).getContext("2d", { willReadFrequently: true });
+    probe.font = '500 32px "Geist Pixel"';
+    probe.textBaseline = "top";
+    probe.fillText("T3 Swap", 0, 4);
+    const { data } = probe.getImageData(0, 0, 400, 40), on = [];
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 400; x++) if (data[(y * 400 + x) * 4 + 3] > 127) on.push([x, y]);
+    if (!on.length || !w) return;
+    const x0 = Math.min(...on.map((p) => p[0])), x1 = Math.max(...on.map((p) => p[0])), y0 = Math.min(...on.map((p) => p[1])), y1 = Math.max(...on.map((p) => p[1]));
+    cell = w / (x1 - x0 + 1);
+    const h = Math.ceil(cell * (y1 - y0 + 1));
+    canvas.style.height = `${h}px`;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bits = on.map(([x, y]) => ({ hx: (x - x0) * cell, hy: (y - y0) * cell, x: 0, y: 0, vx: 0, vy: 0, a: 0.45 + 0.55 * hash(x, y) }));
+    draw();
+  };
+  const draw = (now = 0) => {
+    // At most 70 steps a second, so the springs feel the same on a fast screen.
+    if (now && now - last < 14) return void (raf = requestAnimationFrame(draw));
+    last = now;
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    ctx.fillStyle = accent();
+    let live = false;
+    for (const b of bits) {
+      const dx = b.hx + b.x - mx, dy = b.hy + b.y - my, d = Math.hypot(dx, dy) || 1, reach = cell * 9;
+      if (d < reach) { const push = (1 - d / reach) * cell * 0.9; b.vx += (dx / d) * push; b.vy += (dy / d) * push; }
+      b.vx = (b.vx - b.x * 0.09) * 0.8;
+      b.vy = (b.vy - b.y * 0.09) * 0.8;
+      b.x += b.vx;
+      b.y += b.vy;
+      if (Math.abs(b.x) + Math.abs(b.y) + Math.abs(b.vx) + Math.abs(b.vy) > 0.1) live = true;
+      ctx.globalAlpha = b.a;
+      ctx.fillRect(b.hx + b.x, b.hy + b.y, cell * 0.82, cell * 0.82);
+    }
+    raf = live && seen ? requestAnimationFrame(draw) : 0;
+  };
+  const wake = () => { raf ||= requestAnimationFrame(draw); };
+  if (!calm.matches) {
+    canvas.addEventListener("pointermove", (e) => { const box = canvas.getBoundingClientRect(); [mx, my] = [e.clientX - box.left, e.clientY - box.top]; wake(); }, { passive: true });
+    for (const end of ["pointerleave", "pointercancel", "pointerup"]) canvas.addEventListener(end, () => { mx = my = -999; wake(); });
+  }
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(canvas);
+  document.fonts.load('500 32px "Geist Pixel"').then(lay, lay);
+  addEventListener("resize", lay);
+  addEventListener("dressed", wake);
+}
+
+// --- The pixel nebula, in whatever color the site is wearing. Still under reduced motion, paused offscreen.
 for (const canvas of $$(".nebula")) {
   const ctx = canvas.getContext("2d"), cell = 8;
   const noise = (x, y) => {
@@ -135,7 +435,7 @@ for (const canvas of $$(".nebula")) {
   const tick = (ms) => { raf = requestAnimationFrame(tick); if (ms - last > 66) { last = ms; draw(ms / 1000); } };
   const run = () => {
     cancelAnimationFrame(raf);
-    ctx.fillStyle = getComputedStyle(root).getPropertyValue("--accent-ink");
+    ctx.fillStyle = accent();
     draw(calm.matches ? 0 : performance.now() / 1000);
     if (seen && !calm.matches) raf = requestAnimationFrame(tick);
   };
@@ -176,6 +476,7 @@ async function copy(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
     flash(btn);
+    burst(btn);
   } catch {
     // Clipboard blocked (insecure context or permissions): select the text for a manual copy.
     flash(btn, "Press ⌘C");

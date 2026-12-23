@@ -202,7 +202,7 @@ if (status) { console.log(JSON.stringify({ is_error: true, api_error_status: sta
 if (ai.empty) { console.log(JSON.stringify({ is_error: false, subtype: "success" })); process.exit(0); }
 const fixing = process.argv.includes("Read,Grep,Glob,Edit,Write");
 if (fixing) for (const [p, body] of Object.entries(ai.fix.files)) fs.writeFileSync(p, body);
-const out = fixing ? { reply: ai.fix.reply } : prompt.includes("independent second opinion") ? { agree: true, why: "", reply: "No.", ...ai.second } : { reply: "Fine.", why: "", ...(ai[id] ?? ai.first) };
+const out = fixing ? { reply: ai.fix.reply } : prompt.includes("independent second opinion") ? { agree: true, why: "", reply: "No.", ...(ai.again && fs.readFileSync(${JSON.stringify(join(tmp, "ai.log"))}, "utf8").includes("objection.json") ? ai.again : ai.second) } : { reply: "Fine.", why: "", ...(ai[id] ?? ai.first) };
 console.log(JSON.stringify({ is_error: false, structured_output: out }));
 `);
 chmodSync(join(bin, "claude"), 0o755);
@@ -336,6 +336,13 @@ const replyTo = (w, n) => [...w.issues, ...w.pulls].find((x) => x.number === n).
   await run(w, { first });
   w.issues.push(...[5, 6, 7].map((i) => ({ ...ask(i, "eve"), said: [] })), { ...ask(8, "bob"), said: [] });
   ok("one person gets six answers a day, and doesn't hold up the next", (await run(w, { first })).items.map((x) => x.n).join() === "5,6,8");
+  {
+    const five = (over) => world({ issues: [1, 2, 3, 4, 5].map((i) => ask(i, `p${i}`)), ...over }), says = (r, x) => r.output.split("\n").includes(x);
+    const spent = [{ workflow_run: { id: 1 }, name: `decisions-${LIMITS.day - 4}`, created_at: new Date(Date.now() - 36e5).toISOString() }];
+    const [on, last, out] = [await run(five(), { first }), await run(five({ artifacts: spent }), { first }), await run(five(), { status: 529 })];
+    ok("a run that leaves items waiting asks for the next one", says(on, "more=true") && says(on, "done=true"));
+    ok("but not when the day is used up, or when nothing could be answered", says(last, "more=false") && !says(out, "done=true"));
+  }
   const b = world({ issues: [ask(1, "eve", { said: [say(1, OWNER, "fix it"), say(2, "eve", "wait")] })] });
   const talk = await run(b, { first }, { collect: () => b.issues[0].said.push(say(60, "eve", "I meant another one", { created_at: new Date().toISOString() })) });
   ok("a stranger writing during the run can't cancel it, and gets an answer next", talk.asked.length === 1 && replyTo(b, 1).includes("queue: 1 1 nihar5hah -->") && b.issues[0].state === "open" && (await run(b, { first })).items[0].key === "60" && b.issues[0].state === "closed");
@@ -452,6 +459,11 @@ const plainRepo = { "repos/bob/nothing": { full_name: "bob/nothing", name: "noth
   ok("a change made of another listing's lines comes with that listing's code", like.items[0].twin === "rob-mode" && folder && like.asked[0].prompt.includes("folder rob-mode") && !r.asked[0].prompt.includes("Code found that"));
   const refused = await run(world({ inbox: sent, gets: offer }), { first: list, second: { agree: false, reply: "It needs a server." } });
   ok("a no from the second opinion becomes the answer", !refused.listing("calm-sidebar-2") && JSON.parse(refused.main("data/answers.json"))["2026-12-22-review-a.json"].reason === "It needs a server.");
+  const turn = { agree: false, wording: true, why: "The summary says it works offline, and it doesn't.", reply: "It needs clearer text." };
+  const redone = await run(world({ inbox: sent, gets: offer }), { first: list, second: turn, again: { agree: true } });
+  ok("a draft turned down for its own wording is corrected once, then listed", !!redone.listing("calm-sidebar-2") && redone.asked.length === 4 && redone.asked[2].prompt.includes("objection.json"));
+  const twiceNo = await run(world({ inbox: sent, gets: offer }), { first: list, second: turn, again: turn });
+  ok("a second no is the answer, and nobody gets a third try", !twiceNo.listing("calm-sidebar-2") && twiceNo.asked.length === 4 && JSON.parse(twiceNo.main("data/answers.json"))["2026-12-22-review-a.json"].reason === "It needs clearer text.");
   const odd = await run(world({ inbox: sent, gets: { ...offer, "/calm.patch": `${patch}diff --git "a/apps/server/b\\151n.ts" "b/apps/server/b\\151n.ts"\nnew file mode 100644\n` } }), { first: list });
   ok("a patch with files that can't be told for sure is turned down without Claude", odd.asked.length === 0 && /too unusual/.test(JSON.parse(odd.main("data/answers.json"))["2026-12-22-review-a.json"].reason));
   const x = world({ issues: [ask(1, "eve", { body: "Please add https://github.com/bob/calm to the shelf." })], gets: offer });

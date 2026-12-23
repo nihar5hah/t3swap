@@ -33,5 +33,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Thanks for sending Aperture. Channels with a coordinating thread are a welcome idea, but it can't be listed in its current shape. The wall installs one patch file and nothing else, and integration.patch only edits existing T3 Code files. It imports new ones, such as SpaceWorkspace, DemoMode, projectSections and the Aperture icon, that live in the separate overlay folder, so the patch alone won't build. To make it listable, they could put the whole change on a branch of a T3 Code fork, starting from v0.1.17. Or they could regenerate integration.patch so it also adds everything in the overlay folder. Either way, please send it again and it will get a fresh look."
+  },
+  "2026-12-23T16-19-12-815Z-review-kzc1h8.json": {
+    "github": "https://github.com/hardcoded-value/t3-home",
+    "commit": "28063fe6fa2f8f83796690a6b294bfbcb68696a4",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending T3 Home. It can't be listed in this form: the repo is a full copy of T3 Code without its git history, so the web UI changes can't be separated from the original code. The only patch files that could be used are two Android terminal fixes, not T3 Home itself. To make it listable, fork T3 Code on GitHub, put the T3 Home changes on a branch on top of the nightly it was made for, and send that branch. One patch file in the repo with just the web UI changes, plus the exact T3 Code version, could work too. It would also help if the README said what the Monitor page and the \"Wait, what?\" recap contact or send, and which cards stay empty until someone adds their own data files."
   }
 }

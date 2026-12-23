@@ -21427,5 +21427,60 @@
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 2cfb3d8f5a. patches/t3c-home.patch changes 21 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true
+  },
+  {
+    "slug": "usage-card-today-s-spend-and-rate-limits-in-the",
+    "title": "Usage card: today's spend and rate limits in the sidebar",
+    "author": "augiefra",
+    "kind": "component",
+    "summary": "A card at the bottom of the T3 Code sidebar with today's spend in dollars or tokens, prompt cache savings, and a bar for each provider's rate limits. It warns when your pace would use up a limit before it resets.",
+    "features": [
+      "Today's total and a line per provider, with a switch between dollars and tokens",
+      "Prompt cache line with dollars saved or cached tokens read",
+      "Bars for 5-hour, weekly, monthly and some per-model limits, with a countdown to each reset",
+      "Lighter hatching on a bar shows how far you are under an even pace",
+      "Warnings that name the time or day a 5-hour or weekly limit would run out",
+      "Providers without rate limits get a bar for their tokens over the last 7 days",
+      "Compact view with one line per provider, remembered between sessions",
+      "A button on the card opens the Usage page"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/augiefra/t3-usage-card",
+      "commit": "65b7f382964584de07740c22bbdbfd9958a52adf",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/augiefra/t3-usage-card/65b7f382964584de07740c22bbdbfd9958a52adf/patches/usage-card.patch -o usage-card-today-s-spend-and-rate-limits-in-the.patch",
+        "   shasum -a 256 usage-card-today-s-spend-and-rate-limits-in-the.patch   (expect 00467dfe760510b875b28d426f5dfebcf436c9c532d5ea5c3c39fe35d561b91e)",
+        "Read the patch, then apply it from the root of my T3 Code checkout:",
+        "   git apply --3way usage-card-today-s-spend-and-rate-limits-in-the.patch",
+        "If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ]
+    },
+    "baseVersion": "version not stated (2026-12-22)",
+    "lastUpdated": "2026-12-22",
+    "added": "2026-12-23",
+    "license": "Not stated",
+    "files": 2,
+    "webOnly": true,
+    "needsServer": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/augiefra/t3-usage-card"
+      }
+    ],
+    "notes": [
+      "It adds no calls to outside services. The card asks your connected T3 Code servers for the usage summary every 3 minutes while the sidebar and window are visible, and again when you come back to the window.",
+      "It stores three display choices in the app's local storage: compact view, dollars or tokens, and whether the spend list is folded. It stores no keys or usage data there.",
+      "The patch only changes the web UI: one new component and two added lines in the sidebar. It adds no dependencies.",
+      "The author's repository also has its own macOS installer, with an optional background agent that starts at login and rebuilds the card after T3 Code updates. This listing uses only the patch file, so none of that is set up and updates are not automatic.",
+      "The French translation is in a separate file that the author's installer adds. With the patch alone, the card's new text is expected to show in English in every language.",
+      "Run-out times are estimates based on your pace so far in each window. For Antigravity, the weekly limit for Claude and GPT models is labelled Opus.",
+      "The author last checked it against T3 Code 0.1.17 and describes it as macOS only. The patch may not apply to other versions."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 65b7f38296. patches/usage-card.patch changes 2 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "auto": true
   }
 ]

@@ -53,7 +53,7 @@ Every listing has a plain Markdown page written for agents, at `/f/<slug>.md`. [
 The themes are too many for a table: [browse them on the site](https://t3swap.vercel.app/?kind=theme). These are the frontends and components:
 
 <!-- listings:start -->
-The 46 listings below live in this repo, from 41 authors, as of 2026-12-23. New ones arrive through
+The 47 listings below live in this repo, from 42 authors, as of 2026-12-23. New ones arrive through
 [the form](https://t3swap.vercel.app/submit/) and go live on their own once they pass the checker, so the site may
 show more than this table. Every listing was made after T3 Code added Use Custom Frontend (0.1.16-nightly.20261208.5927).
 
@@ -105,6 +105,7 @@ show more than this table. Every listing was made after T3 Code added Use Custom
 | [Companion3: rail, board and floating windows](https://t3swap.vercel.app/f/companion3/) | Frontend | [@QuentinPN](https://github.com/QuentinPN) |
 | [Right panel in its own window](https://t3swap.vercel.app/f/right-panel-in-its-own-window/) | Component | [@markos3d](https://github.com/markos3d) |
 | [T3C Home: a home dashboard and machine switcher](https://t3swap.vercel.app/f/t3c-home-a-home-dashboard-and-machine-switcher/) | Component | [@esau-morais](https://github.com/esau-morais) |
+| [Usage card: today's spend and rate limits in the sidebar](https://t3swap.vercel.app/f/usage-card-today-s-spend-and-rate-limits-in-the/) | Component | [@augiefra](https://github.com/augiefra) |
 <!-- listings:end -->
 
 ## Spotted in the wild

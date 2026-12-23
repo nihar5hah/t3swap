@@ -5,5 +5,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "The code is from before T3 Code got custom frontends (2026-12-08). An update for a current T3 Code would make it listable."
+  },
+  "2026-12-23T09-44-00-115Z-review-dyqbrw.json": {
+    "github": "https://github.com/nihar5hah/t3swap",
+    "commit": "f7bba8ba7d8ba4a552606c07cc5b62368468edca",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "This link points to the T3 Swap site's own code, not to a change to T3 Code's web UI, so it isn't something a visitor could install as a frontend. The repo does hold three patch files (recent models in the picker, speed and cache rate per thread, and the live tokens per second chart), but its README shows all three already have their own listings, so adding one again would only make a duplicate. If you have a different change to share, send a link to the code for that change. The easy way is a fork of T3 Code with your change on its own branch, touching only the web UI. If you meant to update one of those three listings, open an issue on this repo naming the listing and what should change."
   }
 }

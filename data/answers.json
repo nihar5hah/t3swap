@@ -69,5 +69,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Hematite isn't on the wall yet. Nothing in the patch itself ruled it out. The drafted listing said the layout stays when someone picks another theme, and that isn't right: the rounded cards and most of the motion removal only apply while the Hematite theme is active, while the removed terminal drawer and the full Usage page stay with any theme. A short README section on what needs the Hematite theme and what always applies would make this clear, and then it can be sent in again. Two optional improvements: keep T3 Code's guard against outside clicks in the project action and scheduled task editors, so unsaved text isn't lost, and leave a quiet focus outline for keyboard users."
+  },
+  "2026-12-23T16-19-18-441Z-review-ncvn6o.json": {
+    "github": "https://github.com/tzachbon/custom-frontends",
+    "commit": "90314e5ce05314c876c6907797f907515cd5a747",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "That repo has no T3 Code history and no patch file the site can install. The easy way to get listed: fork pingdotgg/t3code, put your change on a branch, and send that link. One .patch file in your repo, made with git diff against a T3 Code release, works too."
   }
 }

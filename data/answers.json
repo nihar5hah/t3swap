@@ -1,1 +1,9 @@
-{}
+{
+  "2026-12-23T09-04-53-364Z-review-jyo4ys.json": {
+    "github": "https://github.com/nihar5hah/task-manager",
+    "commit": "79c3efcfd37b8d5c2a554e771541a786537a2c60",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "The code is from before T3 Code got custom frontends (2026-12-08). An update for a current T3 Code would make it listable."
+  }
+}

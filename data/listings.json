@@ -21482,5 +21482,57 @@
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 65b7f38296. patches/usage-card.patch changes 2 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true
+  },
+  {
+    "slug": "compact-status-thread-status-as-an-icon-beside-t",
+    "title": "Compact status: thread status as an icon beside the title",
+    "author": "ValenFelizia",
+    "kind": "component",
+    "summary": "Sidebar threads show their status as a small icon next to the title instead of a text label in the corner, so the time stays visible. Working threads keep their timer.",
+    "features": [
+      "The status icon sits right after the thread title",
+      "The time keeps its place in the corner while a thread has a status",
+      "Threads that are preparing or working show their running timer beside the icon",
+      "Hover over the icon or focus it with the keyboard to read the status name",
+      "Screen readers still get the status name",
+      "Sync warnings stay in the corner of the row"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/ValenFelizia/yerba",
+      "commit": "874c1e385e701452f20aceb81ab6a94ed83bb4c6",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/ValenFelizia/yerba/874c1e385e701452f20aceb81ab6a94ed83bb4c6/features/compact-status/upstream.patch -o compact-status-thread-status-as-an-icon-beside-t.patch",
+        "   shasum -a 256 compact-status-thread-status-as-an-icon-beside-t.patch   (expect 3e654b23512b35927ef8c9e9291b4c6eebd2255feed139b8cd459cfe5182502d)",
+        "Read the patch, then apply it from the root of my T3 Code checkout:",
+        "   git apply --3way compact-status-thread-status-as-an-icon-beside-t.patch",
+        "If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ]
+    },
+    "baseVersion": "version not stated (2026-12-23)",
+    "lastUpdated": "2026-12-23",
+    "added": "2026-12-23",
+    "license": "MIT",
+    "files": 1,
+    "webOnly": true,
+    "needsServer": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/ValenFelizia/yerba"
+      }
+    ],
+    "notes": [
+      "This listing covers only the compact status part of the yerba project. Its spaces bar and its link to open a project's repository are not included, because they need extra files besides their patches.",
+      "It changes one file of the web UI, the sidebar thread row. It adds no network calls, no stored data and no dependencies, and changes nothing outside the web UI.",
+      "The icon takes some width from the title, so long titles are cut a little sooner.",
+      "The status name is no longer written out in the row, so you tell statuses apart by icon and color until you hover or focus.",
+      "The author made it for T3 Code 0.1.17. On other versions the patch may not apply if the sidebar row has changed.",
+      "The project also has its own build script, which downloads T3 Code and a test browser. This listing does not use it."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 874c1e385e. features/compact-status/upstream.patch changes 1 file, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "auto": true
   }
 ]

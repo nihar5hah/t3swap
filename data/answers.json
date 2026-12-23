@@ -105,5 +105,13 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Thanks for sending this in. Comments and suggested edits inside the Markdown preview would fit the wall, and nothing there does the same thing yet. It can't be listed as it is because a listing here installs one patch file and nothing else. This patch imports components that aren't in it: the 13 files in the src folder, which apply.sh copies in separately. With only the patch, the web UI wouldn't build. Two ways to fix it: put those 13 files into the patch as new files, or push the whole change to a branch on a fork of T3 Code and send that. The fork is usually easier. It would also help to say in the README which T3 Code version the patch was made for. Then please send it again."
+  },
+  "2026-12-23T16-19-23-488Z-review-m16egq.json": {
+    "github": "https://github.com/ValenFelizia/yerba",
+    "commit": "874c1e385e701452f20aceb81ab6a94ed83bb4c6",
+    "on": "2026-12-23",
+    "outcome": "listed",
+    "reason": "The compact status part of yerba is now on the wall: thread status as an icon beside the title, with the time still visible. It fits because it is one patch that works by itself. The spaces bar and the open in repository row aren't part of this listing. Their patches import files that live elsewhere in the repo, and a listing here installs a single patch and nothing else. To get those listed too, the easy way is a fork of T3 Code with each change on its own branch. A single patch per feature that also includes its new files, plus the shared config file where it's needed, would work as well.",
+    "slug": "compact-status-thread-status-as-an-icon-beside-t"
   }
 }

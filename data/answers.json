@@ -120,5 +120,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Commit 90a844ac0a is a merge with its own changes, and the install prompt skips merges. Rebasing your commits onto a T3 Code release would make it listable."
+  },
+  "2026-12-23T16-19-24-208Z-review-9kzn8v.json": {
+    "github": "https://github.com/iccsPr1nce/your-code",
+    "commit": "423ac4ca31094db4060e1b316bba0931a7bb3f08",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "That repo has no T3 Code history and no patch file the site can install. The easy way to get listed: fork pingdotgg/t3code, put your change on a branch, and send that link. One .patch file in your repo, made with git diff against a T3 Code release, works too."
   }
 }

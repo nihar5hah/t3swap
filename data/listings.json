@@ -21534,5 +21534,63 @@
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 874c1e385e. features/compact-status/upstream.patch changes 1 file, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true
+  },
+  {
+    "slug": "hematite-near-black-cards-with-a-red-accent",
+    "title": "Hematite: near-black cards with a red accent",
+    "author": "frasergriffiths",
+    "kind": "frontend",
+    "summary": "A near-black T3 Code with one deep red accent. The thread, right panel and utility pages sit in matching rounded cards, most motion is switched off, terminals live only in the right panel, and a sound can play when a thread settles.",
+    "features": [
+      "Rounded cards for the thread, the right panel and the Pull requests, Issues and Usage pages",
+      "Code colors modeled on Cursor's dark theme",
+      "A small spinning orb, a rotating verb and a timer at the bottom of the thread while the agent works",
+      "Drag threads to reorder them inside the Settled shelf, or in and out of groups there",
+      "Settled thread sound: chime, alert, whoosh, click or off",
+      "Terminals open only in the right panel, with their buttons in the tab bar",
+      "Usage is a full page instead of a pop-up",
+      "Icons in the sidebar thread menus, matching the thread header menu"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/frasergriffiths/t3code-hematite",
+      "commit": "29ebe387b7cb2801e660c1bd3895b4aa748bc79c",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/frasergriffiths/t3code-hematite/29ebe387b7cb2801e660c1bd3895b4aa748bc79c/patches/hematite.patch -o hematite-near-black-cards-with-a-red-accent.patch",
+        "   shasum -a 256 hematite-near-black-cards-with-a-red-accent.patch   (expect 58c8b837dd89411469672efde2141135c8771b6748628cc8b910a6d8bbc68b6b)",
+        "Read the patch, then apply it from the root of my T3 Code checkout:",
+        "   git apply --3way hematite-near-black-cards-with-a-red-accent.patch",
+        "If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ]
+    },
+    "baseVersion": "0.1.18-nightly.20261222.6614",
+    "lastUpdated": "2026-12-23",
+    "added": "2026-12-23",
+    "license": "MIT",
+    "files": 79,
+    "webOnly": false,
+    "needsServer": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/frasergriffiths/t3code-hematite"
+      }
+    ],
+    "notes": [
+      "The System, Light and Dark choices all show the dark Hematite look, so there is no stock light mode. Other themes can still be picked, but the layout and behavior changes stay.",
+      "The bottom terminal drawer is removed. Project scripts and commands from chat always open a new terminal in the right panel instead of reusing an idle one.",
+      "Clicking outside any dialog closes it, including the project action and scheduled task editors. Unsaved text in those two is lost, which the stock app guards against.",
+      "Keyboard focus rings are hidden while the Hematite theme is on, which makes it harder to see where you are when using the keyboard.",
+      "The settled thread sound is on by default, with the chime. It can be turned off in the General settings, under Notifications.",
+      "Issues are hidden from the sidebar by default. They can be turned back on in the General settings, under Navigation entries.",
+      "Adds one new npm package, thinking-orbs by yogesharc, pinned to version 0.1.2, which draws the working animation. Its own code is not part of the patch. The lockfile changes to match.",
+      "The patch adds no calls to outside services. The order of the Settled shelf is saved in local storage on each device. Moving a thread in or out of a group is sent to your T3 Code server, as in the stock app.",
+      "Outside the web UI it changes shared theme and syntax color files and adds two sound settings to the shared settings file. It does not change the server or the desktop app.",
+      "The author says it was tested mainly on macOS, and that the top bar may need spacing fixes on Windows and Linux."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 29ebe387b7. patches/hematite.patch changes 79 files. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "auto": true
   }
 ]

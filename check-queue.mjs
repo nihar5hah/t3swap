@@ -425,8 +425,10 @@ const plainRepo = { "repos/bob/nothing": { full_name: "bob/nothing", name: "noth
   const list = { action: "list", ...words, patch: 0 };
   const sent = { "2026-12-22-review-a.json": { github: "https://github.com/bob/calm", commit: A, at: at(1) } };
   const w = world({ inbox: sent, gets: offer });
-  const r = await run(w, { first: list });
+  let shelf;
+  const r = await run(w, { first: list }, { collect: () => { shelf = readFileSync(join(Q, "1/shelf.txt"), "utf8"); } });
   const l = r.listing("calm-sidebar-2");
+  ok("both opinions on a submission see what is on the shelf already", shelf.includes("calm-sidebar | ") && shelf.includes("rob-mode | ") && r.asked.every((x) => x.prompt.includes("shelf.txt has every listing")) && !r.asked[0].prompt.includes("a newer version of"));
   ok("a submission is read, judged twice and listed, with commands from code", r.asked.length === 2 && l?.auto && l.install.type === "repo" && l.author === "bob" && JSON.parse(r.main("data/answers.json"))["2026-12-22-review-a.json"].slug === "calm-sidebar-2" && r.main("README.md").includes("/f/calm-sidebar-2/"));
   ok("names strangers chose stay out of the prompts", !r.asked.some((x) => x.prompt.includes("approved it")) && r.asked[0].prompt.includes("left-out.txt") && r.items[0].out > 0);
   const copies = { ...sent, "2026-12-22-review-b.json": { github: "http://github.com/Bob/calm/", commit: A, at: at(2) } };
@@ -439,6 +441,7 @@ const plainRepo = { "repos/bob/nothing": { full_name: "bob/nothing", name: "noth
   const shown = { ...repo, slug: "calm-old", author: "bob", added: "2026-12-11", topics: ["usage"], shot: { src: "/shots/calm-old.png", alt: "Calm" }, links: [{ label: "Repository", url: "https://github.com/bob/calm" }, { label: "Demo", url: "https://x.com/bob/status/1" }], install: { ...repo.install, repo: "https://github.com/bob/calm" } };
   const newer_ = await run(world({ inbox: sent, gets: { ...offer, "/releases/tags/submissions": { assets: [{ name: "calm-old.json", browser_download_url: "https://api.github.com/calm-old.json" }, { name: "calm-old.png", browser_download_url: "https://api.github.com/calm-old.png" }] }, "calm-old.json": shown, "calm-old.png": png } }), { first: list });
   const kept = newer_.listing("calm-old");
+  ok("a newer version of a listing isn't taken for a copy of itself", newer_.asked[0].prompt.includes('"calm-old" is the listing this is a newer version of'));
   ok("a newer version of a form listing keeps its date, topics, picture and demo", kept?.install.commit === A && kept.added === "2026-12-11" && kept.topics.join() === "usage" && kept.shot.src === "/shots/calm-old.png" && kept.links.at(-1).url === "https://x.com/bob/status/1" && sh(origin, "ls-tree", "-r", "--name-only", "main").includes("public/shots/calm-old.png"));
   const refused = await run(world({ inbox: sent, gets: offer }), { first: list, second: { agree: false, reply: "It needs a server." } });
   ok("a no from the second opinion becomes the answer", !refused.listing("calm-sidebar-2") && JSON.parse(refused.main("data/answers.json"))["2026-12-22-review-a.json"].reason === "It needs a server.");

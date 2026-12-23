@@ -98,5 +98,12 @@
     "outcome": "listed",
     "reason": "The usage card is on the wall now. The listing uses only the patch file, which adds one new sidebar component and two lines to the existing sidebar, and it names T3 Code 0.1.17 as the version it was last checked against. The repo's installer and its background updater are not part of the listing, and a note says so. The French text sits in a separate file that the installer adds, so with the patch alone the card should show in English. If the author puts those translation lines inside the patch itself, French can come along too. Moving the change to a branch on a fork of T3 Code would also make later updates easier to follow.",
     "slug": "usage-card-today-s-spend-and-rate-limits-in-the"
+  },
+  "2026-12-23T16-19-22-270Z-review-hrg2yj.json": {
+    "github": "https://github.com/jcklpe/collaborative-markdown-review-t3-plugin",
+    "commit": "2fc7d29e7accf5b9cfa5ec6ce39ea541dda41b69",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending this in. Comments and suggested edits inside the Markdown preview would fit the wall, and nothing there does the same thing yet. It can't be listed as it is because a listing here installs one patch file and nothing else. This patch imports components that aren't in it: the 13 files in the src folder, which apply.sh copies in separately. With only the patch, the web UI wouldn't build. Two ways to fix it: put those 13 files into the patch as new files, or push the whole change to a branch on a fork of T3 Code and send that. The fork is usually easier. It would also help to say in the README which T3 Code version the patch was made for. Then please send it again."
   }
 }

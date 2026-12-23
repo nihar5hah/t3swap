@@ -484,7 +484,7 @@ function submit() {
   <h2 class="h3">What happens to your link</h2>
   <ul class="checks rules">
     <li>${icons.check}<span><b>Your changes stay in the web UI:</b> it goes on the shelf by itself, about a minute after you publish.</span></li>
-    <li>${icons.check}<span><b>It also changes the server or desktop app,</b> or doesn't share T3 Code's history: an AI agent looks at it, usually within a couple of hours. The answer shows up on this page.</span></li>
+    <li>${icons.check}<span><b>It also changes the server or desktop app,</b> or doesn't share T3 Code's history: an AI agent looks at it, usually within minutes. The answer shows up on this page.</span></li>
     <li>${icons.check}<span><b>No code yet?</b> Paste just the demo post. It's a suggestion for <a href="/#spotted">Spotted</a>, picked by hand.</span></li>
   </ul>
   <details class="more-info"><summary>What it needs, and how to get a good card</summary>

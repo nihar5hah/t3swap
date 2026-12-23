@@ -495,7 +495,7 @@ if (form) {
       return follow({ kind: r.outcome, title: r.title, url: r.url, commit: r.commit, at: Date.now() });
     }
     if (r.outcome === "review") {
-      if (r.preview) return say("review", "This one needs a closer look.", [...r.reasons, "Send it in and an AI agent reads it, usually within a couple of hours. The answer shows up on this page."], [{ text: "Send it in", run: () => publish() }]);
+      if (r.preview) return say("review", "This one needs a closer look.", [...r.reasons, "Send it in and an AI agent reads it, usually within minutes. The answer shows up on this page."], [{ text: "Send it in", run: () => publish() }]);
       form.reset();
       quiet();
       return follow({ kind: "review", title: links.github.replace(/^https:\/\/(www\.)?github\.com\//, ""), id: r.id, at: Date.now() });
@@ -561,7 +561,7 @@ if (form) {
     box.hidden = !mine.length;
     box.querySelector("ul").replaceChildren(...mine.map((m) => {
       const live = m.done && (m.slug || m.kind !== "review") ? `/f/${m.slug ?? m.url.split("/")[2]}/` : null;
-      const text = m.done ?? (m.kind === "review" ? "Waiting for the AI agent, usually within a couple of hours."
+      const text = m.done ?? (m.kind === "review" ? (Date.now() - m.at > 15 * 60e3 ? "Still waiting for the AI agent. On a busy day this can take some hours." : "The AI agent is reading it. Usually a few minutes.")
         : Date.now() - m.at > 15 * 60e3 ? "This is taking longer than it should. It may still appear; if not, open an issue on GitHub."
         : m.kind === "updated" ? "Updating the page. About a minute." : "Building the site. About a minute.");
       const row = make("li", {}, make("b", { textContent: m.title }), make("p", { textContent: text }));
@@ -600,7 +600,7 @@ if (form) {
       } else if ((await read(`${m.url.slice(0, -1)}.md`)).includes(m.commit)) put({ ...m, done: m.kind === "updated" ? "Updated." : "Live on the shelf." });
     }
     paint();
-    timer = setTimeout(watch, mine.some((m) => !m.done && m.kind !== "review" && Date.now() - m.at < 15 * 60e3) ? 8000 : 60000);
+    timer = setTimeout(watch, mine.some((m) => !m.done && Date.now() - m.at < 15 * 60e3) ? 8000 : 60000);
   };
   addEventListener("storage", () => { mine = saved(); paint(); });
   paint();

@@ -14,7 +14,7 @@ on:
   workflow_run:
     workflows: [Auto-update listings]
     types: [completed]
-  schedule: # GitHub skips many of these, so an answer can take a couple of hours
+  schedule: # only a safety net: GitHub starts these hours late. The form wakes the queue itself (api/submit.mjs)
     - cron: "7,23,37,53 * * * *"
   workflow_dispatch:
     inputs:

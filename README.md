@@ -197,7 +197,8 @@ What the script holds goes to [the queue](#the-queue).
 Held updates, submissions that need a closer look, issues and pull requests are handled on GitHub by
 [`.github/workflows/queue.yml`](.github/workflows/queue.yml) and [`scripts/queue.mjs`](scripts/queue.mjs), with no person
 and no computer of ours involved. It wakes up when someone opens or answers an issue or a pull request, after every
-auto-update run, and on a timer for the form. An answer usually takes minutes, and up to a couple of hours for the form.
+auto-update run, and when the form gets something that needs a closer look. An answer usually takes minutes. A timer catches
+what was missed; GitHub often starts it hours late.
 Three jobs, so that nothing which reads strangers' text can also write:
 
 1. **Collect** reads GitHub and puts each waiting item in a folder of plain text files. Nobody's code is run.

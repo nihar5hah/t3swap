@@ -4,9 +4,10 @@
 // rejected. With `preview` nothing is saved: the share page shows the card first. Publishing checks everything again and
 // takes the title and summary picked from the ones found in the repo; `commit` is the one they saw, so a push in between shows them a new preview.
 // Accepted listings are saved and the site rebuilds. Every attempt is recorded in the inbox.
-// Needs T3SWAP_GITHUB_TOKEN and VERCEL_DEPLOY_HOOK. T3SWAP_DRY_RUN=1 checks for real but saves nothing (local preview).
+// One that needs a closer look wakes the queue on GitHub (scripts/queue.mjs).
+// Needs T3SWAP_GITHUB_TOKEN, T3SWAP_QUEUE_TOKEN and VERCEL_DEPLOY_HOOK. T3SWAP_DRY_RUN=1 checks for real but saves nothing (local preview).
 import { readFileSync } from "node:fs";
-import { check, rebuild, record, save } from "../scripts/submissions.mjs";
+import { check, rebuild, record, save, wake } from "../scripts/submissions.mjs";
 
 export const config = { maxDuration: 60 };
 
@@ -67,6 +68,8 @@ export default {
       answer.id = await record({ at: new Date().toISOString(), github: github || null, demo: demo || null, ...kept }).catch((e) => console.error("inbox", e));
       // The inbox is the only thing that carries these two to the queue, so losing one must not look like success.
       if (!answer.id && (answer.outcome === "review" || answer.outcome === "spotted")) return Response.json({ ok: false, outcome: "error", reasons: ["It could not be saved just now. Please try again in a minute."] }, { status: 502 });
+      // It is saved, so if this fails the queue still finds it the next time anything wakes it.
+      if (answer.outcome === "review") await wake().catch((e) => console.error("the queue was not woken:", e.message));
     }
     return Response.json({ ...answer, ...(preview ? { preview } : {}), ...(dry ? { dryRun: true } : {}) });
   },

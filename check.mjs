@@ -135,9 +135,10 @@ expect("makes a clean slug", slugify("One-click Model & Effort Picker!") === "on
     [`compare/main...ann:t3code:${sha}`]: { ahead_by: 1, files: [{ filename: "apps/web/a.tsx", status: "modified" }], commits: [commit("feat: add usage rings to the footer")], merge_base_commit: { sha: base, commit: { committer: { date: "2026-12-19T00:00:00Z" } } } },
     "repos/pingdotgg/t3code": { description: "T3 Code", full_name: "pingdotgg/t3code", default_branch: "main" },
   };
-  const post = async (body, accepted = []) => {
-    const real = globalThis.fetch, wrote = [];
-    globalThis.fetch = async (url, { method = "GET", body } = {}) => {
+  const post = async (body, accepted = [], refuse) => {
+    const real = globalThis.fetch, wrote = [], woke = [];
+    globalThis.fetch = async (url, { method = "GET", body, headers } = {}) => {
+      if (String(url).endsWith("/actions/workflows/queue.yml/dispatches")) { woke.push([headers.authorization, wrote.length, body]); return new Response(null, { status: refuse ?? 204 }); }
       if (method !== "GET" && !String(url).endsWith("/graphql")) wrote.push(String(body));
       const hit = Object.keys(answers).find((end) => String(url).endsWith(end));
       const saved = accepted.find((l) => String(url) === `https://files.example/${l.slug}.json`);
@@ -147,7 +148,7 @@ expect("makes a clean slug", slugify("One-click Model & Effort Picker!") === "on
     };
     try {
       const res = await submit.fetch(new Request("https://t3swap.vercel.app/api/submit", { method: "POST", headers: { origin: "https://t3swap.vercel.app" }, body: JSON.stringify({ github: "github.com/ann/t3code", ...body }) }));
-      return { answer: await res.json(), wrote: wrote.join("\n") };
+      return { answer: await res.json(), wrote: wrote.join("\n"), woke };
     } finally { globalThis.fetch = real; }
   };
   const preview = await post({ preview: true });
@@ -172,9 +173,14 @@ expect("makes a clean slug", slugify("One-click Model & Effort Picker!") === "on
   const other = await post({ preview: true });
   expect("suggests the branch that has the work", JSON.stringify(other.answer.branches) === '[{"branch":"rings","commits":3}]' && other.wrote.includes('"outcome": "rejected"'));
   answers[compare] = { ...was, files: [{ filename: "apps/server/a.ts", status: "modified" }] };
-  const look = await post({});
+  process.env.T3SWAP_QUEUE_TOKEN = "queue-token";
+  const look = await post({}), asked = await post({ preview: true }), down = await post({}, [], 403);
+  expect("a closer look wakes the queue once it is saved, with the token made for that", JSON.stringify(look.woke) === '[["Bearer queue-token",1,"{\\"ref\\":\\"main\\"}"]]' && asked.woke.length === 0);
+  expect("a queue that can't be woken doesn't lose the submission", down.woke.length === 1 && down.answer.outcome === "review" && !!down.answer.id);
   expect("a closer look is saved under the name the page follows", look.answer.outcome === "review" && /^[\w-]+-review-\w+\.json$/.test(look.answer.id) && look.wrote.includes(`"commit": "${sha}"`));
   answers[compare] = was;
+  expect("a listing that goes live by itself wakes nothing", (await post({})).woke.length === 0);
+  delete process.env.T3SWAP_QUEUE_TOKEN;
   const real = globalThis.fetch;
   globalThis.fetch = async (url) => { const hit = Object.keys(answers).find((end) => String(url).endsWith(end)); return hit ? Response.json(answers[hit]) : new Response("{}", { status: 404 }); };
   const mine = { slug: "x", install: { type: "branch", repo: "https://github.com/ann/t3code", branch: "main", commit: sha } };

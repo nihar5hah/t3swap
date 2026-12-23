@@ -28,11 +28,11 @@ const MAX_IMAGE = 8e6;
 const DEMO_HOSTS = ["x.com", "twitter.com", "youtube.com", "www.youtube.com", "youtu.be", "loom.com", "www.loom.com", "reddit.com", "www.reddit.com", "github.com"];
 
 const token = () => process.env.T3SWAP_GITHUB_TOKEN ?? process.env.GITHUB_TOKEN;
-export async function gh(path, { method = "GET", body, raw, accept } = {}) {
+export async function gh(path, { method = "GET", body, raw, accept, auth = token() } = {}) {
   const res = await fetch(path.startsWith("https://") ? path : `https://api.github.com/${path}`, {
     method,
     headers: {
-      ...(token() ? { authorization: `Bearer ${token()}` } : {}),
+      ...(auth ? { authorization: `Bearer ${auth}` } : {}),
       accept: accept ?? "application/vnd.github+json",
       "x-github-api-version": "2022-11-28",
       ...(raw ? { "content-type": raw } : body ? { "content-type": "application/json" } : {}),
@@ -425,6 +425,13 @@ export async function record(entry) {
 export async function rebuild() {
   if (!process.env.VERCEL_DEPLOY_HOOK) return false;
   return (await fetch(process.env.VERCEL_DEPLOY_HOOK, { method: "POST" })).ok;
+}
+
+// Wake the queue (scripts/queue.mjs) now: its timer starts hours late. T3SWAP_QUEUE_TOKEN may only start and stop this
+// repo's workflows, not change its code.
+export async function wake() {
+  if (!process.env.T3SWAP_QUEUE_TOKEN) throw new Error("T3SWAP_QUEUE_TOKEN is not set");
+  await gh("repos/nihar5hah/t3swap/actions/workflows/queue.yml/dispatches", { method: "POST", body: { ref: "main" }, auth: process.env.T3SWAP_QUEUE_TOKEN });
 }
 
 async function remove(slug) {

@@ -55,5 +55,12 @@
     "outcome": "listed",
     "reason": "This is on the wall now. The listing installs only the patch, made for 0.1.18-nightly.20261221.6587. The T3C Home theme and its dithered image aren't part of that, so the notes say they come separately from the repo. Sending the theme through the form as its own listing would help people get the full look. Two small things that could be improved: pull requests and usage still load when their cards are hidden, so skipping those requests would save some work on each machine. And the \"Yours\" group shows every open pull request that isn't waiting on your review, so it may include other people's. Filtering by author or renaming it would make that clearer.",
     "slug": "t3c-home-a-home-dashboard-and-machine-switcher"
+  },
+  "2026-12-23T16-19-15-296Z-review-qli0dj.json": {
+    "github": "https://github.com/rayelzz/T3-UI",
+    "commit": "a72ab1886783870cc31e37ed2b7a317c79049764",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "That repo has no T3 Code history and no patch file the site can install. The easy way to get listed: fork pingdotgg/t3code, put your change on a branch, and send that link. One .patch file in your repo, made with git diff against a T3 Code release, works too."
   }
 }

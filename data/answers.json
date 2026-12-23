@@ -76,5 +76,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "That repo has no T3 Code history and no patch file the site can install. The easy way to get listed: fork pingdotgg/t3code, put your change on a branch, and send that link. One .patch file in your repo, made with git diff against a T3 Code release, works too."
+  },
+  "2026-12-23T16-19-19-103Z-review-jqbec3.json": {
+    "github": "https://github.com/enzimo/t3-custom-ui",
+    "commit": "3f768faaf643e554cfaddb2663a73dac46df0b6c",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending this. It can't be listed in its current form because the wall installs one patch file and nothing else. The 0.1.17 patch here imports the captains folder, and the black hole clip is in that folder too. Neither is in the patch, so it wouldn't build on its own. The easy fix is a fork of T3 Code 0.1.17 with everything committed on a branch: the captains folder, the clip and any dependency updates. The clip only plays with the Abyssal Ocean theme, which can be sent separately through the theme form. Much of the code matches Captains, which is already listed, so it would help to lead with what's new: the moving background and its switch, and the T3 Classic layout."
   }
 }

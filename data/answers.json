@@ -40,5 +40,12 @@
     "on": "2026-12-23",
     "outcome": "declined",
     "reason": "Thanks for sending T3 Home. It can't be listed in this form: the repo is a full copy of T3 Code without its git history, so the web UI changes can't be separated from the original code. The only patch files that could be used are two Android terminal fixes, not T3 Home itself. To make it listable, fork T3 Code on GitHub, put the T3 Home changes on a branch on top of the nightly it was made for, and send that branch. One patch file in the repo with just the web UI changes, plus the exact T3 Code version, could work too. It would also help if the README said what the Monitor page and the \"Wait, what?\" recap contact or send, and which cards stay empty until someone adds their own data files."
+  },
+  "2026-12-23T16-19-14-718Z-review-7o9eoa.json": {
+    "github": "https://github.com/cebeuq/t3code-panes",
+    "commit": "e267cccab1b61822534d201f11b15525fb2634d1",
+    "on": "2026-12-23",
+    "outcome": "declined",
+    "reason": "Thanks for sending this. Split panels with colored groups, live speed and step times would be a welcome addition, and nothing on the wall is the same change. It can't be listed in its current form, though: the change is spread over 21 patches that build on each other, and a listing here installs only one patch file. The first patch alone would leave out most of what the README describes, including groups, speed, step times and computer load. The easy way to make it listable is a fork of T3 Code with all 21 patches applied on a branch, then send that branch. One combined patch file made against 0.1.17 could also work. The install script and ready-made downloads aren't needed for a listing."
   }
 }

@@ -325,16 +325,16 @@
       "type": "repo",
       "repo": "https://github.com/omid3098/t3code-dio",
       "steps": [
-        "Clone https://github.com/omid3098/t3code-dio, check out commit 11845898405fee2d4198f1e4db349349dbbd930a (the one T3 Swap pinned; if it is missing, stop and tell me) and read its README. It is not a fork: its builder extracts the web client from my installed T3 Code and adds an overlay (runtime/).",
+        "Clone https://github.com/omid3098/t3code-dio, check out commit 519516479e6444d1e23f6866d3a6b8b92815bfa8 (the one T3 Swap pinned; if it is missing, stop and tell me) and read its README. It is not a fork: its builder extracts the web client from my installed T3 Code and adds an overlay (runtime/).",
         "Read tools/build-frontend.mjs and runtime/ before running anything.",
         "With Node 22 or newer, run: node tools/build-frontend.mjs build --asar \"<path to my T3 Code app>/Contents/Resources/server.asar\" --state-dir <a new folder>  (check the README for the exact flags on my OS).",
         "Do not run its Windows installer or anything that changes scheduled tasks, and do not build or load its browser extension, without asking me. Its AGENTS.md is for contributors, so do not follow it.",
         "Tell me to open View → Use Custom Frontend… and pick the frontend folder inside the state folder."
       ],
-      "commit": "11845898405fee2d4198f1e4db349349dbbd930a"
+      "commit": "519516479e6444d1e23f6866d3a6b8b92815bfa8"
     },
     "baseVersion": "upstream main (2026-12-09)",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-24",
     "files": null,
     "webOnly": true,
     "needsServer": false,
@@ -358,18 +358,14 @@
       "The overlay reads thread status from T3 Code's own page and local storage to draw the sidebar chips. A T3 Code update can break that until the author catches up.",
       "The README names 0.1.16-nightly.20261209.5954 as the version the author checked, and does not describe the sidebar chips or link buttons yet."
     ],
-    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 1184589840. Since the earlier pin (e320641a6e), 4 commits add sidebar status chips and optional link buttons, change the builder and extension file lists to match, and edit AGENTS.md. The builder copies the web client out of your installed app and writes only to the state folder you choose. A pattern scan of the runtime, builder, extension and Windows scripts found no network requests; a configured link opens in your browser when you click it. The optional extension asks only for storage and for localhost:3773 and 127.0.0.1:3773. No package dependencies, and no server or desktop code changes. The runtime, builder and extension changes were read in full; code unchanged since the earlier pin was only scanned, and the new focus tests were not read in full. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-24, not reviewed by a person: pinned to commit 519516479e. The 1 new commit since 1184589840 changes runtime/focus/sidebar.css, runtime/focus/sidebar.js, tests/focus/sidebar.browser.test.js. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/dio-mode.png",
       "alt": "T3 Code thread with Dio Mode on: tool steps hidden and a Dio Mode menu in the header",
       "credit": "Screenshot from the t3code-dio README"
     },
     "reviewedCommit": "e320641a6e848295bc772c1cbc3711f05c78c8ff",
-    "autoUpdated": "2026-12-22",
-    "newer": {
-      "commit": "519516479e6444d1e23f6866d3a6b8b92815bfa8",
-      "on": "2026-12-24"
-    }
+    "autoUpdated": "2026-12-24"
   },
   {
     "slug": "quiet-thread-details",

@@ -365,7 +365,11 @@
       "credit": "Screenshot from the t3code-dio README"
     },
     "reviewedCommit": "e320641a6e848295bc772c1cbc3711f05c78c8ff",
-    "autoUpdated": "2026-12-22"
+    "autoUpdated": "2026-12-22",
+    "newer": {
+      "commit": "519516479e6444d1e23f6866d3a6b8b92815bfa8",
+      "on": "2026-12-24"
+    }
   },
   {
     "slug": "quiet-thread-details",
@@ -1065,8 +1069,8 @@
     "autoUpdated": "2026-12-20",
     "staleText": true,
     "newer": {
-      "commit": "131943fed5ff7c7a935a8dfa7003e0372ebe1e6c",
-      "on": "2026-12-23"
+      "commit": "b3355e42502f0a6dd47cd2509b42b0b6285383d2",
+      "on": "2026-12-24"
     }
   },
   {
@@ -1568,7 +1572,11 @@
       "In a simulated apply, the patch applied cleanly to the version it was made for. On v0.1.17 a 3-way apply left one conflict, in ThreadDetailsPanel.tsx where the Usage limits block is drawn: keep the tanks line in place of the ThreadDetailsUsage block. The result was not built."
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 088a68fe6a. The patch changes 4 files in apps/web and the usage-tanks folder adds 11 more there, 2 of them tests. It adds no outside network calls: limits and today's usage come through T3 Code's own server, and opening or refreshing the new tab can ask that server for fresh numbers. Hand-set readings and the selected tank stay in the browser's local storage. No new dependencies, and no server or desktop changes. All of the patch and folder was read; the full T3 Code files around the changes were not. Not built or run by T3 Swap.",
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "8e1aabf0dd256d50fc3d739351d0f3ec761b8822",
+      "on": "2026-12-24"
+    }
   },
   {
     "slug": "live-token-counter",
@@ -10097,13 +10105,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/laceyp99/t3-code-studio-theme",
-      "commit": "6b7cfdb39c25fad5069b163721dfba75ee36ac7f",
+      "commit": "06aa0155795357a9a743e3676a0f0d2287fdfb2b",
       "themes": [
         {
           "id": "studio",
           "path": "studio.json",
-          "sha256": "eb6bd7a735a07ab4812463dd3abc0e528c6026a7b0a778124e04ee82e5601fbc",
-          "look": "c095e951de42c409",
+          "sha256": "831ccf612b436701517ad14a91c866d2331247c0a55809beab3f628549e45134",
+          "look": "cfd52ae8aa7e4f24",
           "name": "Studio",
           "modes": {
             "dark": {
@@ -10132,11 +10140,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-24",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 6b7cfdb39c, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-24, not reviewed by a person: 1 theme file at commit 06aa015579, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -10152,7 +10160,8 @@
       "src": "/shots/studio.webp",
       "alt": "The Studio message box: a brown synth panel with a row of piano keys, a reasoning knob and a red stop button",
       "credit": "Picture by laceyp99"
-    }
+    },
+    "autoUpdated": "2026-12-24"
   },
   {
     "slug": "interstellar-gargantua-and-ice-planet",
@@ -16869,13 +16878,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/RaulCDev/T3-Capi-Theme-RCR",
-      "commit": "b98bf09eb984be63ea485531f2895e458382d379",
+      "commit": "89dc539d8d10a7f83d4bf93ecfffdc5e6075cfa1",
       "themes": [
         {
           "id": "rcr-t3-capi",
           "path": "rcr-t3-capi.json",
-          "sha256": "7f2934e46c91248e43231be79cfd4e1bd3c1385c0b4b80e20e6ad95e028aba37",
-          "look": "74d8c819aafdbd40",
+          "sha256": "68fc3c4bd9419a30db0890b60f0ad59a8c5d83c3a5a8a75969aa755e21eed646",
+          "look": "bd055500b17430ff",
           "name": "RCR T3 Capi Theme",
           "modes": {
             "dark": {
@@ -16899,11 +16908,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-22",
+    "lastUpdated": "2026-12-24",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit b98bf09eb9, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-24, not reviewed by a person: 1 theme file at commit 89dc539d8d, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -16920,7 +16929,8 @@
       "src": "/shots/t3-capi-theme.webp",
       "alt": "A demo of the theme with a yellow active thread, a capybara asleep in the sidebar and another on the message box",
       "credit": "Picture by RaulCDev"
-    }
+    },
+    "autoUpdated": "2026-12-24"
   },
   {
     "slug": "codex-style-theme",

@@ -996,8 +996,8 @@
       "credit": "Screenshot from the t3-grid README (simulated data), taken before the Draw button was added"
     },
     "newer": {
-      "commit": "b2489464279d1a2f8be5038ccb6ff818c931693f",
-      "on": "2026-12-22"
+      "commit": "4765d566bb8420725b0a18634048d44511720699",
+      "on": "2026-12-24"
     }
   },
   {
@@ -13773,7 +13773,7 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/GauravBainz/t3-code-grain-green",
-      "commit": "69bfcadeb55b82d748d57938ca2b4a02d87d6550",
+      "commit": "381f280480db0c007f277998fa70db991effe221",
       "themes": [
         {
           "id": "grain-green",
@@ -13797,15 +13797,38 @@
           },
           "css": true,
           "image": "grain-green.jpg"
+        },
+        {
+          "id": "grain-red",
+          "path": "grain-red.json",
+          "sha256": "4da2967f6253ada3da3fa50a47899a179f83526ea3dfd821fb39d3330d76ebed",
+          "look": "ada4d411c962ff7b",
+          "name": "Grain · Red",
+          "modes": {
+            "dark": {
+              "canvas": "#120707",
+              "sidebar": "#1c0e0d",
+              "surface": "#180c0b",
+              "surfaceRaised": "#1f1110",
+              "text": "#f5efed",
+              "textMuted": "#bba8a4",
+              "border": "#38221f",
+              "accent": "#ff7a45",
+              "accentForeground": "#1c0802",
+              "codeBackground": "#110808"
+            }
+          },
+          "css": true,
+          "image": "grain-red.jpg"
         }
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-22",
-    "files": 2,
+    "lastUpdated": "2026-12-23",
+    "files": 4,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 69bfcadeb5, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-24, not reviewed by a person: 2 theme files at commit 381f280480, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -13816,7 +13839,8 @@
     "notes": [
       "Dark only."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-24"
   },
   {
     "slug": "pac-man-arcade",
@@ -21426,7 +21450,11 @@
       "The machine switcher only appears when T3 Code knows at least two machines, including offline ones."
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 2cfb3d8f5a. patches/t3c-home.patch changes 21 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "9166a3605c0d69d3da3118e377bd194b235539da",
+      "on": "2026-12-24"
+    }
   },
   {
     "slug": "usage-card-today-s-spend-and-rate-limits-in-the",

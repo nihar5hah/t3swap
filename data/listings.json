@@ -3511,13 +3511,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/DavidHiFi/MochaGlass-T3Code",
-      "commit": "be6587435d93adc6c7e36789aa625eaa94922827",
+      "commit": "111f4ea47dd7b86ad5d30a47972a136688650779",
       "themes": [
         {
           "id": "mocha-glass",
           "path": "src/theme/mocha-glass.json",
-          "sha256": "74886c5abcea22fc37eece686c40e852d1ccaf01102d9ac329ff7529731395d2",
-          "look": "6dff6daed5a23d62",
+          "sha256": "8026f09cf0ef3116d6d0ab5237409483cfd6ef3268b051015cebb217c5400e29",
+          "look": "da69ff0752afab75",
           "name": "Mocha Glass",
           "modes": {
             "dark": {
@@ -3546,11 +3546,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-22",
+    "lastUpdated": "2026-12-24",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit be6587435d, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-24, not reviewed by a person: 1 theme file at commit 111f4ea47d, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -3563,7 +3563,8 @@
       "The author also offers patches that change T3 Code's own files. This site installs only the theme.",
       "Dark only: it has no light version."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-24"
   },
   {
     "slug": "rem-rain-garden",
@@ -20891,7 +20892,11 @@
       "looks",
       "usage"
     ],
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "61511d72eb32fd56a7aab71c66a5a3cb64b86f66",
+      "on": "2026-12-24"
+    }
   },
   {
     "slug": "workspace-tabs-with-typescript-navigation",

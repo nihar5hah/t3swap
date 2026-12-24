@@ -21413,11 +21413,11 @@
     "install": {
       "type": "repo",
       "repo": "https://github.com/esau-morais/t3c-home",
-      "commit": "2cfb3d8f5aa56404504df42eeeac71e48320c162",
+      "commit": "9166a3605c0d69d3da3118e377bd194b235539da",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
-        "   curl -fsSL https://raw.githubusercontent.com/esau-morais/t3c-home/2cfb3d8f5aa56404504df42eeeac71e48320c162/patches/t3c-home.patch -o t3c-home-a-home-dashboard-and-machine-switcher.patch",
-        "   shasum -a 256 t3c-home-a-home-dashboard-and-machine-switcher.patch   (expect 9bab57dec2e017f3a39a2512ea1ee8452f58b7f36982f267f66724149f7c5ece)",
+        "   curl -fsSL https://raw.githubusercontent.com/esau-morais/t3c-home/9166a3605c0d69d3da3118e377bd194b235539da/patches/t3c-home.patch -o t3c-home-a-home-dashboard-and-machine-switcher.patch",
+        "   shasum -a 256 t3c-home-a-home-dashboard-and-machine-switcher.patch   (expect d1a716ba0316b157c234c8c76153b14b257ed15173a3de78d93fa78fbda75303)",
         "Read the patch, then apply it from the root of my T3 Code checkout:",
         "   git apply --3way t3c-home-a-home-dashboard-and-machine-switcher.patch",
         "If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
@@ -21425,10 +21425,10 @@
       ]
     },
     "baseVersion": "0.1.18-nightly.20261221.6587",
-    "lastUpdated": "2026-12-22",
+    "lastUpdated": "2026-12-23",
     "added": "2026-12-23",
     "license": "MIT",
-    "files": 21,
+    "files": 22,
     "webOnly": true,
     "needsServer": false,
     "links": [
@@ -21438,23 +21438,21 @@
       }
     ],
     "notes": [
-      "The patch changes only the web UI and adds no dependencies. It has no web addresses of its own: all data comes through the T3 Code servers you are already connected to.",
-      "Opening the new-thread page asks every connected machine for up to 40 open and 100 merged pull requests. On GitHub this uses the GitHub command line tool signed in on that machine. Pull requests and usage are still loaded when their cards are hidden.",
+      "The patch changes only the web UI and adds no dependencies. It has no web addresses of its own that it contacts: all data comes through the T3 Code servers you are already connected to.",
+      "Opening the new-thread page asks every connected machine for up to 40 open pull requests you wrote, 40 open ones you are reviewing and 100 merged ones you wrote. On GitHub this uses the GitHub command line tool signed in on that machine. Pull requests and usage are still loaded when their cards are hidden.",
       "While the page is visible, the machine card reads live CPU, memory and disk figures from each connected machine. The services card lists local servers found on them.",
       "Clicking a running service opens its thread, or opens its address in your browser if no thread owns it.",
       "Your choice of hidden cards is saved in the app's local storage on your device.",
       "The thread details panel now starts closed. The way its open or closed state is saved changes too, so threads you had closed may show it open again when you go back to the stock interface. The author says three existing browser tests for this panel fail because of this.",
       "The dithered background image is not part of the patch. It comes from a separate dark theme, T3C Home, in the author's repository. Without it the dashboard still works, using the background of your current theme.",
       "Button shadows and highlights change across the whole app, not only on the home page.",
-      "The Yours group in the pull request card holds every listed open pull request that is not waiting on your review, so it may include ones by other people.",
+      "The Yours group in the pull request card holds every listed open pull request that is not waiting on your review, so it may include one by someone else that you are reviewing. Pull requests linked to a thread are added only if the account signed in on that machine wrote them.",
       "The machine switcher only appears when T3 Code knows at least two machines, including offline ones."
     ],
-    "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 2cfb3d8f5a. patches/t3c-home.patch changes 21 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-24, not reviewed by a person: pinned to commit 9166a3605c. The 1 new commit since 2cfb3d8f5a changes patches/t3c-home.patch. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true,
-    "newer": {
-      "commit": "9166a3605c0d69d3da3118e377bd194b235539da",
-      "on": "2026-12-24"
-    }
+    "reviewedCommit": "2cfb3d8f5aa56404504df42eeeac71e48320c162",
+    "autoUpdated": "2026-12-24"
   },
   {
     "slug": "usage-card-today-s-spend-and-rate-limits-in-the",

@@ -21577,7 +21577,11 @@
       "The project also has its own build script, which downloads T3 Code and a test browser. This listing does not use it."
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 874c1e385e. features/compact-status/upstream.patch changes 1 file, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "f9dc02deb20bc326c8aa7687d8e99aa4ed41b0f8",
+      "on": "2026-12-25"
+    }
   },
   {
     "slug": "hematite-near-black-cards-with-a-red-accent",

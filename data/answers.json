@@ -128,5 +128,12 @@
     "outcome": "listed",
     "reason": "Hematite is on the wall now. It installs from the patch file in the repo, listed for T3 Code 0.1.18-nightly.20261222.6614. The notes mention a few things visitors may not expect: the light setting also shows the dark look, the bottom terminal drawer is gone, focus rings are hidden, and one npm package is added for the orb. Two ideas for a later version: keep outside clicks from closing the project action and scheduled task editors, since unsaved text is lost there, and keep a visible focus style for people who use the keyboard. When T3 Code moves on, a patch refreshed for the newer version will keep it easy to install.",
     "slug": "hematite-near-black-cards-with-a-red-accent"
+  },
+  "2026-12-25T02-52-27-200Z-review-40yxq0.json": {
+    "github": "https://github.com/sreenivasanac/t3-triage-frontend",
+    "commit": "8fcf641a237c6ef7c7e816d744c7c960e19d888e",
+    "on": "2026-12-25",
+    "outcome": "declined",
+    "reason": "That repo has no T3 Code history and no patch file the site can install. The easy way to get listed: fork pingdotgg/t3code, put your change on a branch, and send that link. One .patch file in your repo, made with git diff against a T3 Code release, works too."
   }
 }

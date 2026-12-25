@@ -1,6 +1,11 @@
 {
   "version": "0.1.17",
   "listings": {
+    "agent-map": {
+      "key": "2a74dfa85059",
+      "files": 0,
+      "on": "2026-12-25"
+    },
     "agent-throughput": {
       "key": "739763a33d16",
       "files": 0,
@@ -175,6 +180,11 @@
       "key": "8a1fd6984c30",
       "files": 3,
       "on": "2026-12-22"
+    },
+    "voice-call": {
+      "key": "726a1644d2cf",
+      "files": 0,
+      "on": "2026-12-25"
     },
     "workspace-shell": {
       "key": "b439003f5702",

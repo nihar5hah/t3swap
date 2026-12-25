@@ -4327,7 +4327,8 @@
       }
     ],
     "auto": true,
-    "autoUpdated": "2026-12-25"
+    "autoUpdated": "2026-12-25",
+    "gone": "2026-12-25"
   },
   {
     "slug": "mimocode",
@@ -10002,7 +10003,8 @@
       "The background is card art from a game, taken from a fan wiki."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-25"
+    "autoUpdated": "2026-12-25",
+    "gone": "2026-12-25"
   },
   {
     "slug": "hiro-koukei",
@@ -10088,7 +10090,8 @@
       "The background is card art from a game, taken from a fan wiki."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-25"
+    "autoUpdated": "2026-12-25",
+    "gone": "2026-12-25"
   },
   {
     "slug": "studio",
@@ -16949,13 +16952,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/WillSuo-Github/t3-code-codex-theme",
-      "commit": "9c85ef703f40a06706adc960041c888972bbb17f",
+      "commit": "e05e8ccbd197dba6a6152881dd49f7565aedaefa",
       "themes": [
         {
           "id": "codex-style",
           "path": "codex-style.json",
-          "sha256": "fdd1d059d0d1c1836b0f4d740cdeaf4b47a2671151007744a90c10ced065dcda",
-          "look": "ad32d9c7efe4dfa2",
+          "sha256": "9f1bf9aefc338c396da8cee74dbfe64412cb8c30f41a4e1d349d5bc705abb523",
+          "look": "aae63f26506617c0",
           "name": "Codex",
           "modes": {
             "dark": {
@@ -17002,11 +17005,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-25",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 9c85ef703f, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit e05e8ccbd1, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -17019,7 +17022,8 @@
       "Rounded Chinese text needs the Resource Han Rounded CN font installed.",
       "The style hides the machine label for the author's own computer only, so yours may still show one."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "charcoal-themes",
@@ -18123,7 +18127,8 @@
       "An unofficial fan theme. The background is game card art from the Idolmaster fan wiki."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-25"
+    "autoUpdated": "2026-12-25",
+    "gone": "2026-12-25"
   },
   {
     "slug": "sunfaded-hiro-shinosawa",
@@ -18209,7 +18214,8 @@
       "An unofficial fan theme. The background is game card art from the Idolmaster fan wiki."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-25"
+    "autoUpdated": "2026-12-25",
+    "gone": "2026-12-25"
   },
   {
     "slug": "coach-hanami-ember-and-more-by-kashyapmanu",
@@ -20901,7 +20907,7 @@
     ],
     "auto": true,
     "newer": {
-      "commit": "49bdc8d309bbba621be5db7f6db8b59804a7dc25",
+      "commit": "7b0f0d7b63dd7c6a00c4be87cd08900cee3746f5",
       "on": "2026-12-25"
     }
   },

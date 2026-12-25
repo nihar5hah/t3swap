@@ -866,7 +866,11 @@
       "credit": "Frame from the demo in the t3plus README"
     },
     "reviewedCommit": "f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac",
-    "autoUpdated": "2026-12-22"
+    "autoUpdated": "2026-12-22",
+    "newer": {
+      "commit": "45cb22db8a1a5d1cf5e7c109d32d96c03e2443fe",
+      "on": "2026-12-25"
+    }
   },
   {
     "slug": "repo-pages",
@@ -14024,25 +14028,25 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/fmind/theme",
-      "commit": "dffb84ad5350b2f40deca0004d8fc2d47100b40f",
+      "commit": "0386efbe0e769558a4604011330be63ef16b930b",
       "themes": [
         {
           "id": "fmind",
           "path": "themes/t3code/fmind.json",
-          "sha256": "9b7afa413b17894e3a30c41d555ed75b0de25685c2ff2cfafc2d4d6e2d8c1f2e",
-          "look": "785c3f3786ea43b0",
+          "sha256": "a4333c811d8bba7068ef54663d5f63b4e6b3f9d6b1804184b08571b628d3b305",
+          "look": "a69d005e50e717d6",
           "name": "Fmind",
           "modes": {
             "light": {
               "canvas": "#ffffff",
-              "sidebar": "#f1f3f4",
+              "sidebar": "#f8f9fa",
               "sidebarForeground": "#202124",
               "sidebarMutedForeground": "#595d62",
-              "surface": "#ffffff",
+              "surface": "#f8f9fa",
               "surfaceRaised": "#ffffff",
               "text": "#202124",
               "textMuted": "#595d62",
-              "border": "#9aa0a6",
+              "border": "#dadce0",
               "accent": "#174ea6",
               "accentForeground": "#ffffff",
               "messageSurface": "#f1f3f4",
@@ -14057,11 +14061,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-25",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit dffb84ad53, read with T3 Code's own rules. Colors only, no custom CSS. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit 0386efbe0e, read with T3 Code's own rules. Colors only, no custom CSS. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -14072,7 +14076,8 @@
     "notes": [
       "Light only."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "hokusai-for-t3-code",
@@ -20907,7 +20912,7 @@
     ],
     "auto": true,
     "newer": {
-      "commit": "7b0f0d7b63dd7c6a00c4be87cd08900cee3746f5",
+      "commit": "f61ef8c28f10500794f7a9d5cf549906023e4df8",
       "on": "2026-12-25"
     }
   },

@@ -4260,20 +4260,20 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/ih8eay-toska/hiro-happy-millefeuille-theme",
-      "commit": "2018a5d334ca558c0203e9478328fd2a3043cd53",
+      "commit": "f3a81a01c372d6dcce2f61d6b8aeb2efac1fc042",
       "themes": [
         {
           "id": "hiro-happy-millefeuille",
           "path": "hiro-happy-millefeuille.json",
-          "sha256": "106b108beb6ffc170fef84e9f2fbb2e8222fa45426460fc0396c37f9f2ccf647",
-          "look": "cdf6952ce4cb05e0",
+          "sha256": "eb460337ee5d6f29761b713cf2225c11039ed392cb89b5cdd162904882318e24",
+          "look": "2dfc01a9ac0c44a1",
           "name": "Happy Millefeuille",
           "modes": {
             "light": {
               "canvas": "#fcf5f4",
               "sidebar": "#f4e7e9",
               "sidebarForeground": "#2d161b",
-              "sidebarMutedForeground": "#694750",
+              "sidebarMutedForeground": "#4e3138",
               "surface": "#fffafa",
               "surfaceRaised": "#f6eaeb",
               "text": "#2a151a",
@@ -4292,7 +4292,7 @@
               "canvas": "#1a1114",
               "sidebar": "#1d1317",
               "sidebarForeground": "#f5e6ea",
-              "sidebarMutedForeground": "#bf9fa9",
+              "sidebarMutedForeground": "#d7bfc6",
               "surface": "#22171b",
               "surfaceRaised": "#2c1d23",
               "text": "#f8ecef",
@@ -4314,11 +4314,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-24",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 2018a5d334, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit f3a81a01c3, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -4326,7 +4326,8 @@
         "url": "https://github.com/ih8eay-toska/hiro-happy-millefeuille-theme"
       }
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "mimocode",
@@ -9931,20 +9932,20 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/ih8eay-toska/hiro-garakuta-olive-theme",
-      "commit": "43485e47811a580f2dfc0d72c87ecdfbb3cb43f8",
+      "commit": "cf9ae547dc4b9294be19f42963b257718f7afdd2",
       "themes": [
         {
           "id": "hiro-garakuta-olive",
           "path": "hiro-garakuta-olive.json",
-          "sha256": "ce40505ec7281702b6344475d18ae894cb1f68c234b68a431098fa5e786fc82f",
-          "look": "f6e30f3915709500",
+          "sha256": "bb3189d0a8d9b38123c4b16d0e511f8cc9b6ec6b98e901ef40e635e0570731cd",
+          "look": "7710d582f26e9f90",
           "name": "Garakuta Road (XP Olive)",
           "modes": {
             "light": {
               "canvas": "#f6f5ec",
               "sidebar": "#eceee0",
               "sidebarForeground": "#242b1b",
-              "sidebarMutedForeground": "#4f5741",
+              "sidebarMutedForeground": "#3c4330",
               "surface": "#fdfdf8",
               "surfaceRaised": "#f1f0e3",
               "text": "#232a1a",
@@ -9963,7 +9964,7 @@
               "canvas": "#161a12",
               "sidebar": "#181d13",
               "sidebarForeground": "#ebefdf",
-              "sidebarMutedForeground": "#adb49a",
+              "sidebarMutedForeground": "#c9cfb9",
               "surface": "#1d2318",
               "surfaceRaised": "#252c1e",
               "text": "#eef1e2",
@@ -9985,11 +9986,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-24",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 43485e4781, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit cf9ae547dc, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -10000,7 +10001,8 @@
     "notes": [
       "The background is card art from a game, taken from a fan wiki."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "hiro-koukei",
@@ -10016,20 +10018,20 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/ih8eay-toska/hiro-koukei-theme",
-      "commit": "e473d436d107fb7306010808ed3681ab0f7a6835",
+      "commit": "04a18ed6af4ded2377b35692423d5228efaf0897",
       "themes": [
         {
           "id": "hiro-koukei",
           "path": "hiro-koukei.json",
-          "sha256": "a406fab1152e87ca576d2d6d806f02fbbc1e8780a2b37295cb7452f8b63151f5",
-          "look": "b2eaf0ff14cbf03c",
+          "sha256": "50019dc498341dc022e3f5337fe8f40a6161de883779521d64c6f25c707c9af7",
+          "look": "5de06f468ee4b038",
           "name": "Hiro Koukei",
           "modes": {
             "light": {
               "canvas": "#f7f5ef",
               "sidebar": "#efece3",
               "sidebarForeground": "#1e2625",
-              "sidebarMutedForeground": "#505b58",
+              "sidebarMutedForeground": "#3a4341",
               "surface": "#fbf9f4",
               "surfaceRaised": "#f2efe6",
               "text": "#1c2322",
@@ -10048,7 +10050,7 @@
               "canvas": "#121716",
               "sidebar": "#131918",
               "sidebarForeground": "#e9eee9",
-              "sidebarMutedForeground": "#9eada9",
+              "sidebarMutedForeground": "#c0cac6",
               "surface": "#18201f",
               "surfaceRaised": "#1f2928",
               "text": "#eff2ed",
@@ -10070,11 +10072,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-24",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit e473d436d1, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit 04a18ed6af, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -10085,7 +10087,8 @@
     "notes": [
       "The background is card art from a game, taken from a fan wiki."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "studio",
@@ -10965,13 +10968,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/SwiggitySwerve/t3-themes",
-      "commit": "c18152b10ea0a998e889b92a67dd1fffc8090e51",
+      "commit": "96668ff0bf4e46cac5a10631300a3e1cbdb20970",
       "themes": [
         {
           "id": "nyx-aurora-ocean",
           "path": "themes/nyx-aurora-ocean.json",
-          "sha256": "fe51626bed3081c821763a05a3e81a988bcd15956cbe3c8fdec04d62a43cbb6e",
-          "look": "832430e99709c245",
+          "sha256": "a9aa296575353a84b5c0401ecfa54a34349024cf32f4efddc878030fa1030cc4",
+          "look": "5e6b80d78f235fc1",
           "name": "Nyx · Aurora Ocean (Balanced)",
           "modes": {
             "dark": {
@@ -10993,8 +10996,8 @@
         {
           "id": "nyx-aurora-ocean-speed",
           "path": "themes/nyx-aurora-ocean-speed.json",
-          "sha256": "287d4f6c98f7b7a6f0952044ffbf58dda05b24c2d5d49b9c1e5287a78436dfe2",
-          "look": "69984bda79488ed3",
+          "sha256": "00936a06b52a892c22a622c54a70945a0baac4ef6542c3cb4365d74aea3ed0cb",
+          "look": "ae7e3921f69f758a",
           "name": "Nyx · Aurora Ocean (Speed)",
           "modes": {
             "dark": {
@@ -11016,8 +11019,8 @@
         {
           "id": "nyx-aurora-ocean-still-sky",
           "path": "themes/nyx-aurora-ocean-still-sky.json",
-          "sha256": "402f779c58bf9367ba2eed57cd917cd0a0ec58ba38339a7965e7aea723512f53",
-          "look": "aa64ab5ff1c8a6b8",
+          "sha256": "56f0bebec22949acdb5890d42f8f30faaf44dba659f7df5f076f6b32ee039b4d",
+          "look": "b47ad67d59e2a58f",
           "name": "Nyx · Aurora Ocean (still sky)",
           "modes": {
             "dark": {
@@ -11039,8 +11042,8 @@
         {
           "id": "nyx-aurora-ocean-full",
           "path": "themes/nyx-aurora-ocean-full.json",
-          "sha256": "edb065df7875f010de28b62ce42d11d2f0e95b452d1bbbcefeb6833f00c43976",
-          "look": "f3b23aebedc79522",
+          "sha256": "1c196d9882df34e204d26c7b5a62e471be4619b5d170eed66486a3ce153573c3",
+          "look": "5e66842fdb05159d",
           "name": "Nyx · Aurora Ocean (Full)",
           "modes": {
             "dark": {
@@ -11262,11 +11265,11 @@
       "picked": true
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-22",
+    "lastUpdated": "2026-12-24",
     "files": 14,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 14 theme files at commit c18152b10e, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 14 theme files at commit 96668ff0bf, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -11279,7 +11282,8 @@
       "The Ghibli scenes are unofficial fan art for personal use. The author lists The Boy and the Heron and The Wind Rises as unfinished.",
       "Dark only."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "stardew-valley-themes",
@@ -13931,13 +13935,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/AkiVonAkira/stillwater",
-      "commit": "4ba792cfd6effad5bfc63a4487d8c4808f81fbad",
+      "commit": "b920e4ed065778d61ba42b1658fb57b431ab9730",
       "themes": [
         {
           "id": "stillwater",
           "path": "t3/stillwater.json",
-          "sha256": "3264ff77e1dd1d066c73a2792765f9072bcf45eef367d90abb76c4aacbee79d8",
-          "look": "2e670ff7aaf06156",
+          "sha256": "884aa8b8f4940f8bd3f7e3c5cafd990ebcf49e55cac3782a9bdbba5f554911ef",
+          "look": "dba825f00ef6ae05",
           "name": "Stillwater",
           "modes": {
             "dark": {
@@ -13985,11 +13989,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-24",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 4ba792cfd6, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit b920e4ed06, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -14000,7 +14004,8 @@
     "notes": [
       "The same palette exists for many other apps, such as VS Code, Discord and Ghostty. Only the T3 Code theme is installed from here."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "fmind",
@@ -18048,20 +18053,20 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/ih8eay-toska/hiro-millefeuille-gift-theme",
-      "commit": "920455d6c2dc81e93a438d13a13bf4ab2afc33b0",
+      "commit": "e421d02e963873a92c7a47c939406559b1d745aa",
       "themes": [
         {
           "id": "hiro-millefeuille-gift",
           "path": "hiro-millefeuille-gift.json",
-          "sha256": "13fb8734c7dcd509cbcfa566f5b5af94700f8a0da769a6daa86bcd24e4301184",
-          "look": "fcc09827ea241e4f",
+          "sha256": "bbb30ffa9bd2e8098ceb308c0de28aa509880dd13ae9e96d65dd1e33da4350f4",
+          "look": "688e459d28bf7cd0",
           "name": "Happy Millefeuille (Gift)",
           "modes": {
             "light": {
               "canvas": "#faf4eb",
               "sidebar": "#f3eadc",
               "sidebarForeground": "#262232",
-              "sidebarMutedForeground": "#595166",
+              "sidebarMutedForeground": "#423c4f",
               "surface": "#fdfaf4",
               "surfaceRaised": "#f4eadb",
               "text": "#252130",
@@ -18080,7 +18085,7 @@
               "canvas": "#15141e",
               "sidebar": "#181723",
               "sidebarForeground": "#f3ece3",
-              "sidebarMutedForeground": "#b0a9bf",
+              "sidebarMutedForeground": "#cec7cf",
               "surface": "#1c1a27",
               "surfaceRaised": "#242233",
               "text": "#f6efe6",
@@ -18102,11 +18107,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-24",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 920455d6c2, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit e421d02e96, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -18117,7 +18122,8 @@
     "notes": [
       "An unofficial fan theme. The background is game card art from the Idolmaster fan wiki."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "sunfaded-hiro-shinosawa",
@@ -18133,20 +18139,20 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/ih8eay-toska/hiro-sunfaded-theme",
-      "commit": "2cafe9f355715a21ca1be561a569536c5eebd93c",
+      "commit": "e52860a927363e637959aabe4d7234097b5c14de",
       "themes": [
         {
           "id": "hiro-sunfaded",
           "path": "hiro-sunfaded.json",
-          "sha256": "30e46357c1bc9a556b52e2fc5e41479d668f5461bb1c619c381eae09096f18d5",
-          "look": "8e20a8997d98225a",
+          "sha256": "4e363f0e02555810d3150404aa3d46ee0b46fde925390f97185516a295bddf9c",
+          "look": "8b829325ff66a670",
           "name": "SUNFADED",
           "modes": {
             "light": {
               "canvas": "#fbf6ea",
               "sidebar": "#f2e7d0",
               "sidebarForeground": "#2e1c13",
-              "sidebarMutedForeground": "#644a39",
+              "sidebarMutedForeground": "#4c3528",
               "surface": "#fdfaf2",
               "surfaceRaised": "#f4ead5",
               "text": "#2b1a11",
@@ -18165,7 +18171,7 @@
               "canvas": "#19110d",
               "sidebar": "#1c130e",
               "sidebarForeground": "#f3e4cf",
-              "sidebarMutedForeground": "#bda38c",
+              "sidebarMutedForeground": "#d5c0aa",
               "surface": "#211711",
               "surfaceRaised": "#2a1d15",
               "text": "#f6ead9",
@@ -18187,11 +18193,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-24",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 2cafe9f355, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit e52860a927, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -18202,7 +18208,8 @@
     "notes": [
       "An unofficial fan theme. The background is game card art from the Idolmaster fan wiki."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-25"
   },
   {
     "slug": "coach-hanami-ember-and-more-by-kashyapmanu",
@@ -20894,8 +20901,8 @@
     ],
     "auto": true,
     "newer": {
-      "commit": "61511d72eb32fd56a7aab71c66a5a3cb64b86f66",
-      "on": "2026-12-24"
+      "commit": "49bdc8d309bbba621be5db7f6db8b59804a7dc25",
+      "on": "2026-12-25"
     }
   },
   {

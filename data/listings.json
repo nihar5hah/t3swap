@@ -213,7 +213,7 @@
     },
     "staleText": true,
     "newer": {
-      "commit": "524f958f992a1529edaa2e88ccfd33c80cb64608",
+      "commit": "dbaf7e891595332f90fc68a2cd0f43e2b4d8142b",
       "on": "2026-12-26"
     }
   },
@@ -2096,13 +2096,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/FrankieFms/homebrew-t3code",
-      "commit": "8c00b7e7aa5067b457cc239360adf73acfc2f868",
+      "commit": "456b2530a20f9bbb28b7568c5195623f98b38b48",
       "themes": [
         {
           "id": "homebrew-channel",
           "path": "themes/homebrew-channel.json",
-          "sha256": "ead38e245688b63a796e4d8c583e1e2040eff414891075cd09edf23d82a3d64b",
-          "look": "937e475eee3a4946",
+          "sha256": "2dfb922d107c2cbb0fe1ab889e0d6e4fb0c2eae355f32cbffbb2cb9b22d484b3",
+          "look": "ebe495dcef3faed6",
           "name": "Homebrew Channel",
           "modes": {
             "dark": {
@@ -2131,8 +2131,8 @@
         {
           "id": "homebrew-channel-gold",
           "path": "themes/homebrew-channel-gold.json",
-          "sha256": "ddfa95aa1f0a6636702a83179d6c625259ec94959e0b787fdf4a4961f3f43660",
-          "look": "fb4520347001fc9c",
+          "sha256": "08bbe0154965f0a0287927415be399bfade606389905f44d06cb7b670e05f29f",
+          "look": "8ceaaeef8987af4b",
           "name": "Homebrew Channel Gold",
           "modes": {
             "dark": {
@@ -2161,8 +2161,8 @@
         {
           "id": "homebrew-channel-green",
           "path": "themes/homebrew-channel-green.json",
-          "sha256": "2b52fbfa99bfef092e13154c7f712d15691f4cb7df74ebc9ec73de431e69e0f8",
-          "look": "09036dadd07d9568",
+          "sha256": "6d45668d150d3de9d06f15a9bc3887c98da914f63ddd747738aa0b060433e6d1",
+          "look": "4cf89771c83787cb",
           "name": "Homebrew Channel Green",
           "modes": {
             "dark": {
@@ -2191,8 +2191,8 @@
         {
           "id": "homebrew-channel-grey",
           "path": "themes/homebrew-channel-grey.json",
-          "sha256": "bee7efdbd0867b1b5c45fe81419845eee3ec0f95dafbc1dae62648241aa1bee5",
-          "look": "d14b3fd96243f2ec",
+          "sha256": "ba2057739bfe6eda2f34c8701cda968d201083b44c7f956a6e171bdec0ded047",
+          "look": "5de3bf0eaac747a1",
           "name": "Homebrew Channel Grey",
           "modes": {
             "dark": {
@@ -2221,8 +2221,8 @@
         {
           "id": "homebrew-channel-indigo",
           "path": "themes/homebrew-channel-indigo.json",
-          "sha256": "de05b9d4eea99d8d4d63285696b11ebea85a6285082e45d3e0da6b0928c715e9",
-          "look": "0fec0d78f4d4f475",
+          "sha256": "2ba0c4760e9eac3ae225e8958e149b69805ed016220741d4dc4367c8a0d3f8bc",
+          "look": "caac9b38d87de52e",
           "name": "Homebrew Channel Indigo",
           "modes": {
             "dark": {
@@ -2251,8 +2251,8 @@
         {
           "id": "homebrew-channel-magenta",
           "path": "themes/homebrew-channel-magenta.json",
-          "sha256": "6c22f5a98f763320e2bdda091245cc7c85aea4f7e157f3f1de6056ab917a3d7e",
-          "look": "4945753966232af7",
+          "sha256": "4bcd1f6a83f87e5339f00a8d9a54c7b202f4b432feb6589d6fc2a3e6102a4f7b",
+          "look": "80cd3143bf72dc72",
           "name": "Homebrew Channel Magenta",
           "modes": {
             "dark": {
@@ -2281,8 +2281,8 @@
         {
           "id": "homebrew-channel-midnight",
           "path": "themes/homebrew-channel-midnight.json",
-          "sha256": "cfaec220d82642614c57e3bcf0755dc79d90a7e215aeba1cda6ac473b8f65ca7",
-          "look": "79413587d9896b3a",
+          "sha256": "164b7285fe0e9d8816bf2719e79c31a3796951b4d4f43b5dda2ba05ab24e48b9",
+          "look": "f7db09f4a473ff43",
           "name": "Homebrew Channel Midnight",
           "modes": {
             "dark": {
@@ -2311,8 +2311,8 @@
         {
           "id": "homebrew-channel-no-background",
           "path": "themes/homebrew-channel-no-background.json",
-          "sha256": "30dd95ad958b96ec00e5edc84067a8fea1ef48c276906ac98a1e6eacd364f29f",
-          "look": "305d5eb29b78e39b",
+          "sha256": "5a6dd6734f64f87c063170f50b2f31c86c2545423cb6a5ff0d5f55997610dd21",
+          "look": "b1ea8dfaac2b6a6e",
           "name": "Homebrew Channel (No Background)",
           "modes": {
             "dark": {
@@ -2341,8 +2341,8 @@
         {
           "id": "homebrew-channel-orange",
           "path": "themes/homebrew-channel-orange.json",
-          "sha256": "0a6e0d18564a53805feedf5812b170d48471be9732b643d9054242b8727c0f96",
-          "look": "8d24235095cf55ed",
+          "sha256": "7b46d449559f7965c83b91ab3684a7e5b0a763dc65445c191464d3fba4f3cd26",
+          "look": "dab9ee4e313070d1",
           "name": "Homebrew Channel Orange",
           "modes": {
             "dark": {
@@ -2371,8 +2371,8 @@
         {
           "id": "homebrew-channel-pink",
           "path": "themes/homebrew-channel-pink.json",
-          "sha256": "a304e6d22ef9d1ef9ffa27bc6c4de557ab921037832b284234cdeade483878ab",
-          "look": "0595852ea0915ef4",
+          "sha256": "a83aa0d82aae914f3729840f3e9493bd5924768df27fd5a0681525a6b4a44629",
+          "look": "1ad8d87fdc86b16a",
           "name": "Homebrew Channel Pink",
           "modes": {
             "dark": {
@@ -2401,8 +2401,8 @@
         {
           "id": "homebrew-channel-pirate",
           "path": "themes/homebrew-channel-pirate.json",
-          "sha256": "4a8e3f3caa3c94b1852e1f0df39acacbcb4490768be416c39c308b45a4bf56ef",
-          "look": "3739478bc6e4da7b",
+          "sha256": "df39b099841671a90e7bd10b69944e863c380d5affccd77643c00d975e5050d6",
+          "look": "d402b28090e7ac58",
           "name": "Homebrew Channel Pirate",
           "modes": {
             "dark": {
@@ -2431,8 +2431,8 @@
         {
           "id": "homebrew-channel-purple",
           "path": "themes/homebrew-channel-purple.json",
-          "sha256": "7042c0497a86ce0e33b778842e9079b4e85218699b182bdfa68810db7d87dd20",
-          "look": "eac69148a3b79586",
+          "sha256": "00bf6e1f472b2d1ba588f3ad65b10bf8ca78c1aae4d26b69c84361cbcfffb4b3",
+          "look": "ad324eb4b59a9f26",
           "name": "Homebrew Channel Purple",
           "modes": {
             "dark": {
@@ -2461,8 +2461,8 @@
         {
           "id": "homebrew-channel-red",
           "path": "themes/homebrew-channel-red.json",
-          "sha256": "0abfd7ae3dc36c951a11ecbc84615711654f45bfb374fe4a5397f422b87aa261",
-          "look": "031263e33dd3cef7",
+          "sha256": "5c66253497cd08c0065a045adcb893db3ad923119da28478f6929b763af3d34c",
+          "look": "47cbfb8a4e94a17f",
           "name": "Homebrew Channel Red",
           "modes": {
             "dark": {
@@ -2491,8 +2491,8 @@
         {
           "id": "homebrew-channel-teal",
           "path": "themes/homebrew-channel-teal.json",
-          "sha256": "f928ae12dfe8438f2c08cfa2e878094ff1766a2c39404862702a5f2d2944880a",
-          "look": "47c55fd8a2ae91aa",
+          "sha256": "578b2a9cd9014b19a63ce09513387c24f0722a16e9f45137c80a9216f9d14027",
+          "look": "271204a605482396",
           "name": "Homebrew Channel Teal",
           "modes": {
             "dark": {
@@ -2521,8 +2521,8 @@
         {
           "id": "homebrew-channel-yellow",
           "path": "themes/homebrew-channel-yellow.json",
-          "sha256": "610839494c18ac46e7a4fde2d9e0643b44ed46177f47a457a6baba455a660580",
-          "look": "38b491aa2095cc9c",
+          "sha256": "dae3ba0fa83f2e9e379bf1d281c3b8ffad3035a6db465a31ca3a98c54f4f61cf",
+          "look": "26845c777e23fc89",
           "name": "Homebrew Channel Yellow",
           "modes": {
             "dark": {
@@ -2551,11 +2551,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-22",
+    "lastUpdated": "2026-12-26",
     "files": 15,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 15 theme files at commit 8c00b7e7aa, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 15 theme files at commit 456b2530a2, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "GPL-2.0",
     "links": [
       {
@@ -2572,7 +2572,8 @@
       "src": "/shots/homebrew-channel.webp",
       "alt": "New thread screen in the Pink version, with bubbles floating through pink underwater light",
       "credit": "Picture by FrankieFms"
-    }
+    },
+    "autoUpdated": "2026-12-26"
   },
   {
     "slug": "verdigris",
@@ -20926,7 +20927,7 @@
     ],
     "auto": true,
     "newer": {
-      "commit": "be76f986cb886de87c04c108166c2cf890fbd5d7",
+      "commit": "6563db03d24ac0606c8b124d53098588665bbffa",
       "on": "2026-12-26"
     }
   },

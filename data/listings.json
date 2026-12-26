@@ -365,7 +365,11 @@
       "credit": "Screenshot from the t3code-dio README"
     },
     "reviewedCommit": "e320641a6e848295bc772c1cbc3711f05c78c8ff",
-    "autoUpdated": "2026-12-24"
+    "autoUpdated": "2026-12-24",
+    "newer": {
+      "commit": "b6706cab3b90b029416f3f41999a2fe89976a6d4",
+      "on": "2026-12-26"
+    }
   },
   {
     "slug": "quiet-thread-details",
@@ -9554,13 +9558,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/SimianW/t3-molt-theme",
-      "commit": "bd4b29087569326104c4ac0e44d7bfdbf798aa32",
+      "commit": "7e62616fb4132620b460719a08e4c1cb2be50d6b",
       "themes": [
         {
           "id": "molt",
           "path": "molt.json",
-          "sha256": "97df269ae6cc4ad0b0f622a00b695980caf261ae828a096ad7c9b252d89f53f6",
-          "look": "b1dbeba721c40464",
+          "sha256": "e4edf124057a8b2a6907f94ab09254a1cad2b6987bc77bfef4460f1af8f6bbd4",
+          "look": "402c5fa3fec93912",
           "name": "Molt",
           "modes": {
             "dark": {
@@ -9608,11 +9612,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-17",
+    "lastUpdated": "2026-12-26",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit bd4b290875, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 1 theme file at commit 7e62616fb4, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -9625,7 +9629,8 @@
       "src": "/shots/molt.webp",
       "alt": "Molt split down the middle, cream light mode on the left and charcoal dark mode on the right, showing a chat with code",
       "credit": "Picture by SimianW"
-    }
+    },
+    "autoUpdated": "2026-12-26"
   },
   {
     "slug": "dexter",
@@ -10112,13 +10117,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/laceyp99/t3-code-studio-theme",
-      "commit": "06aa0155795357a9a743e3676a0f0d2287fdfb2b",
+      "commit": "46f99122698c8847bd981672b820595e4b1b4692",
       "themes": [
         {
           "id": "studio",
           "path": "studio.json",
-          "sha256": "831ccf612b436701517ad14a91c866d2331247c0a55809beab3f628549e45134",
-          "look": "cfd52ae8aa7e4f24",
+          "sha256": "99045cb1c49251678803856e3de2d63a793a06f5e860a4414019d7b78012aabd",
+          "look": "945218924360cc62",
           "name": "Studio",
           "modes": {
             "dark": {
@@ -10147,11 +10152,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-24",
+    "lastUpdated": "2026-12-26",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-24, not reviewed by a person: 1 theme file at commit 06aa015579, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 1 theme file at commit 46f9912269, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -10168,7 +10173,7 @@
       "alt": "The Studio message box: a brown synth panel with a row of piano keys, a reasoning knob and a red stop button",
       "credit": "Picture by laceyp99"
     },
-    "autoUpdated": "2026-12-24"
+    "autoUpdated": "2026-12-26"
   },
   {
     "slug": "interstellar-gargantua-and-ice-planet",
@@ -21590,8 +21595,8 @@
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 874c1e385e. features/compact-status/upstream.patch changes 1 file, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true,
     "newer": {
-      "commit": "f9dc02deb20bc326c8aa7687d8e99aa4ed41b0f8",
-      "on": "2026-12-25"
+      "commit": "20fd2a7236e99b32bfe4b756164a8d459a3ad75d",
+      "on": "2026-12-26"
     }
   },
   {

@@ -486,6 +486,10 @@
       "src": "/shots/usage-rings.png",
       "alt": "T3 Code sidebar footer with three usage rings and a hover card showing session and weekly limits",
       "credit": "Frame from the demo in the minimal-usage-display README"
+    },
+    "newer": {
+      "commit": "c21f3406465cda8f934331200d55054a517efc16",
+      "on": "2026-12-26"
     }
   },
   {
@@ -17569,13 +17573,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/dalbeck/t3-islands",
-      "commit": "200e87b32b8a28d3b182a8d689d69b3380325058",
+      "commit": "a4d383edba0f2decd532f4f6cc6b13d9ddf277f9",
       "themes": [
         {
           "id": "islands",
           "path": "themes/islands.json",
-          "sha256": "8d17864ac0ddf3dc653eb92710fb7993ad95761f9ce0acf710fc15dd34e26a5f",
-          "look": "d15de9f0d7027324",
+          "sha256": "f3bcc5434709e408ebc85ab158aac4ca307d7a89d0b671d121128bfd43477018",
+          "look": "9d0b011a10756fe1",
           "name": "Islands",
           "modes": {
             "dark": {
@@ -17623,8 +17627,8 @@
         {
           "id": "islands-tinted",
           "path": "themes/islands-tinted.json",
-          "sha256": "2c839ee852374ff3a289e766ed3870ae4b456a4428da0d2f3ee9a02d81036561",
-          "look": "fdae95e5d86e26a5",
+          "sha256": "08b8eed5978967ec6f5829763ccf2a10c72d635aa8db6cf9f3d57d2398446b38",
+          "look": "a3cae48ac19ffe19",
           "name": "Islands Tinted",
           "modes": {
             "dark": {
@@ -17672,8 +17676,8 @@
         {
           "id": "islands-t3-code",
           "path": "themes/islands-t3-code.json",
-          "sha256": "48719080bef479dc53d71a3afef85ed756b16a43731c4b404e4150e2e8d1a4e6",
-          "look": "093de29451e59f4b",
+          "sha256": "7931504f79608758d91f258a5b5814116e3951078ee7a564133148c1c9fdf8a0",
+          "look": "b48f121baef72585",
           "name": "Islands · T3 Code",
           "modes": {
             "dark": {
@@ -17721,8 +17725,8 @@
         {
           "id": "islands-t3-chat",
           "path": "themes/islands-t3-chat.json",
-          "sha256": "599403e791b536ed465468cffa5d5d346f6a5406bfd03088b91cf06edde9e400",
-          "look": "aaf8e4afb6559450",
+          "sha256": "5d0255ce84704616f1ddcd719b405c9914826ed36abdf2699038d44b54633dbb",
+          "look": "90531a057735c8e5",
           "name": "Islands · T3 Chat",
           "modes": {
             "dark": {
@@ -17770,8 +17774,8 @@
         {
           "id": "islands-grove",
           "path": "themes/islands-grove.json",
-          "sha256": "e0ef171502468f9d00eac2d92b3769c8e12e380e01736b94eb270fe12c953a74",
-          "look": "30edf349bdd852ae",
+          "sha256": "02d3b9999ee9c3d29763b89e96193211e586dd5f1bb4f8ac16f065cc6eb3dc25",
+          "look": "476790ed8f4eb161",
           "name": "Islands · Grove",
           "modes": {
             "dark": {
@@ -17819,8 +17823,8 @@
         {
           "id": "islands-ocean",
           "path": "themes/islands-ocean.json",
-          "sha256": "fcf1cd6efc7e62944227346871b2597896d5754390675ef8f8ac1dc65d2edd4a",
-          "look": "c6b185f1436a56c8",
+          "sha256": "c6a6b778f5f29c5e4b2c08387a19d4641df6415d163c70fe4de003fed71dff33",
+          "look": "b5a2e9153ebb7817",
           "name": "Islands · Ocean",
           "modes": {
             "dark": {
@@ -17868,8 +17872,8 @@
         {
           "id": "islands-ember",
           "path": "themes/islands-ember.json",
-          "sha256": "f53131f90695c2852d3c59551a4ad771d4731f8569b42b4b971e48b7f7c4729f",
-          "look": "39784374c61ca2a8",
+          "sha256": "d612d83df1d55fdbf08f3d89b5a85d4bad539e65cf92b2a09e1fe4b847dcd706",
+          "look": "92b4408aadb27e39",
           "name": "Islands · Ember",
           "modes": {
             "dark": {
@@ -17917,8 +17921,8 @@
         {
           "id": "islands-iris",
           "path": "themes/islands-iris.json",
-          "sha256": "1543813e5fe2bdf358a8212e15431e7a2f53ee1a3d32dd4f365bce91a5298fde",
-          "look": "42d5f6af50e5e4c5",
+          "sha256": "699f9a033e30a5cf814d4e36e3ab4347ba00556bb7fe37fd48c3a0fd1455cef9",
+          "look": "f15749852ec423b8",
           "name": "Islands · Iris",
           "modes": {
             "dark": {
@@ -17966,11 +17970,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-26",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 8 theme files at commit 200e87b32b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 8 theme files at commit a4d383edba, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17986,7 +17990,8 @@
       "src": "/shots/t3-islands.webp",
       "alt": "The Islands theme in a tilted dark window with a sidebar, a chat and a code changes panel, and the light version behind it",
       "credit": "Picture by dalbeck"
-    }
+    },
+    "autoUpdated": "2026-12-26"
   },
   {
     "slug": "magi-system",
@@ -20921,8 +20926,8 @@
     ],
     "auto": true,
     "newer": {
-      "commit": "f61ef8c28f10500794f7a9d5cf549906023e4df8",
-      "on": "2026-12-25"
+      "commit": "be76f986cb886de87c04c108166c2cf890fbd5d7",
+      "on": "2026-12-26"
     }
   },
   {
@@ -21619,7 +21624,7 @@
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 874c1e385e. features/compact-status/upstream.patch changes 1 file, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true,
     "newer": {
-      "commit": "20fd2a7236e99b32bfe4b756164a8d459a3ad75d",
+      "commit": "f3f03992e42219150fe23b4ecd7cdf09a740e930",
       "on": "2026-12-26"
     }
   },

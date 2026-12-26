@@ -1,200 +1,200 @@
 {
-  "version": "0.1.17",
+  "version": "0.1.18",
   "listings": {
     "agent-map": {
       "key": "2a74dfa85059",
-      "files": 0,
-      "on": "2026-12-25"
+      "files": 18,
+      "on": "2026-12-26"
     },
     "agent-throughput": {
       "key": "739763a33d16",
       "files": 0,
-      "on": "2026-12-22"
+      "on": "2026-12-26"
     },
     "better-t3": {
       "key": "7ecf72f2cabd",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "compact-status-thread-status-as-an-icon-beside-t": {
       "key": "d1bf9cd960d6",
       "files": 0,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "companion3": {
       "key": "03766487c99e",
-      "files": 0,
-      "on": "2026-12-23"
+      "files": 28,
+      "on": "2026-12-26"
     },
     "docked-console-composer": {
       "key": "f462f782c1a5",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "g3code-realms": {
       "key": "f2d7770a204d",
-      "files": 15,
-      "on": "2026-12-22"
+      "files": 16,
+      "on": "2026-12-26"
     },
     "glide-and-graphite": {
       "key": "24256dae735e",
-      "files": 41,
-      "on": "2026-12-22"
+      "files": 69,
+      "on": "2026-12-26"
     },
     "hematite-near-black-cards-with-a-red-accent": {
       "key": "2dd34d3a8abd",
-      "files": 12,
-      "on": "2026-12-24"
+      "files": null,
+      "on": "2026-12-26"
     },
     "life-world": {
       "key": "042781b277d6",
-      "files": 13,
-      "on": "2026-12-23"
+      "files": 15,
+      "on": "2026-12-26"
     },
     "live-token-counter": {
       "key": "e7e467417581",
-      "files": 1,
-      "on": "2026-12-22"
+      "files": 2,
+      "on": "2026-12-26"
     },
     "model-runway": {
       "key": "1972da118505",
-      "files": 0,
-      "on": "2026-12-23"
+      "files": 2,
+      "on": "2026-12-26"
     },
     "one-click-model-effort-picker": {
       "key": "701e1db71a2e",
-      "files": 7,
-      "on": "2026-12-22"
+      "files": 8,
+      "on": "2026-12-26"
     },
     "orca-model-picker": {
       "key": "137777409543",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "owo-ui": {
       "key": "f5dd38d2ceb6",
-      "files": 15,
-      "on": "2026-12-22"
+      "files": 16,
+      "on": "2026-12-26"
     },
     "pastel-tether-theme": {
       "key": "e0d66bb0dcf8",
       "files": 0,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "pinned-messages": {
       "key": "abbc48902948",
-      "files": 13,
-      "on": "2026-12-23"
+      "files": 14,
+      "on": "2026-12-26"
     },
     "project-rail-sidebar": {
       "key": "9fbae1d850b4",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "project-task-board-in-thread-details": {
       "key": "67a953a488b0",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "quiet-thread-details": {
       "key": "29ad3b35ecb5",
       "files": 0,
-      "on": "2026-12-22"
+      "on": "2026-12-26"
     },
     "quota-sidebar": {
       "key": "642e5949d8fb",
       "files": 3,
-      "on": "2026-12-22"
+      "on": "2026-12-26"
     },
     "quota-tanks": {
       "key": "ff4ac2bc4fe6",
       "files": 1,
-      "on": "2026-12-22"
+      "on": "2026-12-26"
     },
     "recent-models": {
       "key": "d2f07287ac95",
-      "files": 0,
-      "on": "2026-12-22"
+      "files": null,
+      "on": "2026-12-26"
     },
     "repo-pages": {
       "key": "672b5d8e57eb",
-      "files": 18,
-      "on": "2026-12-22"
+      "files": 27,
+      "on": "2026-12-26"
     },
     "right-panel-in-its-own-window": {
       "key": "a02be4085b85",
-      "files": 0,
-      "on": "2026-12-23"
+      "files": 13,
+      "on": "2026-12-26"
     },
     "right-sidebar-activity-bar": {
       "key": "38b7b490a3aa",
-      "files": 1,
-      "on": "2026-12-22"
+      "files": 2,
+      "on": "2026-12-26"
     },
     "sidebar-profiles": {
       "key": "be69f1c1afac",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "speed-and-cache": {
       "key": "1797a8f1c673",
       "files": 0,
-      "on": "2026-12-22"
+      "on": "2026-12-26"
     },
     "status-board-sidebar": {
       "key": "aa7441c01993",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "t3c-home-a-home-dashboard-and-machine-switcher": {
       "key": "f920e0dae53c",
       "files": 1,
-      "on": "2026-12-24"
+      "on": "2026-12-26"
     },
     "thread-bar": {
       "key": "ff4c56240535",
-      "files": 11,
-      "on": "2026-12-23"
+      "files": 12,
+      "on": "2026-12-26"
     },
     "thread-tags": {
       "key": "5822cfcfa1c1",
-      "files": 26,
-      "on": "2026-12-22"
+      "files": 27,
+      "on": "2026-12-26"
     },
     "usage-card-today-s-spend-and-rate-limits-in-the": {
       "key": "08d4e6e3ff2e",
       "files": 0,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     },
     "usage-limits-panel-t3-code-fork": {
       "key": "f2839a3b7fd8",
-      "files": 16,
-      "on": "2026-12-24"
+      "files": 12,
+      "on": "2026-12-26"
     },
     "usage-rings": {
       "key": "34d185278ae0",
-      "files": 0,
-      "on": "2026-12-22"
+      "files": 1,
+      "on": "2026-12-26"
     },
     "vim-mode": {
       "key": "8a1fd6984c30",
       "files": 3,
-      "on": "2026-12-22"
+      "on": "2026-12-26"
     },
     "voice-call": {
       "key": "726a1644d2cf",
-      "files": 0,
-      "on": "2026-12-25"
+      "files": 13,
+      "on": "2026-12-26"
     },
     "workspace-shell": {
       "key": "b439003f5702",
       "files": 0,
-      "on": "2026-12-22"
+      "on": "2026-12-26"
     },
     "workspace-tabs-with-typescript-navigation": {
       "key": "39fba7830637",
       "files": null,
-      "on": "2026-12-23"
+      "on": "2026-12-26"
     }
   }
 }

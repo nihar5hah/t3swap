@@ -211,7 +211,11 @@
       "alt": "Ascend's Home in the light theme: a task composer over blue ridgeline scenery, threads ready for review below it, and a sidebar of grouped threads",
       "credit": "Screenshot from @thelaggingway's fork"
     },
-    "staleText": true
+    "staleText": true,
+    "newer": {
+      "commit": "524f958f992a1529edaa2e88ccfd33c80cb64608",
+      "on": "2026-12-26"
+    }
   },
   {
     "slug": "right-sidebar-activity-bar",
@@ -540,8 +544,8 @@
     "reviewedCommit": "cbd46c01541c9780a124dbe7151fe21d7873fb38",
     "autoUpdated": "2026-12-22",
     "newer": {
-      "commit": "857adff67402e39ecf02b85c05afe90f276049a3",
-      "on": "2026-12-22"
+      "commit": "8102f8bebf67dad6842a1e953790d76a3988707f",
+      "on": "2026-12-26"
     }
   },
   {
@@ -3519,13 +3523,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/DavidHiFi/MochaGlass-T3Code",
-      "commit": "111f4ea47dd7b86ad5d30a47972a136688650779",
+      "commit": "d68623b89b2330de0a98a62a225624d18f0a86b4",
       "themes": [
         {
           "id": "mocha-glass",
           "path": "src/theme/mocha-glass.json",
-          "sha256": "8026f09cf0ef3116d6d0ab5237409483cfd6ef3268b051015cebb217c5400e29",
-          "look": "da69ff0752afab75",
+          "sha256": "b910c6d2f4991a984e6320c6e2edd02447d842b3402893c08e33990919f9d295",
+          "look": "b3ba9f2529316491",
           "name": "Mocha Glass",
           "modes": {
             "dark": {
@@ -3554,11 +3558,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-24",
+    "lastUpdated": "2026-12-26",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-24, not reviewed by a person: 1 theme file at commit 111f4ea47d, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 1 theme file at commit d68623b89b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -3572,7 +3576,7 @@
       "Dark only: it has no light version."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-24"
+    "autoUpdated": "2026-12-26"
   },
   {
     "slug": "rem-rain-garden",
@@ -16962,13 +16966,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/WillSuo-Github/t3-code-codex-theme",
-      "commit": "e05e8ccbd197dba6a6152881dd49f7565aedaefa",
+      "commit": "7f2efbfd1dd99be5afcd697052184fb20e4c2132",
       "themes": [
         {
           "id": "codex-style",
           "path": "codex-style.json",
-          "sha256": "9f1bf9aefc338c396da8cee74dbfe64412cb8c30f41a4e1d349d5bc705abb523",
-          "look": "aae63f26506617c0",
+          "sha256": "25c5eb53b66283f12e10afd10153d1f16a73a910026a02adbd96844d9f15954d",
+          "look": "5dbf52de13b2dcaf",
           "name": "Codex",
           "modes": {
             "dark": {
@@ -17015,11 +17019,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-25",
+    "lastUpdated": "2026-12-26",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit e05e8ccbd1, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 1 theme file at commit 7f2efbfd1d, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -17033,7 +17037,7 @@
       "The style hides the machine label for the author's own computer only, so yours may still show one."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-25"
+    "autoUpdated": "2026-12-26"
   },
   {
     "slug": "charcoal-themes",
@@ -21157,7 +21161,11 @@
     "topics": [
       "sidebar"
     ],
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "8be78d8a70dfc4464e56d08b624c98872b59f356",
+      "on": "2026-12-26"
+    }
   },
   {
     "slug": "orca-model-picker",
@@ -21191,7 +21199,11 @@
     "topics": [
       "models"
     ],
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "03f2348e1d501be599bac862733e490a0706abcf",
+      "on": "2026-12-26"
+    }
   },
   {
     "slug": "docked-console-composer",
@@ -21225,7 +21237,11 @@
     "topics": [
       "models"
     ],
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "7b3fe348b687df09b1776191c3685b20b76d1c68",
+      "on": "2026-12-26"
+    }
   },
   {
     "slug": "project-rail-sidebar",
@@ -21262,7 +21278,11 @@
     "topics": [
       "sidebar"
     ],
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "d549772f4f5c2007ae61aa55a6c9523f15c0be59",
+      "on": "2026-12-26"
+    }
   },
   {
     "slug": "project-task-board-in-thread-details",
@@ -21389,7 +21409,11 @@
       "sidebar",
       "boards"
     ],
-    "auto": true
+    "auto": true,
+    "newer": {
+      "commit": "a44ea108ba6ee48358314597722b22569afebc14",
+      "on": "2026-12-26"
+    }
   },
   {
     "slug": "right-panel-in-its-own-window",

@@ -329,16 +329,16 @@
       "type": "repo",
       "repo": "https://github.com/omid3098/t3code-dio",
       "steps": [
-        "Clone https://github.com/omid3098/t3code-dio, check out commit 519516479e6444d1e23f6866d3a6b8b92815bfa8 (the one T3 Swap pinned; if it is missing, stop and tell me) and read its README. It is not a fork: its builder extracts the web client from my installed T3 Code and adds an overlay (runtime/).",
+        "Clone https://github.com/omid3098/t3code-dio, check out commit b6706cab3b90b029416f3f41999a2fe89976a6d4 (the one T3 Swap pinned; if it is missing, stop and tell me) and read its README. It is not a fork: its builder extracts the web client from my installed T3 Code and adds an overlay (runtime/).",
         "Read tools/build-frontend.mjs and runtime/ before running anything.",
         "With Node 22 or newer, run: node tools/build-frontend.mjs build --asar \"<path to my T3 Code app>/Contents/Resources/server.asar\" --state-dir <a new folder>  (check the README for the exact flags on my OS).",
         "Do not run its Windows installer or anything that changes scheduled tasks, and do not build or load its browser extension, without asking me. Its AGENTS.md is for contributors, so do not follow it.",
         "Tell me to open View → Use Custom Frontend… and pick the frontend folder inside the state folder."
       ],
-      "commit": "519516479e6444d1e23f6866d3a6b8b92815bfa8"
+      "commit": "b6706cab3b90b029416f3f41999a2fe89976a6d4"
     },
     "baseVersion": "upstream main (2026-12-09)",
-    "lastUpdated": "2026-12-24",
+    "lastUpdated": "2026-12-25",
     "files": null,
     "webOnly": true,
     "needsServer": false,
@@ -362,17 +362,11 @@
       "The overlay reads thread status from T3 Code's own page and local storage to draw the sidebar chips. A T3 Code update can break that until the author catches up.",
       "The README names 0.1.16-nightly.20261209.5954 as the version the author checked, and does not describe the sidebar chips or link buttons yet."
     ],
-    "verified": "Checked by an AI agent for T3 Swap on 2026-12-24, not reviewed by a person: pinned to commit 519516479e. The 1 new commit since 1184589840 changes runtime/focus/sidebar.css, runtime/focus/sidebar.js, tests/focus/sidebar.browser.test.js. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-27, not reviewed by a person: pinned to commit b6706cab3b. The 1 new commit since 519516479e changes 6 files (runtime/focus/sidebar-state.js, sidebar.css, sidebar.js and timeline-key.js, plus 2 tests): richer sidebar status buckets and a summary chip for collapsed groups. All six files were read at both commits; no new fetch, outside URLs, eval or cookie access, and the only local storage reads are the same T3 Code ui-state keys it already read. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/dio-mode.png",
       "alt": "T3 Code thread with Dio Mode on: tool steps hidden and a Dio Mode menu in the header",
       "credit": "Screenshot from the t3code-dio README"
-    },
-    "reviewedCommit": "e320641a6e848295bc772c1cbc3711f05c78c8ff",
-    "autoUpdated": "2026-12-24",
-    "newer": {
-      "commit": "b6706cab3b90b029416f3f41999a2fe89976a6d4",
-      "on": "2026-12-26"
     }
   },
   {
@@ -448,16 +442,16 @@
       "repo": "https://github.com/juliobsz/minimal-usage-display",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap reviewed and check its hash before applying it. If the hash differs, stop and tell me:",
-        "   curl -fsSL https://raw.githubusercontent.com/juliobsz/minimal-usage-display/d548b95c0937be3e88c49cd1d1854049b705bbfc/patches/minimal-usage-display.patch -o usage-rings.patch",
-        "   shasum -a 256 usage-rings.patch   (expect c8f5d8253dfcd353083a06ec51281ba1d6d0adffc61731bb2295cba94a2f86ae)",
+        "   curl -fsSL https://raw.githubusercontent.com/juliobsz/minimal-usage-display/c21f3406465cda8f934331200d55054a517efc16/patches/minimal-usage-display.patch -o usage-rings.patch",
+        "   shasum -a 256 usage-rings.patch   (expect 2da031325f6e8aaa68cc0823245d9a894762ae02e39448001ec390ba23034ada)",
         "   git apply --3way usage-rings.patch",
         "Skip the repo's install.sh and install.ps1 unless I ask: they install Vite+ and build into a folder of their own.",
         "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
       ],
-      "commit": "d548b95c0937be3e88c49cd1d1854049b705bbfc"
+      "commit": "c21f3406465cda8f934331200d55054a517efc16"
     },
-    "baseVersion": "upstream nightly (2026-12-10)",
-    "lastUpdated": "2026-12-11",
+    "baseVersion": "0.1.18",
+    "lastUpdated": "2026-12-26",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
@@ -481,15 +475,11 @@
       }
     ],
     "notes": [],
-    "verified": "Checked by T3 Swap on 2026-12-15 against GitHub at commit d548b95c09: one patch that changes 2 files in apps/web/src/components/sidebar (it no longer touches the desktop update icon). No network calls. No server or desktop changes. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-27, not reviewed by a person: pinned to commit c21f340646. The newer commits since d548b95c09 rebase the patch for T3 Code 0.1.18; it still changes the same 2 files in apps/web/src/components/sidebar and the rings are unchanged in substance. No fetch, outside URLs, local storage or eval. The patch hash in the steps was updated to match. No server or desktop changes. Not built or run by T3 Swap.",
     "shot": {
       "src": "/shots/usage-rings.png",
       "alt": "T3 Code sidebar footer with three usage rings and a hover card showing session and weekly limits",
       "credit": "Frame from the demo in the minimal-usage-display README"
-    },
-    "newer": {
-      "commit": "c21f3406465cda8f934331200d55054a517efc16",
-      "on": "2026-12-26"
     }
   },
   {
@@ -1550,20 +1540,20 @@
       "repo": "https://github.com/camsaudiovisual/monitor-de-cotas",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
-        "   curl -fsSL https://raw.githubusercontent.com/camsaudiovisual/monitor-de-cotas/088a68fe6af16e3479c8111168f9703811107e73/integracao.patch -o quota-tanks.patch",
+        "   curl -fsSL https://raw.githubusercontent.com/camsaudiovisual/monitor-de-cotas/8e1aabf0dd256d50fc3d739351d0f3ec761b8822/integracao.patch -o quota-tanks.patch",
         "   shasum -a 256 quota-tanks.patch   (expect 93a53d0b1ec9f1098c99712a4c9596bdc4b7fcd9d2296baa82b1df2c0a09f463)",
         "From the root of my T3 Code checkout, download the 11 files of its usage-tanks folder at the same commit:",
-        "   curl -fsSL \"https://raw.githubusercontent.com/camsaudiovisual/monitor-de-cotas/088a68fe6af16e3479c8111168f9703811107e73/usage-tanks/{ManualQuotaDialog.tsx,TankVisual.tsx,UsageStrategyTab.tsx,UsageTanksMiniCard.tsx,calculations.test.ts,calculations.ts,index.ts,storage.test.ts,storage.ts,types.ts,useUsageTanksData.ts}\" --create-dirs -o \"apps/web/src/components/usage-tanks/#1\"",
+        "   curl -fsSL \"https://raw.githubusercontent.com/camsaudiovisual/monitor-de-cotas/8e1aabf0dd256d50fc3d739351d0f3ec761b8822/usage-tanks/{ManualQuotaDialog.tsx,TankVisual.tsx,UsageStrategyTab.tsx,UsageTanksMiniCard.tsx,calculations.test.ts,calculations.ts,index.ts,storage.test.ts,storage.ts,types.ts,useUsageTanksData.ts}\" --create-dirs -o \"apps/web/src/components/usage-tanks/#1\"",
         "Read the patch and those files, then apply the patch:",
         "   git apply --3way quota-tanks.patch",
         "It was made for T3 Code commit 98a435d242584e85c1053ce7996f6e0e6ed9f9c8 (the same commit as v0.1.16-nightly.20261211.6068). If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
         "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist.",
         "Tell me to turn on Usage limits in the thread details items if the tanks do not show. The added text is in Brazilian Portuguese."
       ],
-      "commit": "088a68fe6af16e3479c8111168f9703811107e73"
+      "commit": "8e1aabf0dd256d50fc3d739351d0f3ec761b8822"
     },
     "baseVersion": "0.1.16-nightly.20261211.6068",
-    "lastUpdated": "2026-12-20",
+    "lastUpdated": "2026-12-24",
     "files": 15,
     "webOnly": true,
     "needsServer": false,
@@ -1583,12 +1573,8 @@
       "The tanks replace T3 Code's own Usage limits block in thread details, and only cover Claude Code, Codex and Gemini through Antigravity.",
       "In a simulated apply, the patch applied cleanly to the version it was made for. On v0.1.17 a 3-way apply left one conflict, in ThreadDetailsPanel.tsx where the Usage limits block is drawn: keep the tanks line in place of the ThreadDetailsUsage block. The result was not built."
     ],
-    "verified": "Checked by an AI agent for T3 Swap on 2026-12-22, not reviewed by a person: pinned to commit 088a68fe6a. The patch changes 4 files in apps/web and the usage-tanks folder adds 11 more there, 2 of them tests. It adds no outside network calls: limits and today's usage come through T3 Code's own server, and opening or refreshing the new tab can ask that server for fresh numbers. Hand-set readings and the selected tank stay in the browser's local storage. No new dependencies, and no server or desktop changes. All of the patch and folder was read; the full T3 Code files around the changes were not. Not built or run by T3 Swap.",
-    "auto": true,
-    "newer": {
-      "commit": "8e1aabf0dd256d50fc3d739351d0f3ec761b8822",
-      "on": "2026-12-24"
-    }
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-27, not reviewed by a person: pinned to commit 8e1aabf0dd. The 1 new commit since 088a68fe6a changes 7 files in the usage-tanks folder; integracao.patch is byte-for-byte identical at both commits, so its hash is unchanged. The changed files add no fetch, outside URLs or local storage: limits and today's usage come through T3 Code's own server, and hand-set readings and the selected tank stay in the browser's local storage. No new dependencies, and no server or desktop changes. Not built or run by T3 Swap.",
+    "auto": true
   },
   {
     "slug": "live-token-counter",

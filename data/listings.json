@@ -3514,13 +3514,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/DavidHiFi/MochaGlass-T3Code",
-      "commit": "d68623b89b2330de0a98a62a225624d18f0a86b4",
+      "commit": "364e09733830347b3193288b402cbc3acacb215f",
       "themes": [
         {
           "id": "mocha-glass",
           "path": "src/theme/mocha-glass.json",
-          "sha256": "b910c6d2f4991a984e6320c6e2edd02447d842b3402893c08e33990919f9d295",
-          "look": "b3ba9f2529316491",
+          "sha256": "13e589e580499c5f4c05ba4bd7c72b3b3e53d726dd515d7fc4b511211105724b",
+          "look": "195ba9dcecf38458",
           "name": "Mocha Glass",
           "modes": {
             "dark": {
@@ -3549,11 +3549,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-26",
+    "lastUpdated": "2026-12-27",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 1 theme file at commit d68623b89b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-27, not reviewed by a person: 1 theme file at commit 364e097338, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -3567,7 +3567,7 @@
       "Dark only: it has no light version."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-26"
+    "autoUpdated": "2026-12-27"
   },
   {
     "slug": "rem-rain-garden",
@@ -19178,13 +19178,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/GK-KDML/ilovevibetickets-t3-theme",
-      "commit": "eca4525e3627efda1f4c57e937676adf4ddb5ae5",
+      "commit": "98bbf97e1bdd21198d99f57be3b082de46db3327",
       "themes": [
         {
           "id": "ilovevibetickets",
           "path": "ilovevibetickets.json",
-          "sha256": "1503d5c72beafceb79f97bfc6a6f8c8e2ac0bf8377fe122a73ae51930e94209f",
-          "look": "728bdaf87978cdf5",
+          "sha256": "715fe4084f1946664398ef5bbc9ea7e0a4aa431ff9ed7010c2f83f5c81192815",
+          "look": "7b60d97c0419e70f",
           "name": "I Love Vibe Tickets",
           "modes": {
             "light": {
@@ -19208,7 +19208,7 @@
             },
             "dark": {
               "canvas": "#222326",
-              "sidebar": "#1a1b1e",
+              "sidebar": "#2a2b2d",
               "sidebarForeground": "#e6e4de",
               "sidebarMutedForeground": "#9c9993",
               "surface": "#222326",
@@ -19232,11 +19232,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-03",
+    "lastUpdated": "2026-12-27",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit eca4525e36, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-27, not reviewed by a person: 1 theme file at commit 98bbf97e1b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -19244,7 +19244,8 @@
         "url": "https://github.com/GK-KDML/ilovevibetickets-t3-theme"
       }
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-27"
   },
   {
     "slug": "tidal-glass",
@@ -20913,8 +20914,8 @@
     ],
     "auto": true,
     "newer": {
-      "commit": "6563db03d24ac0606c8b124d53098588665bbffa",
-      "on": "2026-12-26"
+      "commit": "eb836d7343573e48ab276e38bae9d099d80af6b8",
+      "on": "2026-12-27"
     }
   },
   {

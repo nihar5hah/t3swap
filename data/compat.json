@@ -106,11 +106,6 @@
       "files": 3,
       "on": "2026-12-26"
     },
-    "quota-tanks": {
-      "key": "ff4ac2bc4fe6",
-      "files": 1,
-      "on": "2026-12-26"
-    },
     "recent-models": {
       "key": "d2f07287ac95",
       "files": null,
@@ -169,11 +164,6 @@
     "usage-limits-panel-t3-code-fork": {
       "key": "f2839a3b7fd8",
       "files": 12,
-      "on": "2026-12-26"
-    },
-    "usage-rings": {
-      "key": "34d185278ae0",
-      "files": 1,
       "on": "2026-12-26"
     },
     "vim-mode": {

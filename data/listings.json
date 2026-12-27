@@ -3514,13 +3514,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/DavidHiFi/MochaGlass-T3Code",
-      "commit": "364e09733830347b3193288b402cbc3acacb215f",
+      "commit": "64dd851ba924cd321f39359b5d89d4370d60b559",
       "themes": [
         {
           "id": "mocha-glass",
           "path": "src/theme/mocha-glass.json",
-          "sha256": "13e589e580499c5f4c05ba4bd7c72b3b3e53d726dd515d7fc4b511211105724b",
-          "look": "195ba9dcecf38458",
+          "sha256": "39cb7ff4bbaaa7441dc3bafe9deb88bc0a8792654ae13b9b33a10ffee3fa2e32",
+          "look": "5257b37c69a4c829",
           "name": "Mocha Glass",
           "modes": {
             "dark": {
@@ -3553,7 +3553,7 @@
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-27, not reviewed by a person: 1 theme file at commit 364e097338, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-27, not reviewed by a person: 1 theme file at commit 64dd851ba9, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17560,13 +17560,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/dalbeck/t3-islands",
-      "commit": "a4d383edba0f2decd532f4f6cc6b13d9ddf277f9",
+      "commit": "59e17670e156c45318fbe278ada84a84280817e4",
       "themes": [
         {
           "id": "islands",
           "path": "themes/islands.json",
-          "sha256": "f3bcc5434709e408ebc85ab158aac4ca307d7a89d0b671d121128bfd43477018",
-          "look": "9d0b011a10756fe1",
+          "sha256": "974919af15cf714a16f4c3d07c83f9a72827ca513bbdec4ba3b540427ae485fa",
+          "look": "ea01c8b1a2a3fcff",
           "name": "Islands",
           "modes": {
             "dark": {
@@ -17614,8 +17614,8 @@
         {
           "id": "islands-tinted",
           "path": "themes/islands-tinted.json",
-          "sha256": "08b8eed5978967ec6f5829763ccf2a10c72d635aa8db6cf9f3d57d2398446b38",
-          "look": "a3cae48ac19ffe19",
+          "sha256": "6afa95ace0285b357514632ae92081067b3eab4f627f9d7161ed39defb0f8d9e",
+          "look": "6e825c2f062f8372",
           "name": "Islands Tinted",
           "modes": {
             "dark": {
@@ -17663,8 +17663,8 @@
         {
           "id": "islands-t3-code",
           "path": "themes/islands-t3-code.json",
-          "sha256": "7931504f79608758d91f258a5b5814116e3951078ee7a564133148c1c9fdf8a0",
-          "look": "b48f121baef72585",
+          "sha256": "c74466da964fc4a23ae83510fd4d4e821eb14108174937c505920baabb56fc15",
+          "look": "969b7244e3e40772",
           "name": "Islands · T3 Code",
           "modes": {
             "dark": {
@@ -17712,8 +17712,8 @@
         {
           "id": "islands-t3-chat",
           "path": "themes/islands-t3-chat.json",
-          "sha256": "5d0255ce84704616f1ddcd719b405c9914826ed36abdf2699038d44b54633dbb",
-          "look": "90531a057735c8e5",
+          "sha256": "dd582b0c4d2a59cf43a4aa3eae3d7499f4e2316a2a90ee74029bb29e848f85e7",
+          "look": "b3fc9a818586b8c4",
           "name": "Islands · T3 Chat",
           "modes": {
             "dark": {
@@ -17761,8 +17761,8 @@
         {
           "id": "islands-grove",
           "path": "themes/islands-grove.json",
-          "sha256": "02d3b9999ee9c3d29763b89e96193211e586dd5f1bb4f8ac16f065cc6eb3dc25",
-          "look": "476790ed8f4eb161",
+          "sha256": "3d599d3a61498a3e738e16b3ad894f60063e4544e99d5f623e0b28f1012a23b5",
+          "look": "8eca5b3bcbe89701",
           "name": "Islands · Grove",
           "modes": {
             "dark": {
@@ -17810,8 +17810,8 @@
         {
           "id": "islands-ocean",
           "path": "themes/islands-ocean.json",
-          "sha256": "c6a6b778f5f29c5e4b2c08387a19d4641df6415d163c70fe4de003fed71dff33",
-          "look": "b5a2e9153ebb7817",
+          "sha256": "c15a60886c2cbdeb9a7389b5d63f8e7253b460a6c056fa7334d3e293ae650cb8",
+          "look": "556f68a172f55725",
           "name": "Islands · Ocean",
           "modes": {
             "dark": {
@@ -17859,8 +17859,8 @@
         {
           "id": "islands-ember",
           "path": "themes/islands-ember.json",
-          "sha256": "d612d83df1d55fdbf08f3d89b5a85d4bad539e65cf92b2a09e1fe4b847dcd706",
-          "look": "92b4408aadb27e39",
+          "sha256": "8751547186134280a4acea9b2d9052ca445883f061cd8fa7fe316038165f934c",
+          "look": "237f5bc5bc5e199b",
           "name": "Islands · Ember",
           "modes": {
             "dark": {
@@ -17908,8 +17908,8 @@
         {
           "id": "islands-iris",
           "path": "themes/islands-iris.json",
-          "sha256": "699f9a033e30a5cf814d4e36e3ab4347ba00556bb7fe37fd48c3a0fd1455cef9",
-          "look": "f15749852ec423b8",
+          "sha256": "8824d5b3effc28aff8c41e225dc998701d2ae2279ce08f12d3b6f42767ba6cf2",
+          "look": "57c30f53615a825e",
           "name": "Islands · Iris",
           "modes": {
             "dark": {
@@ -17957,11 +17957,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-26",
+    "lastUpdated": "2026-12-27",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 8 theme files at commit a4d383edba, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-27, not reviewed by a person: 8 theme files at commit 59e17670e1, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17978,7 +17978,7 @@
       "alt": "The Islands theme in a tilted dark window with a sidebar, a chat and a code changes panel, and the light version behind it",
       "credit": "Picture by dalbeck"
     },
-    "autoUpdated": "2026-12-26"
+    "autoUpdated": "2026-12-27"
   },
   {
     "slug": "magi-system",

@@ -135,5 +135,12 @@
     "on": "2026-12-25",
     "outcome": "declined",
     "reason": "That repo has no T3 Code history and no patch file the site can install. The easy way to get listed: fork pingdotgg/t3code, put your change on a branch, and send that link. One .patch file in your repo, made with git diff against a T3 Code release, works too."
+  },
+  "2026-12-27T10-10-32-728Z-review-vx6vsv.json": {
+    "github": "https://github.com/bradvin/t3cockpit",
+    "commit": "840f0e8c8879a7ebc18d5a3b28d398cd1821e96c",
+    "on": "2026-12-27",
+    "outcome": "declined",
+    "reason": "The patch file is too unusual to read automatically: it has renames, binary parts, changed file modes or odd file names. One made with git diff against a T3 Code release, with only text changes, works. So does a fork of T3 Code with your change on a branch."
   }
 }

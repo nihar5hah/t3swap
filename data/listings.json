@@ -870,8 +870,8 @@
     "reviewedCommit": "f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac",
     "autoUpdated": "2026-12-22",
     "newer": {
-      "commit": "45cb22db8a1a5d1cf5e7c109d32d96c03e2443fe",
-      "on": "2026-12-25"
+      "commit": "5ca58d4c79606663eb62c7e01c41f9a8bbb49514",
+      "on": "2026-12-28"
     }
   },
   {
@@ -1071,8 +1071,8 @@
     "autoUpdated": "2026-12-20",
     "staleText": true,
     "newer": {
-      "commit": "b3355e42502f0a6dd47cd2509b42b0b6285383d2",
-      "on": "2026-12-24"
+      "commit": "475a5df908fbebe6fa792025aa80005b4467286a",
+      "on": "2026-12-28"
     }
   },
   {
@@ -3514,13 +3514,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/DavidHiFi/MochaGlass-T3Code",
-      "commit": "64dd851ba924cd321f39359b5d89d4370d60b559",
+      "commit": "6ea6b63c577e1f6b435dac2f699977258b67ab7a",
       "themes": [
         {
           "id": "mocha-glass",
           "path": "src/theme/mocha-glass.json",
-          "sha256": "39cb7ff4bbaaa7441dc3bafe9deb88bc0a8792654ae13b9b33a10ffee3fa2e32",
-          "look": "5257b37c69a4c829",
+          "sha256": "cca014cc2427cf808cdb45a436e139773c74778d99350066e2f2f0138b4992f7",
+          "look": "ea4fdf377f8d81b5",
           "name": "Mocha Glass",
           "modes": {
             "dark": {
@@ -3549,11 +3549,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-27",
+    "lastUpdated": "2026-12-28",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-27, not reviewed by a person: 1 theme file at commit 64dd851ba9, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-28, not reviewed by a person: 1 theme file at commit 6ea6b63c57, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -3567,7 +3567,7 @@
       "Dark only: it has no light version."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-27"
+    "autoUpdated": "2026-12-28"
   },
   {
     "slug": "rem-rain-garden",

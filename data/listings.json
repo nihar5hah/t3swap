@@ -1071,7 +1071,7 @@
     "autoUpdated": "2026-12-20",
     "staleText": true,
     "newer": {
-      "commit": "475a5df908fbebe6fa792025aa80005b4467286a",
+      "commit": "41c7308559cc2354b779eafa9e6f8bcc30f1974c",
       "on": "2026-12-28"
     }
   },
@@ -3514,13 +3514,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/DavidHiFi/MochaGlass-T3Code",
-      "commit": "6ea6b63c577e1f6b435dac2f699977258b67ab7a",
+      "commit": "1af58ff732bf4c185b0d8ce39ebe5c48998283ac",
       "themes": [
         {
           "id": "mocha-glass",
           "path": "src/theme/mocha-glass.json",
-          "sha256": "cca014cc2427cf808cdb45a436e139773c74778d99350066e2f2f0138b4992f7",
-          "look": "ea4fdf377f8d81b5",
+          "sha256": "8bee277eb1a5c4c9e66062586839ad6fb2d8cebc6656608dfdb047779367173d",
+          "look": "e276f80e3efbedd2",
           "name": "Mocha Glass",
           "modes": {
             "dark": {
@@ -3553,7 +3553,7 @@
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-28, not reviewed by a person: 1 theme file at commit 6ea6b63c57, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-28, not reviewed by a person: 1 theme file at commit 1af58ff732, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17560,13 +17560,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/dalbeck/t3-islands",
-      "commit": "59e17670e156c45318fbe278ada84a84280817e4",
+      "commit": "4c71484b1b243b1ba6ae7e4738a6ef63c0817c20",
       "themes": [
         {
           "id": "islands",
           "path": "themes/islands.json",
-          "sha256": "974919af15cf714a16f4c3d07c83f9a72827ca513bbdec4ba3b540427ae485fa",
-          "look": "ea01c8b1a2a3fcff",
+          "sha256": "3985d8e9ba4ac9005aa853892cec3e6c6ae59e0b593837ee487319ccc9ebd5fd",
+          "look": "aa730c5af663d10e",
           "name": "Islands",
           "modes": {
             "dark": {
@@ -17614,8 +17614,8 @@
         {
           "id": "islands-tinted",
           "path": "themes/islands-tinted.json",
-          "sha256": "6afa95ace0285b357514632ae92081067b3eab4f627f9d7161ed39defb0f8d9e",
-          "look": "6e825c2f062f8372",
+          "sha256": "253d766f8a207d1bbf1d4fc9fbc9b08049dc51f35493d7f75f0b169353da86d8",
+          "look": "98059931999467b9",
           "name": "Islands Tinted",
           "modes": {
             "dark": {
@@ -17663,8 +17663,8 @@
         {
           "id": "islands-t3-code",
           "path": "themes/islands-t3-code.json",
-          "sha256": "c74466da964fc4a23ae83510fd4d4e821eb14108174937c505920baabb56fc15",
-          "look": "969b7244e3e40772",
+          "sha256": "87dca866200184b7b232a8fdc27b096ccae27485adb4f9042794aff83856c8e8",
+          "look": "0edda83ec3fee9a6",
           "name": "Islands · T3 Code",
           "modes": {
             "dark": {
@@ -17810,8 +17810,8 @@
         {
           "id": "islands-ocean",
           "path": "themes/islands-ocean.json",
-          "sha256": "c15a60886c2cbdeb9a7389b5d63f8e7253b460a6c056fa7334d3e293ae650cb8",
-          "look": "556f68a172f55725",
+          "sha256": "aef60f5e469cca5d6c93f279b66e5ade8021e60d8978bc088611db12119e16a1",
+          "look": "e712c4362e80743c",
           "name": "Islands · Ocean",
           "modes": {
             "dark": {
@@ -17908,8 +17908,8 @@
         {
           "id": "islands-iris",
           "path": "themes/islands-iris.json",
-          "sha256": "8824d5b3effc28aff8c41e225dc998701d2ae2279ce08f12d3b6f42767ba6cf2",
-          "look": "57c30f53615a825e",
+          "sha256": "67d44dfbbc50c7513a5fa9be060bbc7c068c93f857f6b74dfe700837bbe0c866",
+          "look": "4e8642b480fce789",
           "name": "Islands · Iris",
           "modes": {
             "dark": {
@@ -17957,11 +17957,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-27",
+    "lastUpdated": "2026-12-28",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-27, not reviewed by a person: 8 theme files at commit 59e17670e1, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-28, not reviewed by a person: 8 theme files at commit 4c71484b1b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17978,7 +17978,7 @@
       "alt": "The Islands theme in a tilted dark window with a sidebar, a chat and a code changes panel, and the light version behind it",
       "credit": "Picture by dalbeck"
     },
-    "autoUpdated": "2026-12-27"
+    "autoUpdated": "2026-12-28"
   },
   {
     "slug": "magi-system",

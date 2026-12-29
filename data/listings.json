@@ -21704,11 +21704,11 @@
     "install": {
       "type": "repo",
       "repo": "https://github.com/ozenalp22/t3code-quadrant",
-      "commit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
+      "commit": "042d9b80037dc30af99b80448954193654afdb23",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
-        "   curl -fsSL https://raw.githubusercontent.com/ozenalp22/t3code-quadrant/7ac9643fa4b8223d8c172779f55d67d514a3dea5/swapui/0.1.19-nightly.20261229.6965.patch -o quadrant-up-to-four-threads-side-by-side.patch",
-        "   shasum -a 256 quadrant-up-to-four-threads-side-by-side.patch   (expect 1514473dc60e3d7fff0991c4c548f6f353a7c259413da560e042aed0e0ca3116)",
+        "   curl -fsSL https://raw.githubusercontent.com/ozenalp22/t3code-quadrant/042d9b80037dc30af99b80448954193654afdb23/swapui/0.1.19-nightly.20261229.6965.patch -o quadrant-up-to-four-threads-side-by-side.patch",
+        "   shasum -a 256 quadrant-up-to-four-threads-side-by-side.patch   (expect a8b73ef31c7cc5cf2a8a2f6eb95e733428df17492b7518505f273d80d8ad9a6d)",
         "Read the patch, then apply it from the root of my T3 Code checkout:",
         "   git apply --3way quadrant-up-to-four-threads-side-by-side.patch",
         "If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
@@ -21735,7 +21735,8 @@
     "notes": [
       "The patch adds no outside network addresses. Each open pane loads its own thread from the T3 Code machines you are connected to.",
       "It saves the thread IDs in your split, the thread last on screen and the pane sizes in the app's local storage. No message text is saved by it.",
-      "It changes some existing behavior: while a split is open, clicking a thread in the sidebar puts it in the active pane, and a new thread takes a pane of its own. After a restart the app reopens the split you had.",
+      "It changes some existing behavior: while a split is open, clicking a thread in the sidebar puts it in the active pane, and a new thread takes a pane of its own.",
+      "After a restart the app reopens the split you had. For up to 15 seconds after that, if the app moves to its start page or a draft, the patch goes back to the split, at most three times. A click or key press stops this.",
       "Option or Alt with a click on a sidebar thread adds it to the split. The pane shortcuts only work while a split is on screen, and give way to keys you set for something else in Settings.",
       "Starting a shell command from a message in another pane first makes that pane active, then starts the command in that thread.",
       "Four live chats use more processor time and memory than one. The author's own measurements show this too. Text animations are switched off in panes that are not active.",
@@ -21743,16 +21744,14 @@
       "This listing uses only the patch for one nightly version, and that does not update itself. The repository also has a separate Mac installer that downloads ready-made builds and adds a background updater that starts at login. That is not part of this listing.",
       "The author says the split view started from a proposal by mo7lish to the T3 Code project."
     ],
-    "verified": "Checked by an AI agent for T3 Swap on 2026-12-29, not reviewed by a person: pinned to commit 7ac9643fa4. swapui/0.1.19-nightly.20261229.6965.patch changes 25 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-29, not reviewed by a person: pinned to commit 042d9b8003. The 6 new commits since 7ac9643fa4 change .github/workflows/build.yml, src/apps/web/src/components/sidebar/SidebarSplitGroup.tsx, src/apps/web/src/splitThreadRoute.ts, src/scripts/scenarios/thread-split-grid.e2e.ts, supported.json, swapui/0.1.18.patch and 2 more. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true,
     "shot": {
       "src": "/shots/quadrant-up-to-four-threads-side-by-side-a6ef8769.webp",
       "alt": "Four agents working in four panes, each on a different project, with the split listed at the top of the sidebar",
       "credit": "Screenshot by ozenalp22"
     },
-    "newer": {
-      "commit": "042d9b80037dc30af99b80448954193654afdb23",
-      "on": "2026-12-29"
-    }
+    "reviewedCommit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
+    "autoUpdated": "2026-12-29"
   }
 ]

@@ -96,6 +96,11 @@
       "files": null,
       "on": "2026-12-26"
     },
+    "quadrant-up-to-four-threads-side-by-side": {
+      "key": "84f40f125f43",
+      "files": 1,
+      "on": "2026-12-29"
+    },
     "quiet-thread-details": {
       "key": "29ad3b35ecb5",
       "files": 0,
@@ -150,6 +155,11 @@
       "key": "f920e0dae53c",
       "files": 1,
       "on": "2026-12-26"
+    },
+    "tepal": {
+      "key": "b226056b8bb1",
+      "files": null,
+      "on": "2026-12-29"
     },
     "thread-bar": {
       "key": "ff4c56240535",

@@ -142,5 +142,13 @@
     "on": "2026-12-27",
     "outcome": "declined",
     "reason": "The patch file is too unusual to read automatically: it has renames, binary parts, changed file modes or odd file names. One made with git diff against a T3 Code release, with only text changes, works. So does a fork of T3 Code with your change on a branch."
+  },
+  "2026-12-29T14-45-21-973Z-review-m7h3cx.json": {
+    "github": "https://github.com/ozenalp22/t3code-quadrant",
+    "commit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
+    "on": "2026-12-29",
+    "outcome": "listed",
+    "reason": "Quadrant is on the wall now, thanks for sending it. The listing uses the self-contained patch for 0.1.19-nightly.20261229.6965, since it carries all of the split view's own files. The Mac installer and its background updater are not part of the listing, and the notes say so. The notes also cover what is saved locally, how sidebar clicks and new threads behave while a split is open, and the extra load of four live chats. One thing that could be better: the translations file isn't in that patch, so the new labels show in English only. Adding them to the patch would fix that for people who use T3 Code in another language.",
+    "slug": "quadrant-up-to-four-threads-side-by-side"
   }
 }

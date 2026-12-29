@@ -21677,5 +21677,66 @@
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 29ebe387b7. patches/hematite.patch changes 79 files. It read the changes, not all the code around them. Not built or run by T3 Swap.",
     "auto": true
+  },
+  {
+    "slug": "quadrant-up-to-four-threads-side-by-side",
+    "title": "Quadrant: up to four threads side by side",
+    "author": "ozenalp22",
+    "kind": "component",
+    "summary": "Shows two, three or four T3 Code threads at once in a split view. Drag threads in from the sidebar, move and resize the panes, zoom into one, and get the same layout back after a restart.",
+    "features": [
+      "Drop a thread near a pane's edge to split it, or in the middle to replace it",
+      "Move panes by their header and drag the lines between them to resize",
+      "Keyboard shortcuts to jump between, swap, zoom and close panes",
+      "A Split view group at the top of the sidebar lists the threads you have open",
+      "A small grid icon on sidebar rows shows which pane a thread is in",
+      "New threads open in their own pane while a split is on screen",
+      "Terminal, side panel and thread details follow the active pane",
+      "A split view button in the chat header with a thread search"
+    ],
+    "install": {
+      "type": "repo",
+      "repo": "https://github.com/ozenalp22/t3code-quadrant",
+      "commit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
+      "steps": [
+        "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
+        "   curl -fsSL https://raw.githubusercontent.com/ozenalp22/t3code-quadrant/7ac9643fa4b8223d8c172779f55d67d514a3dea5/swapui/0.1.19-nightly.20261229.6965.patch -o quadrant-up-to-four-threads-side-by-side.patch",
+        "   shasum -a 256 quadrant-up-to-four-threads-side-by-side.patch   (expect 1514473dc60e3d7fff0991c4c548f6f353a7c259413da560e042aed0e0ca3116)",
+        "Read the patch, then apply it from the root of my T3 Code checkout:",
+        "   git apply --3way quadrant-up-to-four-threads-side-by-side.patch",
+        "If anything conflicts on my version, keep the intent of both sides and tell me what you changed.",
+        "Run vp i, build with vp build in apps/web, then tell me to open View → Use Custom Frontend… and pick apps/web/dist."
+      ]
+    },
+    "baseVersion": "0.1.19-nightly.20261229.6965",
+    "lastUpdated": "2026-12-29",
+    "added": "2026-12-29",
+    "license": "MIT",
+    "files": 25,
+    "webOnly": true,
+    "needsServer": false,
+    "links": [
+      {
+        "label": "Repository",
+        "url": "https://github.com/ozenalp22/t3code-quadrant"
+      },
+      {
+        "label": "Demo",
+        "url": "https://github.com/ozenalp22/t3code-quadrant#what-you-can-do"
+      }
+    ],
+    "notes": [
+      "The patch adds no outside network addresses. Each open pane loads its own thread from the T3 Code machines you are connected to.",
+      "It saves the thread IDs in your split, the thread last on screen and the pane sizes in the app's local storage. No message text is saved by it.",
+      "It changes some existing behavior: while a split is open, clicking a thread in the sidebar puts it in the active pane, and a new thread takes a pane of its own. After a restart the app reopens the split you had.",
+      "Option or Alt with a click on a sidebar thread adds it to the split. The pane shortcuts only work while a split is on screen, and give way to keys you set for something else in Settings.",
+      "Starting a shell command from a message in another pane first makes that pane active, then starts the command in that thread.",
+      "Four live chats use more processor time and memory than one. The author's own measurements show this too. Text animations are switched off in panes that are not active.",
+      "The new labels are in English in this patch. The translations kept elsewhere in the repository are not part of it.",
+      "This listing uses only the patch for one nightly version, and that does not update itself. The repository also has a separate Mac installer that downloads ready-made builds and adds a background updater that starts at login. That is not part of this listing.",
+      "The author says the split view started from a proposal by mo7lish to the T3 Code project."
+    ],
+    "verified": "Checked by an AI agent for T3 Swap on 2026-12-29, not reviewed by a person: pinned to commit 7ac9643fa4. swapui/0.1.19-nightly.20261229.6965.patch changes 25 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
+    "auto": true
   }
 ]

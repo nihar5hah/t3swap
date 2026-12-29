@@ -7803,13 +7803,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/Deepusleepy/t3-nyx-theme",
-      "commit": "b93ddd2eeff48035f42cf18cf2cc098ad048f0bf",
+      "commit": "6f023972d44a95e41c1759faf696d99c431a9345",
       "themes": [
         {
           "id": "nyx",
           "path": "nyx.json",
-          "sha256": "6b1c4382337cc9d303b2a14387399854f18b9f2cd28267bfcec2149da4bcea62",
-          "look": "33edf9e3e9314ec6",
+          "sha256": "1bc956451fc9ffab04b2bf64d462fa4c5790fe0641699e116e4a115131f980ef",
+          "look": "22f90b93c0d1080c",
           "name": "Nyx",
           "modes": {
             "dark": {
@@ -7830,8 +7830,8 @@
         {
           "id": "nyx-plus",
           "path": "nyx-plus.json",
-          "sha256": "d42ca253a4833244b1176e6c6cd7e175d712b8770e7d5f103351da236c9a83d1",
-          "look": "e257d65e45f62777",
+          "sha256": "383cbce7152153cb60964a14e98e893456ee9f1e768874eead40c94a3ae720eb",
+          "look": "54cee7ab63e71ca7",
           "name": "Nyx Plus",
           "modes": {
             "dark": {
@@ -7852,8 +7852,8 @@
         {
           "id": "nyxmas",
           "path": "nyxmas.json",
-          "sha256": "e8c62d6c4a4602d1a5ec00de2cc473e669e67a76f83fb21c5c8205da2b5416d4",
-          "look": "79679de28792dd4a",
+          "sha256": "aa217d6f6da23755f8f8def63d305e49fbd089961c9c80715b5aff2db674d664",
+          "look": "18c449d0b0ffb7a2",
           "name": "Nyxmas",
           "modes": {
             "light": {
@@ -7892,11 +7892,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-29",
     "files": 3,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 3 theme files at commit b93ddd2eef, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 3 theme files at commit 6f023972d4, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -7913,7 +7913,8 @@
       "src": "/shots/nyx-night-sky-themes.webp",
       "alt": "New thread screen in Nyx: a purple dotted aurora and scattered stars behind a dark sidebar and message box",
       "credit": "Picture by Deepusleepy"
-    }
+    },
+    "autoUpdated": "2026-12-29"
   },
   {
     "slug": "cloudbreaker",
@@ -16889,27 +16890,33 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/RaulCDev/T3-Capi-Theme-RCR",
-      "commit": "89dc539d8d10a7f83d4bf93ecfffdc5e6075cfa1",
+      "commit": "c53415351b64d51c9ab62c1ec24206a0cb6b635b",
       "themes": [
         {
           "id": "rcr-t3-capi",
           "path": "rcr-t3-capi.json",
-          "sha256": "68fc3c4bd9419a30db0890b60f0ad59a8c5d83c3a5a8a75969aa755e21eed646",
-          "look": "bd055500b17430ff",
+          "sha256": "94cde49c28b3997751d3d97a09a1b3b152151f971f2495a6df2d5b2ab7a72545",
+          "look": "81d13a0bd461eaf2",
           "name": "RCR T3 Capi Theme",
           "modes": {
             "dark": {
               "canvas": "#1b1b1e",
               "sidebar": "#101011",
-              "surface": "#222226",
+              "sidebarForeground": "#f4f3ee",
+              "sidebarMutedForeground": "#c2b6ad",
+              "surface": "#241f1c",
               "surfaceRaised": "#28292d",
               "text": "#f4f3ee",
-              "textMuted": "#b4b4bb",
-              "border": "#38383e",
-              "accent": "#f5d842",
-              "accentForeground": "#0a0a0c",
-              "messageSurface": "#f5d842",
-              "messageForeground": "#0a0a0c"
+              "textMuted": "#c7bbb2",
+              "border": "#4b3e36",
+              "accent": "#edd2b4",
+              "accentForeground": "#1b1410",
+              "messageSurface": "#27272a",
+              "messageForeground": "#f4f3ee",
+              "codeBackground": "#161413",
+              "codeForeground": "#f0ece7",
+              "error": "#e86f6f",
+              "warning": "#edd2b4"
             }
           },
           "css": true,
@@ -16919,11 +16926,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-24",
+    "lastUpdated": "2026-12-29",
     "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-24, not reviewed by a person: 1 theme file at commit 89dc539d8d, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 1 theme file at commit c53415351b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -16941,7 +16948,7 @@
       "alt": "A demo of the theme with a yellow active thread, a capybara asleep in the sidebar and another on the message box",
       "credit": "Picture by RaulCDev"
     },
-    "autoUpdated": "2026-12-24"
+    "autoUpdated": "2026-12-29"
   },
   {
     "slug": "codex-style-theme",
@@ -21742,6 +21749,10 @@
       "src": "/shots/quadrant-up-to-four-threads-side-by-side-a6ef8769.webp",
       "alt": "Four agents working in four panes, each on a different project, with the split listed at the top of the sidebar",
       "credit": "Screenshot by ozenalp22"
+    },
+    "newer": {
+      "commit": "042d9b80037dc30af99b80448954193654afdb23",
+      "on": "2026-12-29"
     }
   }
 ]

@@ -213,8 +213,8 @@
     },
     "staleText": true,
     "newer": {
-      "commit": "dbaf7e891595332f90fc68a2cd0f43e2b4d8142b",
-      "on": "2026-12-26"
+      "commit": "3fc5bcedc63c1f431c4df743324c996803f737d6",
+      "on": "2026-12-29"
     }
   },
   {
@@ -538,8 +538,8 @@
     "reviewedCommit": "cbd46c01541c9780a124dbe7151fe21d7873fb38",
     "autoUpdated": "2026-12-22",
     "newer": {
-      "commit": "8102f8bebf67dad6842a1e953790d76a3988707f",
-      "on": "2026-12-26"
+      "commit": "c97b252effb043af9ea363252e12aff5c77e2c23",
+      "on": "2026-12-29"
     }
   },
   {
@@ -10112,13 +10112,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/laceyp99/t3-code-studio-theme",
-      "commit": "46f99122698c8847bd981672b820595e4b1b4692",
+      "commit": "5ba0cc3ad2c42d0801f8c52b366d12c7aabe242c",
       "themes": [
         {
           "id": "studio",
           "path": "studio.json",
-          "sha256": "99045cb1c49251678803856e3de2d63a793a06f5e860a4414019d7b78012aabd",
-          "look": "945218924360cc62",
+          "sha256": "9eabd91570f3ae6d22f28d4010d31df340a4908bc001901f0b953a8a8ddc42e3",
+          "look": "5d709ddc453b070f",
           "name": "Studio",
           "modes": {
             "dark": {
@@ -10147,11 +10147,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-26",
+    "lastUpdated": "2026-12-29",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-26, not reviewed by a person: 1 theme file at commit 46f9912269, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 1 theme file at commit 5ba0cc3ad2, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -10168,7 +10168,7 @@
       "alt": "The Studio message box: a brown synth panel with a row of piano keys, a reasoning knob and a red stop button",
       "credit": "Picture by laceyp99"
     },
-    "autoUpdated": "2026-12-26"
+    "autoUpdated": "2026-12-29"
   },
   {
     "slug": "interstellar-gargantua-and-ice-planet",
@@ -15369,13 +15369,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/AryanRG/focus-mat",
-      "commit": "518378769514cf66f597c5c33da59d65babbf06f",
+      "commit": "c7ece6f822e8a883b18978a036124ab52a50d7ac",
       "themes": [
         {
           "id": "focus-mat",
           "path": "focus-mat.json",
-          "sha256": "7dcbea0368498bff4999bdbf077495f390d35736f1a36e6f4f16dee78d0b3364",
-          "look": "fb9324e99b3e0382",
+          "sha256": "946665442c82fd4d890118a56c0bfb43971c2d8092a0f66846291c3888862cbe",
+          "look": "8f9d75ce37bd714c",
           "name": "Focus Mat",
           "modes": {
             "dark": {
@@ -15388,7 +15388,7 @@
               "text": "#d9ceb8",
               "textMuted": "#a39a89",
               "border": "#3c3b39",
-              "accent": "#d6a06c",
+              "accent": "#d1aa8b",
               "accentForeground": "#17100a",
               "messageSurface": "#0a0a0a",
               "messageForeground": "#dfd4be",
@@ -15404,11 +15404,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-29",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 5183787695, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 1 theme file at commit c7ece6f822, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -15425,7 +15425,8 @@
       "src": "/shots/focus-mat.webp",
       "alt": "Focus Mat in a chat: blurred dark red and blue patches, cream text and a Stay Focused quote in the corner",
       "credit": "Picture by AryanRG"
-    }
+    },
+    "autoUpdated": "2026-12-29"
   },
   {
     "slug": "pixel-horizons",
@@ -17560,13 +17561,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/dalbeck/t3-islands",
-      "commit": "4c71484b1b243b1ba6ae7e4738a6ef63c0817c20",
+      "commit": "cd993bb99ca608866865f204567a897797a0a974",
       "themes": [
         {
           "id": "islands",
           "path": "themes/islands.json",
-          "sha256": "3985d8e9ba4ac9005aa853892cec3e6c6ae59e0b593837ee487319ccc9ebd5fd",
-          "look": "aa730c5af663d10e",
+          "sha256": "c3aab36aa904e2d2460753d2ea1f9e06b63f492ab6409bd621c566f016ec6833",
+          "look": "06fe2cb49c7e20ed",
           "name": "Islands",
           "modes": {
             "dark": {
@@ -17614,8 +17615,8 @@
         {
           "id": "islands-tinted",
           "path": "themes/islands-tinted.json",
-          "sha256": "253d766f8a207d1bbf1d4fc9fbc9b08049dc51f35493d7f75f0b169353da86d8",
-          "look": "98059931999467b9",
+          "sha256": "24fbe7226e6c88dd643cee0be1b07482d4ca7083d74a891461dec7fc98d29fa0",
+          "look": "82ca3554c024793d",
           "name": "Islands Tinted",
           "modes": {
             "dark": {
@@ -17663,8 +17664,8 @@
         {
           "id": "islands-t3-code",
           "path": "themes/islands-t3-code.json",
-          "sha256": "87dca866200184b7b232a8fdc27b096ccae27485adb4f9042794aff83856c8e8",
-          "look": "0edda83ec3fee9a6",
+          "sha256": "c74e4235c650a86e934e5a89ff2411c43eb06e8525a3b2fcba830e20971878ac",
+          "look": "59e2714e272073d1",
           "name": "Islands · T3 Code",
           "modes": {
             "dark": {
@@ -17712,8 +17713,8 @@
         {
           "id": "islands-t3-chat",
           "path": "themes/islands-t3-chat.json",
-          "sha256": "dd582b0c4d2a59cf43a4aa3eae3d7499f4e2316a2a90ee74029bb29e848f85e7",
-          "look": "b3fc9a818586b8c4",
+          "sha256": "ff49b92d56fde42bac431d9ef6a5d78aead91683a62e240618d32ef82d8b9cf5",
+          "look": "3f41c48fa668137a",
           "name": "Islands · T3 Chat",
           "modes": {
             "dark": {
@@ -17761,8 +17762,8 @@
         {
           "id": "islands-grove",
           "path": "themes/islands-grove.json",
-          "sha256": "3d599d3a61498a3e738e16b3ad894f60063e4544e99d5f623e0b28f1012a23b5",
-          "look": "8eca5b3bcbe89701",
+          "sha256": "d22836b2454605c75e977f3888b746cafac13650b1249a5f3903875fe9a3683d",
+          "look": "293010cdeee1f0aa",
           "name": "Islands · Grove",
           "modes": {
             "dark": {
@@ -17810,8 +17811,8 @@
         {
           "id": "islands-ocean",
           "path": "themes/islands-ocean.json",
-          "sha256": "aef60f5e469cca5d6c93f279b66e5ade8021e60d8978bc088611db12119e16a1",
-          "look": "e712c4362e80743c",
+          "sha256": "5b2f845fc9deee3ded63d3ac7655e2822fe627545c64921a7d7217b0dadef686",
+          "look": "08bc25b9afdebdea",
           "name": "Islands · Ocean",
           "modes": {
             "dark": {
@@ -17859,8 +17860,8 @@
         {
           "id": "islands-ember",
           "path": "themes/islands-ember.json",
-          "sha256": "8751547186134280a4acea9b2d9052ca445883f061cd8fa7fe316038165f934c",
-          "look": "237f5bc5bc5e199b",
+          "sha256": "b02f8841043524c84b7eef5c0b6e57841a10040863e7435b058d9f24ca19e195",
+          "look": "c70d9208fd1d988c",
           "name": "Islands · Ember",
           "modes": {
             "dark": {
@@ -17908,8 +17909,8 @@
         {
           "id": "islands-iris",
           "path": "themes/islands-iris.json",
-          "sha256": "67d44dfbbc50c7513a5fa9be060bbc7c068c93f857f6b74dfe700837bbe0c866",
-          "look": "4e8642b480fce789",
+          "sha256": "f50fadcc5cab52d26558f838b7eb566c2cff8a663adcfffb7c7f9b2e352ea295",
+          "look": "51447b11940de9fa",
           "name": "Islands · Iris",
           "modes": {
             "dark": {
@@ -17957,11 +17958,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-28",
+    "lastUpdated": "2026-12-29",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-28, not reviewed by a person: 8 theme files at commit 4c71484b1b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 8 theme files at commit cd993bb99c, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17978,7 +17979,7 @@
       "alt": "The Islands theme in a tilted dark window with a sidebar, a chat and a code changes panel, and the light version behind it",
       "credit": "Picture by dalbeck"
     },
-    "autoUpdated": "2026-12-28"
+    "autoUpdated": "2026-12-29"
   },
   {
     "slug": "magi-system",
@@ -21422,15 +21423,15 @@
       "type": "branch",
       "repo": "https://github.com/markos3d/t3code",
       "branch": "feat/detached-panel-frontend",
-      "commits": 2,
-      "commit": "4bd12c6046d254af0b25f3fb246568ec2a87e114",
-      "range": "7d83e0cad934e53da313b1e4e410695d9706669d..4bd12c6046d254af0b25f3fb246568ec2a87e114"
+      "commits": 3,
+      "commit": "8df4377989bdc5b667d9db26f02771091bbc1a17",
+      "range": "54edf6af83e72fefa86c2977afdd762b9075101c..8df4377989bdc5b667d9db26f02771091bbc1a17"
     },
-    "baseVersion": "upstream main (2026-12-19)",
-    "lastUpdated": "2026-12-19",
+    "baseVersion": "0.1.18-nightly.20261226.6805",
+    "lastUpdated": "2026-12-28",
     "added": "2026-12-23",
     "license": "MIT",
-    "files": 29,
+    "files": 31,
     "webOnly": true,
     "needsServer": false,
     "links": [
@@ -21439,11 +21440,14 @@
         "url": "https://github.com/markos3d/t3code/tree/feat/detached-panel-frontend"
       }
     ],
-    "verified": "Added automatically on 2026-12-23, not reviewed by a person. Checked against GitHub: 2 commits on top of T3 Code (from 7d83e0cad9), pinned to commit 4bd12c6046. All changes are in apps/web. No server or desktop changes.",
+    "verified": "Auto-updated on 2026-12-29 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 8df4377989. 3 commits by markos3d on top of T3 Code (from 54edf6af83); all changes are in apps/web. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 4bd12c6046, an earlier version. Not built or run by T3 Swap.",
     "topics": [
       "chat"
     ],
-    "auto": true
+    "auto": true,
+    "reviewedCommit": "4bd12c6046d254af0b25f3fb246568ec2a87e114",
+    "autoUpdated": "2026-12-29",
+    "staleText": true
   },
   {
     "slug": "t3c-home-a-home-dashboard-and-machine-switcher",

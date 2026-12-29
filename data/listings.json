@@ -21737,6 +21737,11 @@
       "The author says the split view started from a proposal by mo7lish to the T3 Code project."
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-29, not reviewed by a person: pinned to commit 7ac9643fa4. swapui/0.1.19-nightly.20261229.6965.patch changes 25 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
-    "auto": true
+    "auto": true,
+    "shot": {
+      "src": "/shots/quadrant-up-to-four-threads-side-by-side-a6ef8769.webp",
+      "alt": "Four agents working in four panes, each on a different project, with the split listed at the top of the sidebar",
+      "credit": "Screenshot by ozenalp22"
+    }
   }
 ]

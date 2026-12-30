@@ -7803,13 +7803,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/Deepusleepy/t3-nyx-theme",
-      "commit": "6f023972d44a95e41c1759faf696d99c431a9345",
+      "commit": "aeb3bbb555b5b4aa168b239b3009232a61c58a14",
       "themes": [
         {
           "id": "nyx",
           "path": "nyx.json",
-          "sha256": "1bc956451fc9ffab04b2bf64d462fa4c5790fe0641699e116e4a115131f980ef",
-          "look": "22f90b93c0d1080c",
+          "sha256": "a731bc16c7104648da0ab15724def22e649c3dd6347945abf94620b96823996a",
+          "look": "3c8ef5c60b9c4669",
           "name": "Nyx",
           "modes": {
             "dark": {
@@ -7830,8 +7830,8 @@
         {
           "id": "nyx-plus",
           "path": "nyx-plus.json",
-          "sha256": "383cbce7152153cb60964a14e98e893456ee9f1e768874eead40c94a3ae720eb",
-          "look": "54cee7ab63e71ca7",
+          "sha256": "c941091cd60e768b0bac21ddff469dbbfffd120c12cc96f3530c48283fa45bbe",
+          "look": "652ebcfd3b66bc17",
           "name": "Nyx Plus",
           "modes": {
             "dark": {
@@ -7852,8 +7852,8 @@
         {
           "id": "nyxmas",
           "path": "nyxmas.json",
-          "sha256": "aa217d6f6da23755f8f8def63d305e49fbd089961c9c80715b5aff2db674d664",
-          "look": "18c449d0b0ffb7a2",
+          "sha256": "23c7c8506575544abde7333127d8ddb759ebbdeef397a3499dbe692746a856df",
+          "look": "270a9141ca724b5d",
           "name": "Nyxmas",
           "modes": {
             "light": {
@@ -7892,11 +7892,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-29",
+    "lastUpdated": "2026-12-30",
     "files": 3,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 3 theme files at commit 6f023972d4, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-30, not reviewed by a person: 3 theme files at commit aeb3bbb555, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -7914,7 +7914,7 @@
       "alt": "New thread screen in Nyx: a purple dotted aurora and scattered stars behind a dark sidebar and message box",
       "credit": "Picture by Deepusleepy"
     },
-    "autoUpdated": "2026-12-29"
+    "autoUpdated": "2026-12-30"
   },
   {
     "slug": "cloudbreaker",
@@ -10113,13 +10113,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/laceyp99/t3-code-studio-theme",
-      "commit": "5a158fcb05223ccbb61fe256d7f8eefdd78f01aa",
+      "commit": "8a2b6c6e09448c96f32e91561d04858afb85a134",
       "themes": [
         {
           "id": "studio",
           "path": "studio.json",
-          "sha256": "f4dba5b9daa018cce80b1f089b4105d982de99950490f5bd9bb0f060de532ee0",
-          "look": "604ef87be7931e05",
+          "sha256": "2d4d3f9ea13d7e8e90f9f21f9c05ed45da82a154ee4b91cfb53330c4e59a9d4b",
+          "look": "83dcc7dbae7e830a",
           "name": "Studio",
           "modes": {
             "dark": {
@@ -10152,7 +10152,7 @@
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-30, not reviewed by a person: 1 theme file at commit 5a158fcb05, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-30, not reviewed by a person: 1 theme file at commit 8a2b6c6e09, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17568,13 +17568,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/dalbeck/t3-islands",
-      "commit": "cd993bb99ca608866865f204567a897797a0a974",
+      "commit": "2026665095cb1ed5c177a16af44ed6a94fc1e1aa",
       "themes": [
         {
           "id": "islands",
           "path": "themes/islands.json",
-          "sha256": "c3aab36aa904e2d2460753d2ea1f9e06b63f492ab6409bd621c566f016ec6833",
-          "look": "06fe2cb49c7e20ed",
+          "sha256": "ab208afb7527a8d0523dee209801042f7a6ce092359c6346809ab59d022a4ad9",
+          "look": "ad113daa1da34581",
           "name": "Islands",
           "modes": {
             "dark": {
@@ -17622,8 +17622,8 @@
         {
           "id": "islands-tinted",
           "path": "themes/islands-tinted.json",
-          "sha256": "24fbe7226e6c88dd643cee0be1b07482d4ca7083d74a891461dec7fc98d29fa0",
-          "look": "82ca3554c024793d",
+          "sha256": "099f64790b7ca0662cec0fbb056b60f093cd0000533047f86f358350230a3148",
+          "look": "d694486692bc31b4",
           "name": "Islands Tinted",
           "modes": {
             "dark": {
@@ -17671,8 +17671,8 @@
         {
           "id": "islands-t3-code",
           "path": "themes/islands-t3-code.json",
-          "sha256": "c74e4235c650a86e934e5a89ff2411c43eb06e8525a3b2fcba830e20971878ac",
-          "look": "59e2714e272073d1",
+          "sha256": "060e1c4df6741bfa947a81414703faf9f11942106ffcaaa4350322c44823bea7",
+          "look": "6f5cb3d79a7bcd48",
           "name": "Islands · T3 Code",
           "modes": {
             "dark": {
@@ -17720,8 +17720,8 @@
         {
           "id": "islands-t3-chat",
           "path": "themes/islands-t3-chat.json",
-          "sha256": "ff49b92d56fde42bac431d9ef6a5d78aead91683a62e240618d32ef82d8b9cf5",
-          "look": "3f41c48fa668137a",
+          "sha256": "94b52f5df991a7091de23dcf0baf279baee024352e6019290b0658486045e6de",
+          "look": "4f1040c8e4a11ff8",
           "name": "Islands · T3 Chat",
           "modes": {
             "dark": {
@@ -17769,8 +17769,8 @@
         {
           "id": "islands-grove",
           "path": "themes/islands-grove.json",
-          "sha256": "d22836b2454605c75e977f3888b746cafac13650b1249a5f3903875fe9a3683d",
-          "look": "293010cdeee1f0aa",
+          "sha256": "d2997c56bf9f3716f57858c3ac452b31d645386a53aabaca53c49d37ed07884b",
+          "look": "85a2f1317983bd94",
           "name": "Islands · Grove",
           "modes": {
             "dark": {
@@ -17818,8 +17818,8 @@
         {
           "id": "islands-ocean",
           "path": "themes/islands-ocean.json",
-          "sha256": "5b2f845fc9deee3ded63d3ac7655e2822fe627545c64921a7d7217b0dadef686",
-          "look": "08bc25b9afdebdea",
+          "sha256": "0c88b4d3da0b47b0f043739c2d238d9fc2d6d32aa22dbcce4529f6590f6379c1",
+          "look": "1be74047310e3681",
           "name": "Islands · Ocean",
           "modes": {
             "dark": {
@@ -17867,8 +17867,8 @@
         {
           "id": "islands-ember",
           "path": "themes/islands-ember.json",
-          "sha256": "b02f8841043524c84b7eef5c0b6e57841a10040863e7435b058d9f24ca19e195",
-          "look": "c70d9208fd1d988c",
+          "sha256": "e54b8c1da16808c42db4e677292efb0781c406151946b5b0318874bc0a0530ee",
+          "look": "a3254d5fe2b3e9fa",
           "name": "Islands · Ember",
           "modes": {
             "dark": {
@@ -17916,8 +17916,8 @@
         {
           "id": "islands-iris",
           "path": "themes/islands-iris.json",
-          "sha256": "f50fadcc5cab52d26558f838b7eb566c2cff8a663adcfffb7c7f9b2e352ea295",
-          "look": "51447b11940de9fa",
+          "sha256": "a60728530f199afc39d81f968589c7369fc5e3d1302d5fd7e4ff7dd4a146fd10",
+          "look": "cc85e477ceb3c521",
           "name": "Islands · Iris",
           "modes": {
             "dark": {
@@ -17965,11 +17965,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-29",
+    "lastUpdated": "2026-12-30",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 8 theme files at commit cd993bb99c, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-30, not reviewed by a person: 8 theme files at commit 2026665095, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17986,7 +17986,7 @@
       "alt": "The Islands theme in a tilted dark window with a sidebar, a chat and a code changes panel, and the light version behind it",
       "credit": "Picture by dalbeck"
     },
-    "autoUpdated": "2026-12-29"
+    "autoUpdated": "2026-12-30"
   },
   {
     "slug": "magi-system",
@@ -21755,7 +21755,7 @@
     "reviewedCommit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
     "autoUpdated": "2026-12-29",
     "newer": {
-      "commit": "43a5e171df7afbcd5fba6678bc1859ab0f701ec6",
+      "commit": "702601615e8ee0036d99d3616e4d5fee67aae0fa",
       "on": "2026-12-30"
     }
   }

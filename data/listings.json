@@ -870,8 +870,8 @@
     "reviewedCommit": "f4e9e73ecb7028725a6eb4e0c3c3dc1883f5feac",
     "autoUpdated": "2026-12-22",
     "newer": {
-      "commit": "5ca58d4c79606663eb62c7e01c41f9a8bbb49514",
-      "on": "2026-12-28"
+      "commit": "9bad6607cbb38700d66981e1eb2e4d4e5525e7d4",
+      "on": "2026-12-30"
     }
   },
   {
@@ -10113,13 +10113,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/laceyp99/t3-code-studio-theme",
-      "commit": "5ba0cc3ad2c42d0801f8c52b366d12c7aabe242c",
+      "commit": "5a158fcb05223ccbb61fe256d7f8eefdd78f01aa",
       "themes": [
         {
           "id": "studio",
           "path": "studio.json",
-          "sha256": "9eabd91570f3ae6d22f28d4010d31df340a4908bc001901f0b953a8a8ddc42e3",
-          "look": "5d709ddc453b070f",
+          "sha256": "f4dba5b9daa018cce80b1f089b4105d982de99950490f5bd9bb0f060de532ee0",
+          "look": "604ef87be7931e05",
           "name": "Studio",
           "modes": {
             "dark": {
@@ -10148,11 +10148,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-29",
+    "lastUpdated": "2026-12-30",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-29, not reviewed by a person: 1 theme file at commit 5ba0cc3ad2, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-30, not reviewed by a person: 1 theme file at commit 5a158fcb05, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -10169,7 +10169,7 @@
       "alt": "The Studio message box: a brown synth panel with a row of piano keys, a reasoning knob and a red stop button",
       "credit": "Picture by laceyp99"
     },
-    "autoUpdated": "2026-12-29"
+    "autoUpdated": "2026-12-30"
   },
   {
     "slug": "interstellar-gargantua-and-ice-planet",
@@ -21683,7 +21683,8 @@
       "The author says it was tested mainly on macOS, and that the top bar may need spacing fixes on Windows and Linux."
     ],
     "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 29ebe387b7. patches/hematite.patch changes 79 files. It read the changes, not all the code around them. Not built or run by T3 Swap.",
-    "auto": true
+    "auto": true,
+    "gone": "2026-12-30"
   },
   {
     "slug": "quadrant-up-to-four-threads-side-by-side",
@@ -21752,6 +21753,10 @@
       "credit": "Screenshot by ozenalp22"
     },
     "reviewedCommit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
-    "autoUpdated": "2026-12-29"
+    "autoUpdated": "2026-12-29",
+    "newer": {
+      "commit": "43a5e171df7afbcd5fba6678bc1859ab0f701ec6",
+      "on": "2026-12-30"
+    }
   }
 ]

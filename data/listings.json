@@ -2920,13 +2920,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/baseddesigner/t3code",
-      "commit": "e272f781f297b9815e5326a9721fbbe1d66c86cd",
+      "commit": "b976a578cfc8e4a0f11efb20f1238571a0c3bf54",
       "themes": [
         {
           "id": "t3-arcnet",
           "path": "t3-arcnet.json",
-          "sha256": "385766afe85ab3a4a14faf6e833cd0ad7a9f6c3a7a46ccf8ed4a22dd30393357",
-          "look": "f91d26703dc48731",
+          "sha256": "cee14894065f63a4e2c8d2d91ee5f5df58173a6880399bbbef4059de7057f3e6",
+          "look": "db5906dcf4814a76",
           "name": "T3 Code Arc",
           "modes": {
             "dark": {
@@ -2961,11 +2961,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-16",
+    "lastUpdated": "2026-12-31",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit e272f781f2, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-31, not reviewed by a person: 1 theme file at commit b976a578cf, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -2981,7 +2981,8 @@
       "src": "/shots/t3-code-arc.webp",
       "alt": "Light sidebar with a three-column grid of pinned tiles above finished threads; the names are pixelated",
       "credit": "Picture by baseddesigner"
-    }
+    },
+    "autoUpdated": "2026-12-31"
   },
   {
     "slug": "nov-pax-fuchsia-mint",
@@ -3567,7 +3568,8 @@
       "Dark only: it has no light version."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-28"
+    "autoUpdated": "2026-12-28",
+    "gone": "2026-12-31"
   },
   {
     "slug": "rem-rain-garden",
@@ -6754,13 +6756,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/Blueemi/t3-cursor-theme",
-      "commit": "3d1d20eba3ce1207e985f055c7224fd6dcf53d66",
+      "commit": "719845c28bfd69cbae8c603b6de75cfb4f35dff4",
       "themes": [
         {
           "id": "cursor-dark",
           "path": "cursor-dark.json",
-          "sha256": "99b94e0d7fd583565798f82aa596c0bf411880592b64f957f9cbf2d9753c6536",
-          "look": "e34bae2cc661858d",
+          "sha256": "4f6c09dcb22f1fc5e1867c330670f11ef7a2c2a4e4dca41a83b1703910c7978e",
+          "look": "2730d018e8ec0808",
           "name": "Cursor",
           "modes": {
             "dark": {
@@ -6798,16 +6800,18 @@
               "codeForeground": "#2a2a2a"
             }
           },
-          "css": true
+          "css": true,
+          "animated": true,
+          "image": "cursor-dark.png"
         }
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-02",
-    "files": 1,
+    "lastUpdated": "2026-12-31",
+    "files": 2,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 3d1d20eba3, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-31, not reviewed by a person: 1 theme file at commit 719845c28b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -6815,7 +6819,8 @@
         "url": "https://github.com/Blueemi/t3-cursor-theme"
       }
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2026-12-31"
   },
   {
     "slug": "hitbox",
@@ -13943,13 +13948,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/AkiVonAkira/stillwater",
-      "commit": "b920e4ed065778d61ba42b1658fb57b431ab9730",
+      "commit": "4aa2739b8b578d2227a5b4db4058ee1cbb54f6de",
       "themes": [
         {
           "id": "stillwater",
           "path": "t3/stillwater.json",
-          "sha256": "884aa8b8f4940f8bd3f7e3c5cafd990ebcf49e55cac3782a9bdbba5f554911ef",
-          "look": "dba825f00ef6ae05",
+          "sha256": "4a7a5849b7435fcda50cc6ac82f3747774952c6cb59f45d6838eae88fb6dbbd8",
+          "look": "ec7d1a8ec266e6a6",
           "name": "Stillwater",
           "modes": {
             "dark": {
@@ -13997,11 +14002,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-24",
+    "lastUpdated": "2026-12-31",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-25, not reviewed by a person: 1 theme file at commit b920e4ed06, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-31, not reviewed by a person: 1 theme file at commit 4aa2739b8b, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "Not stated",
     "links": [
       {
@@ -14013,7 +14018,7 @@
       "The same palette exists for many other apps, such as VS Code, Discord and Ghostty. Only the T3 Code theme is installed from here."
     ],
     "auto": true,
-    "autoUpdated": "2026-12-25"
+    "autoUpdated": "2026-12-31"
   },
   {
     "slug": "fmind",
@@ -17568,13 +17573,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/dalbeck/t3-islands",
-      "commit": "2026665095cb1ed5c177a16af44ed6a94fc1e1aa",
+      "commit": "992b2b6d1858d9c87390155fd1348b0bbb74b066",
       "themes": [
         {
           "id": "islands",
           "path": "themes/islands.json",
-          "sha256": "ab208afb7527a8d0523dee209801042f7a6ce092359c6346809ab59d022a4ad9",
-          "look": "ad113daa1da34581",
+          "sha256": "e4715204d6e1d2d654394c76cbef8bd8116745b3cac39ca9db3dd702f8109a48",
+          "look": "c82f6e471514e743",
           "name": "Islands",
           "modes": {
             "dark": {
@@ -17622,8 +17627,8 @@
         {
           "id": "islands-tinted",
           "path": "themes/islands-tinted.json",
-          "sha256": "099f64790b7ca0662cec0fbb056b60f093cd0000533047f86f358350230a3148",
-          "look": "d694486692bc31b4",
+          "sha256": "681d9c587de9049c0eb0f1c807cfb043f14104d6447ac0648820f168dee5f0fe",
+          "look": "eb9c5f91c8047540",
           "name": "Islands Tinted",
           "modes": {
             "dark": {
@@ -17671,8 +17676,8 @@
         {
           "id": "islands-t3-code",
           "path": "themes/islands-t3-code.json",
-          "sha256": "060e1c4df6741bfa947a81414703faf9f11942106ffcaaa4350322c44823bea7",
-          "look": "6f5cb3d79a7bcd48",
+          "sha256": "552b9f9bd91600c96186e67ebf81c183e27ee1a46cb8cc49c6618e009ffcce80",
+          "look": "7e2905b22a0aa22f",
           "name": "Islands · T3 Code",
           "modes": {
             "dark": {
@@ -17720,8 +17725,8 @@
         {
           "id": "islands-t3-chat",
           "path": "themes/islands-t3-chat.json",
-          "sha256": "94b52f5df991a7091de23dcf0baf279baee024352e6019290b0658486045e6de",
-          "look": "4f1040c8e4a11ff8",
+          "sha256": "7deecd0baaa17a869f28f2c07a444f75f7e173dd2b99de75e2417c6dc0e2938a",
+          "look": "5a9ca6f67b5b22a5",
           "name": "Islands · T3 Chat",
           "modes": {
             "dark": {
@@ -17769,8 +17774,8 @@
         {
           "id": "islands-grove",
           "path": "themes/islands-grove.json",
-          "sha256": "d2997c56bf9f3716f57858c3ac452b31d645386a53aabaca53c49d37ed07884b",
-          "look": "85a2f1317983bd94",
+          "sha256": "6d964ee949f360bb45940f86515a53ad3588d8a07a62af94a9c7933536785396",
+          "look": "1aa1795b542d43a4",
           "name": "Islands · Grove",
           "modes": {
             "dark": {
@@ -17818,8 +17823,8 @@
         {
           "id": "islands-ocean",
           "path": "themes/islands-ocean.json",
-          "sha256": "0c88b4d3da0b47b0f043739c2d238d9fc2d6d32aa22dbcce4529f6590f6379c1",
-          "look": "1be74047310e3681",
+          "sha256": "ba768d52d43e774be8b75e411b005983ae1ce5a8adc1d4b8c99dea28d1afee54",
+          "look": "7a9c899448eb3f47",
           "name": "Islands · Ocean",
           "modes": {
             "dark": {
@@ -17867,8 +17872,8 @@
         {
           "id": "islands-ember",
           "path": "themes/islands-ember.json",
-          "sha256": "e54b8c1da16808c42db4e677292efb0781c406151946b5b0318874bc0a0530ee",
-          "look": "a3254d5fe2b3e9fa",
+          "sha256": "dba40df02d8bd93d6ce77cd082a6d828412409c4003f5e834b640a7cc08e86cb",
+          "look": "d476bb8ecd80ac6b",
           "name": "Islands · Ember",
           "modes": {
             "dark": {
@@ -17916,8 +17921,8 @@
         {
           "id": "islands-iris",
           "path": "themes/islands-iris.json",
-          "sha256": "a60728530f199afc39d81f968589c7369fc5e3d1302d5fd7e4ff7dd4a146fd10",
-          "look": "cc85e477ceb3c521",
+          "sha256": "0d161454969e95d0b9820e31c0d51e9e483218c030eed4bdf8e8fa49688b0dd4",
+          "look": "355d5e216c82d795",
           "name": "Islands · Iris",
           "modes": {
             "dark": {
@@ -17965,11 +17970,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-30",
+    "lastUpdated": "2026-12-31",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-30, not reviewed by a person: 8 theme files at commit 2026665095, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2026-12-31, not reviewed by a person: 8 theme files at commit 992b2b6d18, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17986,7 +17991,7 @@
       "alt": "The Islands theme in a tilted dark window with a sidebar, a chat and a code changes panel, and the light version behind it",
       "credit": "Picture by dalbeck"
     },
-    "autoUpdated": "2026-12-30"
+    "autoUpdated": "2026-12-31"
   },
   {
     "slug": "magi-system",
@@ -21755,7 +21760,7 @@
     "reviewedCommit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
     "autoUpdated": "2026-12-29",
     "newer": {
-      "commit": "0a71542a6bae391a809d46519a6e3dc98e7e2bbd",
+      "commit": "b27180bcdabe308c91bf514ae6cb9bb047d96e5d",
       "on": "2026-12-31"
     }
   }

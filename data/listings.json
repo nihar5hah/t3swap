@@ -1071,8 +1071,8 @@
     "autoUpdated": "2026-12-20",
     "staleText": true,
     "newer": {
-      "commit": "8f3653af28cefc11f1301fab8818c954df78371f",
-      "on": "2026-12-29"
+      "commit": "4eb8b6d1192a9557221d8fdd3f197779fa74801a",
+      "on": "2026-12-31"
     }
   },
   {
@@ -21755,8 +21755,8 @@
     "reviewedCommit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
     "autoUpdated": "2026-12-29",
     "newer": {
-      "commit": "ce612859b6eb4abe6a10347634da925295787bf7",
-      "on": "2026-12-30"
+      "commit": "0a71542a6bae391a809d46519a6e3dc98e7e2bbd",
+      "on": "2026-12-31"
     }
   }
 ]

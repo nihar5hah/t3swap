@@ -1002,8 +1002,8 @@
       "credit": "Screenshot from the t3-grid README (simulated data), taken before the Draw button was added"
     },
     "newer": {
-      "commit": "4765d566bb8420725b0a18634048d44511720699",
-      "on": "2026-12-24"
+      "commit": "4e8ae2e27ea06325e793925a6fab3aa845f3e991",
+      "on": "2027-01-02"
     }
   },
   {
@@ -1133,7 +1133,8 @@
       "src": "/shots/luna.jpg",
       "alt": "Luna's Account settings page in dark mode with a profile card, grouped sidebar navigation and connection settings",
       "credit": "Screenshot from the luna-theme README (sample profile)"
-    }
+    },
+    "gone": "2027-01-02"
   },
   {
     "slug": "redesign-shell",
@@ -2920,13 +2921,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/baseddesigner/t3code",
-      "commit": "b976a578cfc8e4a0f11efb20f1238571a0c3bf54",
+      "commit": "79561f53a7707f46fba5f7bb7e9662c35d6d0b19",
       "themes": [
         {
           "id": "t3-arcnet",
           "path": "t3-arcnet.json",
-          "sha256": "cee14894065f63a4e2c8d2d91ee5f5df58173a6880399bbbef4059de7057f3e6",
-          "look": "db5906dcf4814a76",
+          "sha256": "be44a45e6646e9695eb4f15b1c69166ef00c3d44e40424ebc41028a3e234b977",
+          "look": "ed87eb055d4865c8",
           "name": "T3 Code Arc",
           "modes": {
             "dark": {
@@ -2961,11 +2962,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-31",
+    "lastUpdated": "2027-01-01",
     "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-31, not reviewed by a person: 1 theme file at commit b976a578cf, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2027-01-02, not reviewed by a person: 1 theme file at commit 79561f53a7, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -2982,7 +2983,7 @@
       "alt": "Light sidebar with a three-column grid of pinned tiles above finished threads; the names are pixelated",
       "credit": "Picture by baseddesigner"
     },
-    "autoUpdated": "2026-12-31"
+    "autoUpdated": "2027-01-02"
   },
   {
     "slug": "nov-pax-fuchsia-mint",
@@ -7808,13 +7809,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/Deepusleepy/t3-nyx-theme",
-      "commit": "aeb3bbb555b5b4aa168b239b3009232a61c58a14",
+      "commit": "21de8ab9e258dcfc55b9ad3f463940179468a706",
       "themes": [
         {
           "id": "nyx",
           "path": "nyx.json",
-          "sha256": "a731bc16c7104648da0ab15724def22e649c3dd6347945abf94620b96823996a",
-          "look": "3c8ef5c60b9c4669",
+          "sha256": "29d1865010f37de58eb607864db43951b52a246b2587d853d54e53c1266c4985",
+          "look": "475d419f7e626b98",
           "name": "Nyx",
           "modes": {
             "dark": {
@@ -7828,6 +7829,23 @@
               "accentForeground": "#06061a",
               "messageSurface": "#1e1b48",
               "codeBackground": "#08071a"
+            },
+            "light": {
+              "canvas": "#f4f4ff",
+              "sidebar": "#f4f4ff",
+              "sidebarForeground": "#1a1c33",
+              "sidebarMutedForeground": "#565372",
+              "surface": "#ffffff",
+              "surfaceRaised": "#fbfcff",
+              "text": "#211e40",
+              "textMuted": "#555372",
+              "border": "#dfe3f5",
+              "accent": "#594dc4",
+              "accentForeground": "#ffffff",
+              "messageSurface": "#e9ecfb",
+              "messageForeground": "#1a1c33",
+              "codeBackground": "#ffffff",
+              "codeForeground": "#1a1c33"
             }
           },
           "css": true
@@ -7835,8 +7853,8 @@
         {
           "id": "nyx-plus",
           "path": "nyx-plus.json",
-          "sha256": "c941091cd60e768b0bac21ddff469dbbfffd120c12cc96f3530c48283fa45bbe",
-          "look": "652ebcfd3b66bc17",
+          "sha256": "6374321e34fd878fed56f54cb13a9ad72c85201db1c6860c1ec709380fa4eb4c",
+          "look": "b038bdc4865081ae",
           "name": "Nyx Plus",
           "modes": {
             "dark": {
@@ -7850,6 +7868,23 @@
               "accentForeground": "#06061a",
               "messageSurface": "#1e1b48",
               "codeBackground": "#08071a"
+            },
+            "light": {
+              "canvas": "#f4f4ff",
+              "sidebar": "#f4f4ff",
+              "sidebarForeground": "#1a1c33",
+              "sidebarMutedForeground": "#565372",
+              "surface": "#ffffff",
+              "surfaceRaised": "#fbfcff",
+              "text": "#211e40",
+              "textMuted": "#555372",
+              "border": "#dfe3f5",
+              "accent": "#594dc4",
+              "accentForeground": "#ffffff",
+              "messageSurface": "#e9ecfb",
+              "messageForeground": "#1a1c33",
+              "codeBackground": "#ffffff",
+              "codeForeground": "#1a1c33"
             }
           },
           "css": true
@@ -7857,8 +7892,8 @@
         {
           "id": "nyxmas",
           "path": "nyxmas.json",
-          "sha256": "23c7c8506575544abde7333127d8ddb759ebbdeef397a3499dbe692746a856df",
-          "look": "270a9141ca724b5d",
+          "sha256": "1902a2afa732ab4d7b71c82dd8033c8e65692374706173275bb229c8004286c8",
+          "look": "b06a09af065e8cb1",
           "name": "Nyxmas",
           "modes": {
             "light": {
@@ -7897,11 +7932,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-30",
+    "lastUpdated": "2027-01-02",
     "files": 3,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-30, not reviewed by a person: 3 theme files at commit aeb3bbb555, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2027-01-02, not reviewed by a person: 3 theme files at commit 21de8ab9e2, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -7919,7 +7954,7 @@
       "alt": "New thread screen in Nyx: a purple dotted aurora and scattered stars behind a dark sidebar and message box",
       "credit": "Picture by Deepusleepy"
     },
-    "autoUpdated": "2026-12-30"
+    "autoUpdated": "2027-01-02"
   },
   {
     "slug": "cloudbreaker",
@@ -8774,17 +8809,17 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/PeterNiu7403/T3-Code-Smooth",
-      "commit": "1d2715b5444ae2ccb0951a066002ceab278a44b1",
+      "commit": "4efc64340cd0c3382f4f5aaa866ebece83e4229f",
       "themes": [
         {
           "id": "t3-code-smooth",
           "path": "theme/t3-code-smooth.json",
-          "sha256": "dce0d5eeceae7f124b0ed469d89ba39b07302446f186d562677f8a63d7e843d8",
-          "look": "e07661afa05679c6",
+          "sha256": "c38aac665b3d3627d4c94f25e5d4ee40776ab8e017ee7536c91a23cf5a0282a8",
+          "look": "0c8641152edddc11",
           "name": "T3 Code Smooth",
           "modes": {
             "dark": {
-              "canvas": "#0e0e11",
+              "canvas": "#101218",
               "sidebar": "#09090b",
               "sidebarForeground": "#f2f2f5",
               "sidebarMutedForeground": "#9395a4",
@@ -8803,7 +8838,7 @@
               "warning": "#f2b84b"
             },
             "light": {
-              "canvas": "#f4f7fb",
+              "canvas": "#f6f8fc",
               "sidebar": "#e8eef6",
               "sidebarForeground": "#0f172a",
               "sidebarMutedForeground": "#475569",
@@ -8823,17 +8858,16 @@
             }
           },
           "css": true,
-          "animated": true,
-          "image": "theme/t3-code-smooth.png"
+          "animated": true
         }
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-22",
-    "files": 2,
+    "lastUpdated": "2027-01-01",
+    "files": 1,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-23, not reviewed by a person: 1 theme file at commit 1d2715b544, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2027-01-02, not reviewed by a person: 1 theme file at commit 4efc64340c, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "GPL-3.0",
     "links": [
       {
@@ -8845,7 +8879,8 @@
       "This installs the look only. Smooth text output, the settings panel and usage stats need a separate macOS launcher from the repo.",
       "The project page is in Chinese."
     ],
-    "auto": true
+    "auto": true,
+    "autoUpdated": "2027-01-02"
   },
   {
     "slug": "altamar",
@@ -17573,13 +17608,13 @@
     "install": {
       "type": "theme",
       "repo": "https://github.com/dalbeck/t3-islands",
-      "commit": "992b2b6d1858d9c87390155fd1348b0bbb74b066",
+      "commit": "8ff4db7f62cbc2dd062cc6240cf19e317b0361a8",
       "themes": [
         {
           "id": "islands",
           "path": "themes/islands.json",
-          "sha256": "e4715204d6e1d2d654394c76cbef8bd8116745b3cac39ca9db3dd702f8109a48",
-          "look": "c82f6e471514e743",
+          "sha256": "10fba0a60699a955fb2074fc773122b30614975d7c15a60a73498dedc8518475",
+          "look": "bb7bd8479a3cd437",
           "name": "Islands",
           "modes": {
             "dark": {
@@ -17627,8 +17662,8 @@
         {
           "id": "islands-tinted",
           "path": "themes/islands-tinted.json",
-          "sha256": "681d9c587de9049c0eb0f1c807cfb043f14104d6447ac0648820f168dee5f0fe",
-          "look": "eb9c5f91c8047540",
+          "sha256": "59348142168afe28c1ab92bbb91f352a226d4fd9a4ef57a07a40feb02f059d8d",
+          "look": "6bd4ec2e7b688dc4",
           "name": "Islands Tinted",
           "modes": {
             "dark": {
@@ -17676,8 +17711,8 @@
         {
           "id": "islands-t3-code",
           "path": "themes/islands-t3-code.json",
-          "sha256": "552b9f9bd91600c96186e67ebf81c183e27ee1a46cb8cc49c6618e009ffcce80",
-          "look": "7e2905b22a0aa22f",
+          "sha256": "32d539e7e36bdbd6afbeba7d0afaa16bb23dccd78341908d340e2e96821274ae",
+          "look": "a88cede29fc9dc8a",
           "name": "Islands · T3 Code",
           "modes": {
             "dark": {
@@ -17725,8 +17760,8 @@
         {
           "id": "islands-t3-chat",
           "path": "themes/islands-t3-chat.json",
-          "sha256": "7deecd0baaa17a869f28f2c07a444f75f7e173dd2b99de75e2417c6dc0e2938a",
-          "look": "5a9ca6f67b5b22a5",
+          "sha256": "f5e97cc72be96fb3050c1250f30d77887c553199adba87f1510d6a49c3e350e7",
+          "look": "9cdf41e026a25be6",
           "name": "Islands · T3 Chat",
           "modes": {
             "dark": {
@@ -17774,8 +17809,8 @@
         {
           "id": "islands-grove",
           "path": "themes/islands-grove.json",
-          "sha256": "6d964ee949f360bb45940f86515a53ad3588d8a07a62af94a9c7933536785396",
-          "look": "1aa1795b542d43a4",
+          "sha256": "2ee17ca006fdaa6d24fc6d09ede7ed07f356005ffe7d9e72bd01331b5b3f96ed",
+          "look": "44adc1725c23502f",
           "name": "Islands · Grove",
           "modes": {
             "dark": {
@@ -17823,8 +17858,8 @@
         {
           "id": "islands-ocean",
           "path": "themes/islands-ocean.json",
-          "sha256": "ba768d52d43e774be8b75e411b005983ae1ce5a8adc1d4b8c99dea28d1afee54",
-          "look": "7a9c899448eb3f47",
+          "sha256": "f2191c177ade9dddf89ff097f6daf85cdf67b21add198faafca64a14c9f9442b",
+          "look": "ae20d75315285603",
           "name": "Islands · Ocean",
           "modes": {
             "dark": {
@@ -17872,8 +17907,8 @@
         {
           "id": "islands-ember",
           "path": "themes/islands-ember.json",
-          "sha256": "dba40df02d8bd93d6ce77cd082a6d828412409c4003f5e834b640a7cc08e86cb",
-          "look": "d476bb8ecd80ac6b",
+          "sha256": "eda76e0cdc0437fdb15d4e1db80a17b4239b48f73d6194461f13c754ffae6bc0",
+          "look": "04f3f71b9a2a6bb7",
           "name": "Islands · Ember",
           "modes": {
             "dark": {
@@ -17921,8 +17956,8 @@
         {
           "id": "islands-iris",
           "path": "themes/islands-iris.json",
-          "sha256": "0d161454969e95d0b9820e31c0d51e9e483218c030eed4bdf8e8fa49688b0dd4",
-          "look": "355d5e216c82d795",
+          "sha256": "3dcd7f8cb35c0422b7e7967fff9e3febd6f376cf7796b3690ce6a314976aa121",
+          "look": "efe525c70d6ca767",
           "name": "Islands · Iris",
           "modes": {
             "dark": {
@@ -17970,11 +18005,11 @@
       ]
     },
     "baseVersion": "T3 Code 0.1.15 or newer",
-    "lastUpdated": "2026-12-31",
+    "lastUpdated": "2027-01-02",
     "files": 8,
     "webOnly": true,
     "needsServer": false,
-    "verified": "Checked automatically on 2026-12-31, not reviewed by a person: 8 theme files at commit 992b2b6d18, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
+    "verified": "Checked automatically on 2027-01-02, not reviewed by a person: 8 theme files at commit 8ff4db7f62, read with T3 Code's own rules. It has custom CSS, which T3 Code only accepts when it loads nothing from outside. Not tried in the app by T3 Swap.",
     "license": "MIT",
     "links": [
       {
@@ -17991,7 +18026,7 @@
       "alt": "The Islands theme in a tilted dark window with a sidebar, a chat and a code changes panel, and the light version behind it",
       "credit": "Picture by dalbeck"
     },
-    "autoUpdated": "2026-12-31"
+    "autoUpdated": "2027-01-02"
   },
   {
     "slug": "magi-system",
@@ -21540,10 +21575,10 @@
     "install": {
       "type": "repo",
       "repo": "https://github.com/augiefra/t3-usage-card",
-      "commit": "65b7f382964584de07740c22bbdbfd9958a52adf",
+      "commit": "4cd9a3e4a1de7526cccf9688c79f2f9b390d6e40",
       "steps": [
         "On a branch from the release tag that matches my installed T3 Code, download the patch at the commit T3 Swap pinned and check its hash before applying it. If the hash differs, stop and tell me:",
-        "   curl -fsSL https://raw.githubusercontent.com/augiefra/t3-usage-card/65b7f382964584de07740c22bbdbfd9958a52adf/patches/usage-card.patch -o usage-card-today-s-spend-and-rate-limits-in-the.patch",
+        "   curl -fsSL https://raw.githubusercontent.com/augiefra/t3-usage-card/4cd9a3e4a1de7526cccf9688c79f2f9b390d6e40/patches/usage-card.patch -o usage-card-today-s-spend-and-rate-limits-in-the.patch",
         "   shasum -a 256 usage-card-today-s-spend-and-rate-limits-in-the.patch   (expect 00467dfe760510b875b28d426f5dfebcf436c9c532d5ea5c3c39fe35d561b91e)",
         "Read the patch, then apply it from the root of my T3 Code checkout:",
         "   git apply --3way usage-card-today-s-spend-and-rate-limits-in-the.patch",
@@ -21552,7 +21587,7 @@
       ]
     },
     "baseVersion": "version not stated (2026-12-22)",
-    "lastUpdated": "2026-12-22",
+    "lastUpdated": "2026-12-31",
     "added": "2026-12-23",
     "license": "Not stated",
     "files": 2,
@@ -21573,8 +21608,11 @@
       "Run-out times are estimates based on your pace so far in each window. For Antigravity, the weekly limit for Claude and GPT models is labelled Opus.",
       "The author last checked it against T3 Code 0.1.17 and describes it as macOS only. The patch may not apply to other versions."
     ],
-    "verified": "Checked by an AI agent for T3 Swap on 2026-12-23, not reviewed by a person: pinned to commit 65b7f38296. patches/usage-card.patch changes 2 files, all in apps/web. It read the changes, not all the code around them. Not built or run by T3 Swap.",
-    "auto": true
+    "verified": "Auto-updated on 2027-01-02 by T3 Swap's scheduled check, not reviewed by a person: pinned to commit 4cd9a3e4a1. The 1 new commit since 65b7f38296 changes README.md. A pattern scan found no new network calls and no dependency changes. The last hand check was at commit 65b7f38296, an earlier version. Not built or run by T3 Swap.",
+    "auto": true,
+    "reviewedCommit": "65b7f382964584de07740c22bbdbfd9958a52adf",
+    "autoUpdated": "2027-01-02",
+    "staleText": true
   },
   {
     "slug": "compact-status-thread-status-as-an-icon-beside-t",
@@ -21760,8 +21798,8 @@
     "reviewedCommit": "7ac9643fa4b8223d8c172779f55d67d514a3dea5",
     "autoUpdated": "2026-12-29",
     "newer": {
-      "commit": "b27180bcdabe308c91bf514ae6cb9bb047d96e5d",
-      "on": "2026-12-31"
+      "commit": "e1da19d2fbb152eea2ef7c534448362435e3499e",
+      "on": "2027-01-02"
     }
   }
 ]

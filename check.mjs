@@ -341,7 +341,11 @@ const c = (sha, parents, tree = sha) => ({ sha, parents: parents.map((p) => ({ s
 auto("passes a pull request merged with a merge commit", !unsafeMerge([c("a", ["base"]), c("b", ["a"]), c("m", ["base", "b"], "b")]));
 auto("holds a merge of T3 Code, a merge that drops code, or one that drops the main line", !!unsafeMerge([c("a", ["base"]), c("m", ["a", "upstream"], "t")]) && !!unsafeMerge([c("a", ["base"]), c("s", ["base"]), c("m", ["a", "s"], "a")]) && !!unsafeMerge([c("x", ["base"]), c("s", ["base"]), c("m", ["x", "s"], "s")]));
 auto("keeps a file name to one line in issue text", !judge([f("apps/server/x\n\n@someone.ts", "+a")], { history: true })[0].includes("\n"));
-const luna = JSON.parse(every).find((l) => l.slug === "luna");
+// The sample starts on the site: when luna's own repo goes, auto-update marks it gone, and the
+// gone-listing checks below must still start from a live listing or they fail on their own fixture.
+const luna = { ...JSON.parse(every).find((l) => l.slug === "luna") };
+delete luna.gone;
+delete luna.hidden;
 const head = "a".repeat(40);
 const moved = bump(luna, { head, baseVersion: luna.baseVersion, lastUpdated: "2026-12-15", files: luna.files, scope: "The 1 new commit since x changes luna.patch.", today: "2026-12-15" });
 auto("moves a repo listing's steps to the new commit", moved.install.commit === head && moved.install.steps.some((s) => s.includes(head)) && !JSON.stringify(moved.install).includes(luna.install.commit) && moved.reviewedCommit === luna.install.commit);
